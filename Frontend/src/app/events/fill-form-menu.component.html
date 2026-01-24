@@ -1,0 +1,114 @@
+<button nz-button nz-dropdown [nzDropdownMenu]="fillFormMenu" nzPlacement="bottomRight" nzType="primary">
+    <i nz-icon nzType="form" nzTheme="outline"></i>
+    Filled Forms
+    <i nz-icon nzType="down"></i>
+</button>
+<nz-dropdown-menu #fillFormMenu="nzDropdownMenu">
+    <ul nz-menu>
+        <li nz-submenu nzTitle="Site Status Report" nzIcon="file-text">
+            <ul>
+                <li
+                    nz-menu-item
+                    *ngFor="let report of siteStatusReports"
+                    (click)="openSiteStatusReportForm(report)"
+                    (keyup.enter)="openSiteStatusReportForm(report)"
+                    tabindex="">
+                    <i nz-icon nzType="file-text" nzTheme="outline" class="mr-1"></i>
+                    <span *ngIf="report.reportDate && report.reportTime">
+                        {{ report.reportDate | date: 'M/d/yyyy' }} {{ report.reportTime | formatTimeString }}
+                    </span>
+                    <span *ngIf="!report.reportDate || !report.reportTime">
+                        {{ report.createdDate | date: 'M/d/yyyy h:mm a' }}
+                    </span>
+                </li>
+                <li *ngIf="!siteStatusReports || siteStatusReports.length === 0">
+                    <span class="text-gray-500 px-2">No Site Status Reports available</span>
+                </li>
+            </ul>
+        </li>
+        <li nz-submenu nzTitle="Event Update Report" nzIcon="edit">
+            <ul>
+                <li
+                    nz-menu-item
+                    *ngFor="let report of eventUpdateReports"
+                    (click)="openEventUpdateReportForm(report)"
+                    (keyup.enter)="openEventUpdateReportForm(report)"
+                    tabindex="">
+                    <i nz-icon nzType="edit" nzTheme="outline" class="mr-1"></i>
+                    <span *ngIf="report.reportDate && report.reportTime">
+                        {{ report.reportDate | date: 'M/d/yyyy' }} {{ report.reportTime | formatTimeString }}
+                    </span>
+                    <span *ngIf="!report.reportDate || !report.reportTime">
+                        {{ report.createdDate | date: 'M/d/yyyy h:mm a' }}
+                    </span>
+                </li>
+                <li *ngIf="!eventUpdateReports || eventUpdateReports.length === 0">
+                    <span class="text-gray-500 px-2">No Event Update Reports available</span>
+                </li>
+            </ul>
+        </li>
+        <li nz-submenu nzTitle="Incident Characteristics" nzIcon="exclamation-circle">
+            <ul>
+                <li
+                    nz-menu-item
+                    *ngFor="let report of incidentCharacteristicsReports"
+                    (click)="openIncidentCharacteristicsForm(report)"
+                    (keyup.enter)="openIncidentCharacteristicsForm(report)"
+                    tabindex="">
+                    <i nz-icon nzType="exclamation-circle" nzTheme="outline" class="mr-1"></i>
+                    <span *ngIf="report.incidentDate && report.incidentTime">
+                        {{ report.incidentDate | date: 'M/d/yyyy' }} {{ report.incidentTime | formatTimeString }}
+                    </span>
+                    <span *ngIf="!report.incidentDate || !report.incidentTime">
+                        {{ report.createdDate | date: 'M/d/yyyy h:mm a' }}
+                    </span>
+                </li>
+                <li *ngIf="!incidentCharacteristicsReports || incidentCharacteristicsReports.length === 0">
+                    <span class="text-gray-500 px-2">No Incident Characteristics Reports available</span>
+                </li>
+            </ul>
+        </li>
+        <li nz-submenu nzTitle="School Emergency Resource Request" nzIcon="tool">
+            <ul>
+                <li
+                    nz-menu-item
+                    *ngFor="let report of emergencyResourceRequests"
+                    (click)="openEmergencyResourceRequestForm(report)"
+                    (keyup.enter)="openEmergencyResourceRequestForm(report)"
+                    tabindex="">
+                    <i nz-icon nzType="tool" nzTheme="outline" class="mr-1"></i>
+                    <span *ngIf="report.requestDate && report.requestTime">
+                        {{ report.requestDate | date: 'M/d/yyyy' }} {{ report.requestTime | formatTimeString }}
+                    </span>
+                    <span *ngIf="!report.requestDate || !report.requestTime">
+                        {{ report.createdDate | date: 'M/d/yyyy h:mm a' }}
+                    </span>
+                </li>
+                <li *ngIf="!emergencyResourceRequests || emergencyResourceRequests.length === 0">
+                    <span class="text-gray-500 px-2">No Emergency Resource Requests available</span>
+                </li>
+            </ul>
+        </li>
+        <li nz-submenu nzTitle="Damage Assessment Report" nzIcon="warning">
+            <ul>
+                <li
+                    nz-menu-item
+                    *ngFor="let report of damageAssessmentReports"
+                    (click)="openDamageAssessmentReportForm(report)"
+                    (keyup.enter)="openDamageAssessmentReportForm(report)"
+                    tabindex="">
+                    <i nz-icon nzType="warning" nzTheme="outline" class="mr-1"></i>
+                    <span *ngIf="report.assessmentDate">
+                        {{ report.assessmentDate | date: 'M/d/yyyy' }}
+                    </span>
+                    <span *ngIf="!report.assessmentDate">
+                        {{ report.createdDate | date: 'M/d/yyyy' }}
+                    </span>
+                </li>
+                <li *ngIf="!damageAssessmentReports || damageAssessmentReports.length === 0">
+                    <span class="text-gray-500 px-2">No Damage Assessment Reports available</span>
+                </li>
+            </ul>
+        </li>
+    </ul>
+</nz-dropdown-menu>

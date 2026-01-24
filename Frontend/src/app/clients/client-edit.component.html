@@ -1,0 +1,118 @@
+<div class="md:grid md:grid-cols-4 lg:grid-cols-6">
+    <div></div>
+    <form nz-form nzLayout="vertical" [formGroup]="form" class="md:col-span-3 lg:col-span-5">
+        <div class="lg:mt-5">
+            <ng-container formGroupName="account">
+                <div class="md:grid md:grid-cols-2 lg:grid-cols-3 gap-2">
+                    <div>
+                        <nz-form-item>
+                            <nz-form-label><i nz-icon nzType="home" nzTheme="outline" class="mr-2"></i>Client Name</nz-form-label>
+                            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                                <nz-input-group>
+                                    <input nz-input formControlName="name" placeholder="Enter legal entity name" appInitialFocus />
+                                </nz-input-group>
+                            </nz-form-control>
+                        </nz-form-item>
+                    </div>
+                </div>
+                <nz-form-item>
+                    <nz-form-label><i nz-icon nzType="environment" nzTheme="outline" class="mr-2"></i>Address</nz-form-label>
+                    <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                        <app-addresses formControlName="addresses" [states]="states"></app-addresses>
+                    </nz-form-control>
+                </nz-form-item>
+            </ng-container>
+            <nz-divider class="my-4"></nz-divider>
+            <ng-container
+                *ngTemplateOutlet="
+                    userExist('ExecutiveOfficer') ? tplUser : tplAddUser;
+                    context: { controlName: 'ExecutiveOfficer', label: 'Executive Officer', roleId: getRoleId('ExecutiveOfficer') }
+                ">
+            </ng-container>
+            <ng-container
+                *ngTemplateOutlet="
+                    userExist('Liaison') ? tplUser : tplAddUser;
+                    context: { controlName: 'Liaison', label: 'Liaison', roleId: getRoleId('Liaison') }
+                ">
+            </ng-container>
+            <ng-container
+                *ngTemplateOutlet="
+                    userExist('BillingContact') ? tplUser : tplAddUser;
+                    context: { controlName: 'BillingContact', label: 'Billing Contact', roleId: getRoleId('BillingContact') }
+                ">
+            </ng-container>
+            <ng-container
+                *ngTemplateOutlet="
+                    userExist('ITContact') ? tplUser : tplAddUser;
+                    context: { controlName: 'ITContact', label: 'IT Contact', roleId: getRoleId('ITContact') }
+                ">
+            </ng-container>
+            <ng-template #tplUser let-controlName="controlName" let-label="label" let-roleId="roleId">
+                <div class="relative">
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="user" nzTheme="outline" class="mr-2"></i>{{ label }}</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <app-account-user [formControlName]="controlName" [roleId]="roleId" [showTitle]="true"></app-account-user>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <i
+                        nz-icon
+                        nzType="delete"
+                        nzTheme="twotone"
+                        nzTwotoneColor="#FF4438"
+                        class="delete-column-icon absolute top-1 right-0"
+                        (click)="removeUser(controlName)"
+                        (keyup.enter)="removeUser(controlName)"
+                        tabindex="0"></i>
+                </div>
+                <nz-divider class="my-4"></nz-divider>
+            </ng-template>
+            <ng-template #tplAddUser let-controlName="controlName" let-label="label">
+                <div class="border border-solid border-gray-200 rounded-sm p-6">
+                    <p class="text-gray-500">
+                        If you have information about an <strong>{{ label }}</strong
+                        >, you can add their details by clicking the button below. This field is optional.
+                    </p>
+                    <button nz-button nzType="primary" nzGhost (click)="addUser(controlName)" class="w-48 text-left">
+                        <span nz-icon nzType="user-add" nzTheme="outline"></span>Add {{ label }}
+                    </button>
+                </div>
+                <nz-divider class="my-4"></nz-divider>
+            </ng-template>
+
+            <nz-form-item *ngIf="isICGroup">
+                <nz-form-label><i nz-icon nzType="file-pdf" nzTheme="outline" class="mr-2"></i>Contract PDF</nz-form-label>
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <nz-upload
+                        [nzFileList]="contractPdfFileList"
+                        [nzBeforeUpload]="beforeUploadContractPdf"
+                        [nzAccept]="'.pdf'"
+                        [nzLimit]="1"
+                        [nzListType]="'text'"
+                        (nzChange)="handleContractPdfChange($event)"
+                        [nzShowUploadList]="{ showRemoveIcon: true, showPreviewIcon: false }"
+                        [nzAction]="contractPdfUploadUrl"
+                        nzName="file">
+                        <button *ngIf="contractPdfFileList.length === 0" nz-button nzType="default">
+                            <span nz-icon nzType="upload" nzTheme="outline"></span>
+                            Upload PDF
+                        </button>
+                    </nz-upload>
+                </nz-form-control>
+            </nz-form-item>
+    
+            
+            <div class="flex space-x-2">
+                <button nz-button nzType="primary" (click)="submitForm()">Save</button>
+                <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+            </div>
+        </div>
+        <ng-template #tplServerError let-control>
+            <ng-container *ngIf="control.errors?.required">Enter valid value</ng-container>
+            <ng-container *ngIf="control.errors?.invalidEmail">Email not in correct format</ng-container>
+            <ng-container *ngIf="control.errors?.invalidPhoneNumber">Enter valid phone number</ng-container>
+            <ng-container *ngIf="control.errors?.invalidAddress">{{ control.errors?.invalidAddress }}</ng-container>
+            <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+        </ng-template>
+    </form>
+</div>

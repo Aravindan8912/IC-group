@@ -1,0 +1,242 @@
+<form nz-form nzLayout="vertical" [formGroup]="accountUserForm">
+    <div class="lg:mt-10">
+        <ng-container formGroupName="user">
+            <div class="md:grid md:grid-cols-2 lg:grid-cols-3 gap-2">
+                <div>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="user" nzTheme="outline" class="mr-2"></i>Name</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-input-group>
+                                <input nz-input formControlName="name" placeholder="Name" appInitialFocus />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="mail" nzTheme="outline" class="mr-2"></i>User Name</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-input-group>
+                                <input type="email" nz-input formControlName="userName" placeholder="Email" userName />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="lock" nzTheme="outline" class="mr-2"></i>Password</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <app-password-field [nzSuffix]="suffixTemplate">
+                                <input
+                                    [type]="passwordVisible ? 'text' : 'password'"
+                                    nz-input
+                                    placeholder="Password"
+                                    formControlName="password"
+                                    minlength="8"
+                                    autocomplete="new-password" />
+                            </app-password-field>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="lock" nzTheme="outline" class="mr-2"></i>Confirm Password</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-input-group [nzSuffix]="suffixTemplate">
+                                <input
+                                    [type]="passwordVisible ? 'text' : 'password'"
+                                    nz-input
+                                    placeholder="Confirm Password"
+                                    formControlName="confirmPassword"
+                                    minlength="8" />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="usergroup-add" nzTheme="outline" class="mr-2"></i>Role</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-select formControlName="roleId" [nzShowSearch]="true" nzPlaceHolder="Select Role" [nzSelectOnTab]="true">
+                                <nz-option *ngFor="let role of roles" [nzValue]="role.id" [nzLabel]="role.name"></nz-option>
+                            </nz-select>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="mail" nzTheme="outline" class="mr-2"></i>Email</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <app-emails formControlName="emails" [gridCols]="1"></app-emails>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="phone" nzTheme="outline" class="mr-2"></i>Telephones</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <app-telephones formControlName="telephones" [gridCols]="1"></app-telephones>
+                        </nz-form-control>
+                    </nz-form-item>
+                </div>
+            </div>
+            <nz-form-item>
+                <nz-form-label><span nz-icon nzType="user" nzTheme="outline" class="mr-2"></span>Photo</nz-form-label>
+                <nz-form-control>
+                    <div class="flex space-x-2">
+                        <div class="group relative cursor-pointer" *ngFor="let photo of accountUser?.photos; let i = index">
+                            <img [src]="photo.file" [alt]="photo.name" style="width: 102px; height: 102px" />
+
+                            <div class="hidden group-hover:block absolute" style="top: -7px; right: -7px">
+                                <a (click)="deleteAvatar(photo, i)" (keyup.enter)="deleteAvatar(photo, i)" tabindex="0"
+                                    ><i nz-icon nzType="delete" nzTheme="twotone" nzTwotoneColor="#FF4438"></i
+                                ></a>
+                            </div>
+                        </div>
+                        <app-file-upload
+                            formControlName="photos"
+                            fieldName="photos"
+                            [uploadUrl]="avatarUploadUrl"
+                            (fileUploaded)="fileUploaded($event)"></app-file-upload>
+                    </div>
+                </nz-form-control>
+            </nz-form-item>
+        </ng-container>
+        <div class="md:grid md:grid-cols-2 lg:grid-cols-3 gap-2">
+            <div>
+                <nz-form-item>
+                    <nz-form-label>Type</nz-form-label>
+                    <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                        <nz-select
+                            formControlName="staffTypeId"
+                            [nzShowSearch]="true"
+                            nzPlaceHolder="Select Type"
+                            [nzSelectOnTab]="true"
+                            (ngModelChange)="onStaffTypeChange($event)">
+                            <nz-option *ngFor="let st of staffTypes" [nzValue]="st.id" [nzLabel]="st.name"></nz-option>
+                            <nz-option-group nzLabel="More Options">
+                                <nz-option [nzValue]="0" nzLabel="Add New"></nz-option>
+                            </nz-option-group>
+                        </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label>Position</nz-form-label>
+                    <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                        <nz-select
+                            [(ngModel)]="selectedStaffPosition"
+                            [ngModelOptions]="{ standalone: true }"
+                            [compareWith]="spCompareWith"
+                            [nzShowSearch]="true"
+                            nzPlaceHolder="Select Position"
+                            [nzSelectOnTab]="true"
+                            (ngModelChange)="onStaffPositionChange($event)">
+                            <nz-option-group *ngFor="let spICG of staffPositionsICG" [nzLabel]="spICG.name">
+                                <nz-option
+                                    *ngFor="let sp of getStaffPositionsForICGId(spICG)"
+                                    [nzValue]="sp"
+                                    [nzLabel]="sp.name"></nz-option>
+                            </nz-option-group>
+                            <nz-option-group nzLabel="More Options">
+                                <nz-option [nzValue]="undefined" nzLabel="Add New"></nz-option>
+                            </nz-option-group>
+                        </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label>Specific Role</nz-form-label>
+                    <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                        <nz-input-group>
+                            <input nz-input formControlName="specificRole" placeholder="Specific Role" />
+                        </nz-input-group>
+                    </nz-form-control>
+                </nz-form-item>
+                <ng-container formGroupName="customData">
+                    <nz-form-item>
+                        <nz-form-label>ID Number</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-input-group>
+                                <input nz-input formControlName="idNumber" placeholder="ID Number" />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label>Radio (Y/N)</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-input-group>
+                                <input nz-input formControlName="radio" placeholder="Y/N" />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label>Room Number</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-input-group>
+                                <input nz-input formControlName="roomNumber" placeholder="Room Number" />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label>Hire Date</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-date-picker formControlName="hireDate" nzFormat="P" [nzShowTime]="false"></nz-date-picker>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label>Departure Date</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-date-picker formControlName="departureDate" nzFormat="P" [nzShowTime]="false"></nz-date-picker>
+                        </nz-form-control>
+                    </nz-form-item>
+                </ng-container>
+                <ng-container formGroupName="user">
+                    <nz-form-item>
+                        <nz-form-label>Training</nz-form-label>
+                        <nz-form-control>
+                            <app-certification
+                                formControlName="certifications"
+                                fieldName="certifications"
+                                [accountId]="accountId"
+                                [limit]="0"
+                                (downloadCertification)="onDownloadCertification($event)"
+                                (deleteCertification)="onDeleteCertification($event)"></app-certification>
+                        </nz-form-control>
+                    </nz-form-item>
+                </ng-container>
+            </div>
+        </div>
+        <nz-divider class="my-8"></nz-divider>
+
+        <h4 class="font-semibold mb-4">Safety Star Awards</h4>
+        <app-safety-star-awards
+            [awardedToId]="userId || 0"
+            [accountId]="accountId"
+            [canAdd]="isAdmin"
+            [canEdit]="isAdmin"
+            [canDelete]="isAdmin"></app-safety-star-awards>
+
+        <nz-divider class="my-4"></nz-divider>
+        <div class="flex space-x-2">
+            <button nz-button nzType="primary" (click)="submitForm()">Save</button>
+            <button
+                nz-button
+                nzType="primary"
+                nzDanger
+                nz-popconfirm
+                nzPopconfirmTitle="Are you sure you want to {{ deleteText }} this user?"
+                nzOkText="Yes"
+                nzOkType="danger"
+                (nzOnConfirm)="deactivate()"
+                nzCancelText="No">
+                {{ deleteText | titlecase }} User
+            </button>
+            <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+        </div>
+    </div>
+    <ng-template #suffixTemplate>
+        <i
+            nz-icon
+            [nzType]="passwordVisible ? 'eye-invisible' : 'eye'"
+            class="cursor-pointer"
+            style="color: rgba(0, 0, 0, 0.25)"
+            (click)="passwordVisible = !passwordVisible"
+            (keyup.enter)="passwordVisible = !passwordVisible"
+            tabindex="0"></i>
+    </ng-template>
+    <ng-template #tplServerError let-control>
+        <ng-container *ngIf="control.errors?.required">Enter valid value</ng-container>
+        <ng-container *ngIf="control.errors?.invalidEmail">Email not in correct format</ng-container>
+        <ng-container *ngIf="control.errors?.invalidPhoneNumber">Enter valid phone number</ng-container>
+        <ng-container *ngIf="control.errors?.invalidPassword">Password not in correct format</ng-container>
+        <ng-container *ngIf="control.errors?.invalidCompare">Confirm password does not match</ng-container>
+        <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+    </ng-template>
+</form>

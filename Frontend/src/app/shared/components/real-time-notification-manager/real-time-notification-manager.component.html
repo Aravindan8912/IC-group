@@ -1,0 +1,17 @@
+<!-- Active Event Notification Bar (visible when there's an active event) -->
+<app-event-notification-bar
+    *ngIf="activeEvent"
+    [activeEvent]="activeEvent"
+    (notificationClicked)="onNotificationBarClicked()"></app-event-notification-bar>
+
+<!-- Emergency Event Started Popup -->
+<app-event-notification-popup
+    *ngIf="activeEvent && showPopup"
+    [notification]="activeEvent"
+    [(visible)]="showPopup"
+    [title]="'Emergency Event Started'"
+    [message]="'A new emergency event has been initiated: ' + activeEvent.title"
+    [actionText]="'Join Event'"
+    (dismissed)="onPopupDismissed()"
+    (actionClicked)="onPopupActionClicked()"></app-event-notification-popup>
+

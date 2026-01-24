@@ -1,0 +1,38 @@
+<div class="md:grid md:grid-cols-4 lg:grid-cols-5">
+    <div>
+        <a *ngIf="showEditSchoolInfoButton" nz-button nzType="primary" [routerLink]="['edit']">Edit School Info</a>
+        <ul nz-menu nzMode="inline" class="school-info-menu">
+            <li nz-menu-item nzMatchRouter><a [routerLink]="['view']">School Profile</a></li>
+            <li nz-menu-item nzMatchRouter><a [routerLink]="['bell-schedule/view']">Bell Schedule</a></li>
+            <li nz-menu-item nzMatchRouter><a [routerLink]="['drills']">Drills</a></li>
+            <li nz-menu-item nzMatchRouter><a [routerLink]="['maps/list']">Emergency Maps</a></li>
+            <li nz-menu-item nzMatchRouter><a [routerLink]="['locations/list']">Locations</a></li>
+            <li nz-menu-item nzMatchRouter><a [routerLink]="['emergency-numbers/list']">Emergency Numbers</a></li>
+            <li nz-menu-item nzMatchRouter style="height: 50px">
+                <a [routerLink]="['emergency-plans-and-supplemental-materials']" style="line-height: 18px !important"
+                    >Emergency Plans and <br />
+                    Supplemental Materials</a
+                >
+            </li>
+            <li nz-menu-item nzMatchRouter style="height: 50px">
+                <a [routerLink]="['laws-and-resources']" style="line-height: 18px !important">Laws, Regulations and <br />Resources</a>
+            </li>
+            <li nz-menu-item nzMatchRouter><a [routerLink]="['safety-committee']">Safety Committee</a></li>
+            <li nz-menu-item nzMatchRouter style="height: 50px">
+                <a [routerLink]="['security-vulnerability-assessments']" style="line-height: 18px !important"
+                    >Security & Vulnerability <br />Assessments</a
+                >
+            </li>
+            <li nz-menu-item nzMatchRouter>
+                <a [routerLink]="['sert']">{{ displayTerms.SERT.shortForm }}</a>
+            </li>
+            <li nz-menu-item nzMatchRouter><a [routerLink]="['safety-star']">Safety Star</a></li>
+            <li nz-menu-item nzMatchRouter><a [routerLink]="['roster']">Staff</a></li>
+            <li nz-menu-item nzMatchRouter><a [routerLink]="['record-of-training']">Training</a></li>
+        </ul>
+    </div>
+    <div
+        class="mt-4 pt-4 md:mt-0 md:pt-0 md:col-span-3 lg:col-span-4 pl-4 border-0 border-t md:border-t-0 md:border-l border-gray-100 border-solid">
+        <router-outlet></router-outlet>
+    </div>
+</div>

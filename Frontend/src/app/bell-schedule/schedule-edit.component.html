@@ -1,0 +1,111 @@
+<form [formGroup]="formGroup">
+    <div class="schedule-container overflow-x-auto">
+        <nz-table nzBordered [nzSize]="'small'" class="table-schedule">
+            <thead>
+                <tr>
+                    <th class="actions"></th>
+                    <th></th>
+                    <ng-container formArrayName="columns">
+                        <th style="background-color: white" *ngFor="let column of columns.controls; let c = index">
+                            <app-inline-edit #inlineEditRef>
+                                <div
+                                    #textElement
+                                    textElement
+                                    (click)="inlineEditRef.editing = true"
+                                    (keyup.enter)="inlineEditRef.editing = true"
+                                    tabindex="c"
+                                    class="column-header relative">
+                                    {{ columns.controls[c].value }}
+                                    <i
+                                        nz-icon
+                                        nzType="delete"
+                                        nzTheme="twotone"
+                                        nzTwotoneColor="#FF4438"
+                                        class="delete-column-icon absolute top-1 right-0"
+                                        (click)="deleteColumn(c)"
+                                        (keyup.enter)="deleteColumn(c)"
+                                        tabindex="0"></i>
+                                </div>
+                                <input
+                                    inputElement
+                                    nz-input
+                                    nzSize="small"
+                                    [formControlName]="c"
+                                    placeholder="Column"
+                                    (blur)="onTouched()" />
+                            </app-inline-edit>
+                        </th>
+                    </ng-container>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container formArrayName="rows">
+                    <tr *ngFor="let row of rows.controls; let r = index" [formGroupName]="r">
+                        <td class="actions">
+                            <i
+                                nz-icon
+                                nzType="delete"
+                                nzTheme="twotone"
+                                nzTwotoneColor="#FF4438"
+                                class="delete-icon"
+                                (click)="deleteRow(r)"
+                                (keyup.enter)="deleteRow(r)"
+                                tabindex="0"></i>
+                        </td>
+                        <td>
+                            <app-inline-edit #inlineEditRef>
+                                <div
+                                    #textElement
+                                    textElement
+                                    (click)="inlineEditRef.editing = true"
+                                    (keyup.enter)="inlineEditRef.editing = true"
+                                    tabindex="c">
+                                    {{ row.value.name }}
+                                </div>
+                                <input
+                                    inputElement
+                                    nz-input
+                                    nzSize="small"
+                                    formControlName="name"
+                                    placeholder="Activity"
+                                    (blur)="onTouched()" />
+                            </app-inline-edit>
+                        </td>
+                        <ng-container formArrayName="times">
+                            <td *ngFor="let time of getTimeArray(row).controls; let t = index">
+                                <app-inline-edit #inlineEditRef>
+                                    <div
+                                        #textElement
+                                        textElement
+                                        (click)="inlineEditRef.editing = true"
+                                        (keyup.enter)="inlineEditRef.editing = true"
+                                        tabindex="c">
+                                        {{ getTimeArray(row).controls[t].value }}
+                                    </div>
+                                    <input
+                                        inputElement
+                                        nz-input
+                                        nzSize="small"
+                                        [formControlName]="t"
+                                        placeholder="00:00"
+                                        mask="00:00 AA"
+                                        [dropSpecialCharacters]="false"
+                                        (blur)="onTouched()"
+                                        appFormatTime />
+                                </app-inline-edit>
+                            </td>
+                        </ng-container>
+                    </tr>
+                </ng-container>
+            </tbody>
+        </nz-table>
+        <div class="mt-2 flex justify-between schedule-actions">
+            <button nz-button nzType="primary" nzGhost nzSize="small" (click)="addRow()" (keyup.enter)="addRow()" tabindex="10">
+                Add Row
+            </button>
+            <button nz-button nzType="primary" nzGhost nzSize="small" (click)="addColumn()" (keyup.enter)="addColumn()" tabindex="11">
+                Add Column
+            </button>
+        </div>
+    </div>
+</form>

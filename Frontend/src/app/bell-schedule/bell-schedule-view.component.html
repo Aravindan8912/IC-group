@@ -1,0 +1,38 @@
+<div class="flex justify-between mb-3">
+    <app-mark-as-complete [accountId]="accountId" [key]="'schedules'"><h3 class="font-bold">Schedules</h3></app-mark-as-complete>
+    <button nz-button nzType="primary" nzGhost (click)="calendar()">Calendar</button>
+</div>
+<ng-container *ngIf="tableData.total > 0; else tplEmptyState">
+    <div class="grid grid-cols-1 gap-6 mt-6">
+        <ng-container *ngFor="let bs of tableData.data">
+            <div class="flex flex-col gap-2 p-5 pl-10 border border-dashed border-gray-300 overflow-x-auto">
+                <div>
+                    <h4 class="font-bold mb-1">{{ bs.name | titleCaseHyphen }}</h4>
+                    <h4 class="mb-1">{{ bs.type }}</h4>
+                </div>
+                <app-weekdays-view [weekdayMask]="bs.scheduleDaysMask"></app-weekdays-view>
+                <nz-table nzBordered nzSize="small" class="schedule-view">
+                    <thead>
+                        <tr>
+                            <th class="ant-table-column-title">Activity</th>
+                            <th class="ant-table-column-title" *ngFor="let column of bs.schedule.columns">{{ column }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let row of bs.schedule.rows">
+                            <td>{{ row.name }}</td>
+                            <td *ngFor="let time of row.times">{{ time }}</td>
+                        </tr>
+                    </tbody>
+                </nz-table>
+            </div>
+        </ng-container>
+    </div>
+    <nz-divider class="mt-8 mb-4"></nz-divider>
+    <div class="flex gap-2">
+        <a nz-button nzType="primary" [routerLink]="['../edit']">Update Schedule</a>
+    </div>
+</ng-container>
+<ng-template #tplEmptyState>
+    <app-bell-schedule-empty></app-bell-schedule-empty>
+</ng-template>

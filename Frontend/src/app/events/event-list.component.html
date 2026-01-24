@@ -1,0 +1,167 @@
+<div>
+    <app-toolbar
+        [search]="tableSearch.search"
+        [resetVisible]="true"
+        [createVisible]="false"
+        [textSearchVisible]="false"
+        [letterSearchVisible]="false"
+        (searchClicked)="onSearchClicked()"
+        (resetClicked)="onResetClicked()">
+        <button nz-button nzType="primary" nzDanger nzGhost (click)="onInitiateEventModal()">Initiate Event</button>
+    </app-toolbar>
+</div>
+<div class="overflow-x-auto">
+    <nz-table
+        [nzTotal]="this.tableData.total"
+        [nzFrontPagination]="false"
+        [nzPageSizeOptions]="[25, 50, 75, 100]"
+        [(nzPageIndex)]="this.tableSearch.pageIndex"
+        [(nzPageSize)]="this.tableSearch.pageSize"
+        [nzShowQuickJumper]="true"
+        [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="refresh(false)"
+        (nzPageSizeChange)="refresh()"
+        [nzData]="this.tableData.data"
+        nzSize="small">
+        <thead>
+            <tr>
+                <th class="ant-table-column-title">Event Type</th>
+                <th class="ant-table-column-title">Title</th>
+                <th class="ant-table-column-title">Initiated By</th>
+                <th class="ant-table-column-title">Status</th>
+                <th class="ant-table-column-title">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let d of tableData.data">
+                <td>
+                    <nz-tag *ngFor="let type of d.eventType" class="mr-1">
+                        {{ type }}
+                    </nz-tag>
+                </td>
+                <td>{{ d.title }}</td>
+                <td>{{ d.eventCommander?.name }}</td>
+                <td>
+                    <div class="flex items-center gap-2">
+                        <!--  Show record icon if active -->
+                        <i
+                            *ngIf="d.status === 1"
+                            nz-icon
+                            nzType="notification"
+                            nzTheme="fill"
+                            class="text-red-500"
+                            title="Event is currently active"></i>
+                        <nz-tag [nzColor]="getEventStatusTagColor(d.status)">
+                            {{ getEventStatusText(d.status) }}
+                        </nz-tag>
+                    </div>
+                </td>
+                <td>
+                    <div class="flex gap-1">
+                        <button
+                            *ngIf="d.status === 1 || amIEventInitiator(d) || amIAdmin()"
+                            nz-button
+                            nzType="primary"
+                            (click)="onOpenLiveEventModal(d)"
+                            nzSize="small">
+                            {{ amIEventInitiator(d) || amIAdmin() ? 'Edit' : hasAccess(d) ? 'Join' : 'Request' }}
+                        </button>
+                        <button
+                            *ngIf="d.status === 2 && (amIEventInitiator(d) || amIAdmin())"
+                            nz-button
+                            nzType="default"
+                            nzSize="small"
+                            [nzLoading]="d.id === downloadingEventId"
+                            (click)="onDownloadClick(d)">
+                            <span nz-icon nzType="download"></span>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>
+
+<ng-template #tplInitiateEvent>
+    <div>
+        <!-- Selected Event Types Display -->
+        <ng-container *ngIf="selectedEventTypes.length > 0; else tplNoEventTypes">
+            <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
+                <h4 class="mb-2 text-blue-800">Selected Event Types:</h4>
+                <div class="flex flex-wrap gap-2">
+                    <nz-tag *ngFor="let type of selectedEventTypes" nzColor="blue" nzMode="closeable" (nzOnClose)="onSelectEventType(type)">
+                        {{ type }}
+                    </nz-tag>
+                </div>
+            </div>
+        </ng-container>
+        <ng-template #tplNoEventTypes>
+            <div class="mb-4 p-3 bg-gray-50 border border-gray-200 rounded">
+                <p class="text-gray-500">No event types selected.</p>
+            </div>
+        </ng-template>
+        <!-- Event Type Selection -->
+        <div class="flex flex-wrap">
+            <div class="w-1/2 p-2">
+                <div *ngFor="let type of eventTypesColumn1" class="mb-2">
+                    <button
+                        nz-button
+                        nzBlock
+                        [nzType]="selectedEventTypes.includes(type) ? 'primary' : 'default'"
+                        (click)="onSelectEventType(type)"
+                        class="text-left">
+                        <i *ngIf="selectedEventTypes.includes(type)" nz-icon nzType="check" class="mr-2"></i>
+                        {{ type }}
+                    </button>
+                </div>
+                <textarea
+                    nz-input
+                    [(ngModel)]="eventDescription"
+                    placeholder="Enter crime/critical injury description"
+                    class="w-full p-2 mt-2"
+                    rows="3"></textarea>
+            </div>
+            <div class="w-1/2 p-2">
+                <div *ngFor="let type of eventTypesColumn2" class="mb-2">
+                    <button
+                        nz-button
+                        nzBlock
+                        [nzType]="selectedEventTypes.includes(type) ? 'primary' : 'default'"
+                        (click)="onSelectEventType(type)"
+                        class="text-left">
+                        <i *ngIf="selectedEventTypes.includes(type)" nz-icon nzType="check" class="mr-2"></i>
+                        {{ type }}
+                    </button>
+                </div>
+                <div class="flex gap-2">
+                    <nz-input-group nzSearch [nzAddOnAfter]="tplAddButton">
+                        <input nz-input name="customEventType" [(ngModel)]="customEventType" placeholder="Other type" class="flex-1" />
+                    </nz-input-group>
+                    <ng-template #tplAddButton>
+                        <button
+                            nz-button
+                            nzType="default"
+                            nzSearch
+                            (click)="onSelectCustomEventType()"
+                            [disabled]="!customEventType.trim()">
+                            Add
+                        </button>
+                    </ng-template>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Event Type Input -->
+        <div class="mt-4 p-2">
+            <div class="flex flex-col space-y-4">
+                <!-- Action Buttons -->
+                <div class="flex justify-end space-x-2">
+                    <button nz-button nzType="default" (click)="onCancelEventModal()">Cancel</button>
+                    <button nz-button nzType="primary" (click)="onCreateEvent()" [disabled]="selectedEventTypes.length === 0">
+                        Create Event
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

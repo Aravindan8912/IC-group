@@ -1,0 +1,46 @@
+<div class="p-6 text-center min-h-[300px]">
+    <div class="mb-8">
+        <h2 class="text-2xl font-semibold text-blue-600 mb-4">{{ event.title }}</h2>
+        <p class="text-gray-600 mb-2"><strong>School:</strong> {{ event.account.name }}</p>
+        <p class="text-gray-600"><strong>Initiated By:</strong> {{ event.eventCommander?.name }}</p>
+    </div>
+
+    <div class="my-8" [ngSwitch]="connectionStatus">
+        <div *ngSwitchCase="'connecting'" class="p-6 bg-green-50 border border-green-200 rounded-lg">
+            <nz-spin nzSize="large"></nz-spin>
+            <p class="text-base mt-4 mb-2">Connecting to event...</p>
+        </div>
+
+        <ng-container *ngIf="!amIAdmin()">
+            <div *ngSwitchCase="'requesting'" class="p-6 bg-green-50 border border-green-200 rounded-lg">
+                <nz-spin nzSize="large"></nz-spin>
+                <p class="text-base mt-4 mb-2">Requesting access from admin...</p>
+            </div>
+        </ng-container>
+        <ng-container *ngIf="amIAdmin() && connectionStatus === 'requesting'">
+            <div class="p-6 bg-green-50 border border-green-200 rounded-lg">
+                <nz-spin nzSize="large"></nz-spin>
+                <p class="text-base mt-4 mb-2">Access granted automatically (admin).</p>
+            </div>
+        </ng-container>
+
+        <ng-container *ngIf="!amIAdmin()">
+            <div *ngSwitchCase="'pending'" class="p-6 bg-green-50 border border-green-200 rounded-lg">
+                <nz-spin nzSize="large"></nz-spin>
+                <p class="text-base mt-4 mb-2">Waiting for admin to approve your access...</p>
+                <p class="text-sm text-gray-500">The admin will be notified of your access request.</p>
+            </div>
+        </ng-container>
+
+        <div *ngSwitchCase="'error'" class="p-6 bg-red-50 border border-red-200 rounded-lg">
+            <span nz-icon nzType="exclamation-circle" nzTheme="fill" class="text-red-500 text-2xl"></span>
+            <p class="text-base mt-4 mb-2">Connection Error</p>
+            <p class="text-sm text-red-600 mb-4">{{ errorMessage }}</p>
+            <button nz-button nzType="primary" (click)="retryConnection()">Retry</button>
+        </div>
+    </div>
+
+    <div class="mt-8 pt-6 border-t border-gray-200">
+        <button nz-button nzType="default" (click)="cancelRequest()">Cancel</button>
+    </div>
+</div>

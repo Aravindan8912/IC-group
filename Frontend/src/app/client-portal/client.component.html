@@ -1,0 +1,67 @@
+<div class="flex flex-col min-h-screen">
+    <header>
+        <div class="max-w-7xl mx-auto flex gap-x-2">
+            <div class="flex-none py-2 pr-2">
+                <img src="assets/logo-square.png" alt="IC Group" style="width: 80px" [routerLink]="getHomePath()" class="cursor-pointer" />
+            </div>
+            <div class="grow">
+                <nav *ngIf="windowState$ | async as windowState">
+                    <div class="p-3 pl-6 menu-hamburger" [ngClass]="{ hidden: !windowState.isTablet }">
+                        <span
+                            nz-icon
+                            nzType="menu"
+                            nzTheme="outline"
+                            class="cursor-pointer"
+                            (click)="toggleMenu()"
+                            (keyup.enter)="toggleMenu()"
+                            tabindex="0"></span>
+                    </div>
+                    <div class="flex top-menu">
+                        <ul
+                            nz-menu
+                            [nzMode]="windowState.isTablet ? 'inline' : 'horizontal'"
+                            [ngClass]="{ block: !windowState.isTablet || this.showMenu, hidden: windowState.isTablet && !this.showMenu }">
+                            <li nz-submenu [ngClass]="{ 'float-right': !windowState.isTablet }" [nzTitle]="tplDisplayName">
+                                <ng-template #tplDisplayName>
+                                    <span [ngClass]="{ 'pl-20 text-right': !windowState.isTablet }"
+                                        ><span class="icon-topshelfuser" style="font-size: 16px; font-weight: 700"></span>&nbsp;{{
+                                            displayName
+                                        }}</span
+                                    >
+                                </ng-template>
+                                <ul>
+                                    <li nz-menu-item>
+                                        <a [routerLink]="getProfilePath()">Profile</a>
+                                    </li>
+                                    <li nz-menu-item>
+                                        <a [routerLink]="getChangePasswordPath()">Change Password</a>
+                                    </li>
+                                    <li nz-menu-divider></li>
+                                    <li nz-menu-item>
+                                        <a (click)="signOut()" (keyup.enter)="signOut()" tabindex="0"
+                                            ><span class="icon-topshelflog-out" style="line-height: 20px"></span> Sign Out</a
+                                        >
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <main class="flex-1 overflow-auto mx-3 xl:mx-0">
+        <div class="max-w-7xl mx-auto py-6">
+            <nz-breadcrumb [nzAutoGenerate]="true"></nz-breadcrumb>
+        </div>
+        <div class="max-w-7xl mx-auto pb-6">
+            <router-outlet></router-outlet>
+        </div>
+    </main>
+    <footer class="flex flex-col items-center">
+        <p class="mb-1 text-center">
+            Copyright &copy; ICGroup {{ currentYear }}&nbsp;&nbsp;<a href="mailto:office@icgroupcorp.com">office&#64;icgroupcorp.com</a
+            >&nbsp;&nbsp;<a href="tel:917-589-6093">(917) 589-6093</a>
+        </p>
+    </footer>
+</div>

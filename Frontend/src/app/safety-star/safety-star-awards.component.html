@@ -1,0 +1,61 @@
+<div class="w-full">
+    <nz-spin [nzSpinning]="loading">
+        <div class="flex flex-wrap gap-3">
+            <div
+                *ngFor="let award of awards"
+                class="w-36 h-36 p-2 border-solid border border-primary rounded flex items-center justify-center bg-white cursor-pointer transition-all duration-300 hover:shadow-[0_0_10px_rgba(24,144,255,0.6)] relative group"
+                [title]="award.title"
+                (click)="downloadAward(award, $event)"
+                (keyup.enter)="downloadAward(award, $event)"
+                tabindex="0"
+                role="button">
+                <div class="flex flex-col items-center justify-center p-2 text-center">
+                    <span nz-icon nzType="star" nzTheme="fill" class="text-2xl text-yellow-500 mb-1"></span>
+                    <div
+                        class="text-base font-medium text-gray-800 overflow-hidden text-ellipsis leading-tight w-full h-10 flex items-center justify-center"
+                        style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical">
+                        {{ award.title }}
+                    </div>
+                    <div class="text-sm text-gray-500 mt-1.5">
+                        {{ award.dateAwarded | dfnsFormatPure: 'P' }}
+                    </div>
+                </div>
+                <div class="absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <button *ngIf="canEdit" nz-button nzType="primary" nzSize="small" (click)="editAward(award, $event)" title="Edit Award">
+                        <span nz-icon nzType="edit" nzTheme="outline"></span>
+                    </button>
+                    <button
+                        *ngIf="canDelete"
+                        nz-button
+                        nzType="primary"
+                        nzDanger
+                        nzSize="small"
+                        nz-popconfirm
+                        nzPopconfirmTitle="Are you sure you want to delete this award?"
+                        nzOkText="Yes"
+                        nzOkType="danger"
+                        (nzOnConfirm)="deleteAward(award)"
+                        (click)="$event.stopPropagation()"
+                        nzCancelText="No"
+                        title="Delete Award">
+                        <span nz-icon nzType="delete" nzTheme="outline"></span>
+                    </button>
+                </div>
+            </div>
+            <div
+                *ngIf="canAdd"
+                class="w-36 h-36 p-2 border-dashed border-2 border-gray-300 rounded flex items-center justify-center bg-gray-50 cursor-pointer transition-all duration-300 hover:border-primary hover:bg-blue-50"
+                (click)="addAward()"
+                (keyup.enter)="addAward()"
+                tabindex="0"
+                role="button"
+                title="Add New Award">
+                <div class="flex flex-col items-center justify-center text-gray-400">
+                    <span nz-icon nzType="plus" class="text-3xl mb-2"></span>
+                    <div class="text-sm">Add Award</div>
+                </div>
+            </div>
+            <div *ngIf="awards.length === 0 && !loading && !canAdd" class="w-full text-gray-400 py-5">No awards found</div>
+        </div>
+    </nz-spin>
+</div>

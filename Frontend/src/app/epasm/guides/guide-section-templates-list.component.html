@@ -1,0 +1,95 @@
+<div>
+    <app-toolbar
+        [search]="tableSearch.search"
+        [resetVisible]="true"
+        [createVisible]="false"
+        [recordTypeVisible]="false"
+        (searchClicked)="onSearchClicked()"
+        (resetClicked)="onResetClicked()">
+        <div class="flex gap-2">
+            <nz-select
+                [(ngModel)]="selectedGuideType"
+                nzPlaceHolder="All Guide Types"
+                nzAllowClear
+                (ngModelChange)="onGuideTypeChange($event)"
+                class="w-72">
+                <nz-option [nzValue]="GuideTypes.SchoolEmergencyReferenceGuide" nzLabel="School Emergency Reference Guide"></nz-option>
+                <nz-option [nzValue]="GuideTypes.EmergencyMapAndProceduresPoster" nzLabel="Emergency Map and Procedures Poster"></nz-option>
+                <nz-option
+                    [nzValue]="GuideTypes.ParentEmergencyProceduresBrochure"
+                    nzLabel="Parent Emergency Procedures Brochure"></nz-option>
+            </nz-select>
+        </div>
+    </app-toolbar>
+</div>
+<div>
+    <!-- Templates table -->
+    <nz-table [nzData]="tableData" [nzFrontPagination]="false" [nzShowPagination]="false" [nzLoading]="tableLoading" nzSize="small">
+        <thead>
+            <tr>
+                <th class="ant-table-column-title w-1/2">Name</th>
+                <th class="ant-table-column-title w-1/4">Editor Type</th>
+                <th class="ant-table-column-title w-1/4">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let item of tableData">
+                <td>{{ item.name }}</td>
+                <td>
+                    <nz-tag [nzColor]="'green'">
+                        {{ getEditorTypeName(item.editorType) }}
+                    </nz-tag>
+                </td>
+                <td class="flex gap-x-1">
+                    <button nz-button nzSize="small" nzType="primary" nzGhost (click)="viewTemplate(item)">
+                        <span nz-icon nzType="eye"></span>
+                        View
+                    </button>
+                    <!-- Edit button with dropdown for ContentPage -->
+                    <button
+                        *ngIf="item.editorType === EditorTypes.ContentPage"
+                        nz-button
+                        nzSize="small"
+                        nzType="primary"
+                        nz-dropdown
+                        [nzDropdownMenu]="editMenu"
+                        [nzTrigger]="'click'">
+                        <span nz-icon nzType="edit"></span>
+                        Edit
+                        <span nz-icon nzType="down"></span>
+                    </button>
+                    <!-- Edit button without dropdown for other types -->
+                    <button
+                        *ngIf="item.editorType !== EditorTypes.ContentPage"
+                        nz-button
+                        nzSize="small"
+                        nzType="primary"
+                        (click)="editTemplate(item)">
+                        <span nz-icon nzType="edit"></span>
+                        Edit
+                    </button>
+                    <nz-dropdown-menu #editMenu="nzDropdownMenu">
+                        <ul nz-menu>
+                            <li
+                                nz-menu-item
+                                (click)="editTemplate(item, 'front')"
+                                (keypress.enter)="editTemplate(item, 'front')"
+                                tabindex="0">
+                                <span nz-icon nzType="file-text" class="mr-2 text-blue-500"></span>
+                                Edit Front Page
+                            </li>
+                            <li
+                                nz-menu-item
+                                (click)="editTemplate(item, 'back')"
+                                (keypress.enter)="editTemplate(item, 'back')"
+                                tabindex="0">
+                                <span nz-icon nzType="file-text" class="mr-2 text-green-500"></span>
+                                Edit Back Page
+                            </li>
+                        </ul>
+                    </nz-dropdown-menu>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>

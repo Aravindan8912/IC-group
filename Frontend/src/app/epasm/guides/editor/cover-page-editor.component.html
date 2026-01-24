@@ -1,0 +1,160 @@
+<div class="cover-page-editor p-4">
+    <div class="text-xs mb-4">
+        Customize the appearance of your guide's cover page. You can change the title, subtitle, colors, and add a school logo.
+    </div>
+    <div class="grid grid-cols-1 gap-6">
+        <!-- Left column - Form controls -->
+        <div>
+            <!-- Fields displayed one-by-one -->
+            <div class="mb-6">
+                <nz-switch
+                    [(ngModel)]="coverData.isCustomTitle"
+                    nzCheckedChildren="Yes"
+                    nzUnCheckedChildren="No"
+                    (ngModelChange)="onCustomTitleToggle($event)"></nz-switch>
+                <label for="isCustomTitle" class="ml-2">Use custom title</label>
+            </div>
+
+            <div class="mb-6" *ngIf="coverData.isCustomTitle">
+                <label for="title" class="block font-medium mb-1">Title</label>
+                <input nz-input id="title" [(ngModel)]="coverData.title" placeholder="Enter title" class="w-full" />
+            </div>
+
+            <div class="mb-6">
+                <label for="subtitle" class="block font-medium mb-1">Subtitle</label>
+                <input nz-input id="subtitle" [(ngModel)]="coverData.subTitle" placeholder="Enter subtitle" class="w-full" />
+            </div>
+
+            <!-- Colors on the same line -->
+            <div class="mb-6 md:grid md:grid-cols-2 gap-4">
+                <div>
+                    <label for="textColor" class="block font-medium mb-1">Text Color</label>
+                    <nz-input-group [nzSuffix]="textColorSuffix">
+                        <input nz-input type="text" id="textColor" [(ngModel)]="coverData.textColor" placeholder="#000000" />
+                    </nz-input-group>
+                    <ng-template #textColorSuffix>
+                        <input type="color" [(ngModel)]="coverData.textColor" style="width: 30px; height: 20px; border: none; padding: 0" />
+                    </ng-template>
+                </div>
+                <div>
+                    <label for="backgroundColor" class="block font-medium mb-1">Background Color</label>
+                    <nz-input-group [nzSuffix]="bgColorSuffix">
+                        <input nz-input type="text" id="backgroundColor" [(ngModel)]="coverData.backgroundColor" placeholder="#ffffff" />
+                    </nz-input-group>
+                    <ng-template #bgColorSuffix>
+                        <input
+                            type="color"
+                            [(ngModel)]="coverData.backgroundColor"
+                            style="width: 30px; height: 20px; border: none; padding: 0" />
+                    </ng-template>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label for="emblem" class="block font-medium mb-1">School Logo</label>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="flex flex-col w-32">
+                        <nz-upload
+                            [nzAction]="uploadAction"
+                            nzListType="picture-card"
+                            [nzShowUploadList]="false"
+                            (nzChange)="handleImageChange($event)"
+                            [nzBeforeUpload]="beforeUpload">
+                            <div *ngIf="!coverData.emblem">
+                                <span nz-icon nzType="plus"></span>
+                                <div class="ant-upload-text">Upload</div>
+                            </div>
+                            <img
+                                *ngIf="coverData.emblem"
+                                [src]="coverData.emblem"
+                                style="width: 100%; object-fit: contain"
+                                alt="School Logo" />
+                        </nz-upload>
+                        <button *ngIf="coverData.emblem" nz-button nzType="default" nzDanger (click)="removeImage()" class="mt-2">
+                            Remove Logo
+                        </button>
+                    </div>
+                    <div class="md:col-span-2">
+                        <div class="flex items-start gap-2 text-xs text-gray-600 bg-blue-50 border border-blue-200 rounded p-2">
+                            <span nz-icon nzType="info-circle" nzTheme="fill" class="text-blue-500 mt-0.5 text-sm"></span>
+                            <div>
+                                <div class="font-medium text-gray-700 mb-1">Logo Guidelines:</div>
+                                <ul class="list-disc list-inside space-y-0.5 ml-1">
+                                    <li><strong>Both supported:</strong> Square and rectangular images work equally well</li>
+                                    <li><strong>Aspect ratio:</strong> Automatically preserved - width adjusts to maintain proportions</li>
+                                    <li><strong>Height:</strong> Fixed at 60 pixels in the guide</li>
+                                    <li><strong>File size:</strong> Maximum 5MB</li>
+                                    <li><strong>File types:</strong> PNG, JPG, or JPEG</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right column - Preview -->
+        <div>
+            <h4 class="text-lg font-semibold mb-4">Preview</h4>
+            <div
+                class="border border-solid border-gray-200 p-6 rounded-md"
+                [style.background-color]="coverData.backgroundColor || '#ffffff'"
+                style="min-height: 120px">
+                <div class="flex items-center h-full">
+                    <!-- Emblem on the left with aspect ratio preserved -->
+                    <div class="mr-6 flex-shrink-0">
+                        <div
+                            class="rounded overflow-hidden border border-dashed border-gray-300"
+                            [ngClass]="{ 'border-0': coverData.emblem }"
+                            style="
+                                height: 60px;
+                                min-width: 60px;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                background-color: white;
+                            ">
+                            <img
+                                *ngIf="coverData.emblem"
+                                [src]="coverData.emblem"
+                                alt="School Logo"
+                                style="max-height: 100%; max-width: 100%; object-fit: contain" />
+                            <span
+                                *ngIf="!coverData.emblem"
+                                nz-icon
+                                nzType="picture"
+                                style="font-size: 32px; color: #ddd; padding: 0 10px"></span>
+                        </div>
+                    </div>
+
+                    <!-- Title and subtitle on the right -->
+                    <div class="flex-grow">
+                        <h5 class="text-2xl font-bold mb-0 mt-3" [style.color]="coverData.textColor || 'inherit'">
+                            <span>{{ getCoverTitle(coverData) }}</span>
+                        </h5>
+                        <p class="text-lg" [style.color]="coverData.textColor || 'inherit'">
+                            {{ coverData.subTitle }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-between mt-6">
+        <button
+            nz-button
+            nzType="default"
+            nzDanger
+            nz-popconfirm
+            nzPopconfirmTitle="Are you sure you want to revert all changes?"
+            nzPopconfirmPlacement="top"
+            (nzOnConfirm)="revertChanges()">
+            Revert Changes
+        </button>
+        <div>
+            <button nz-button nzType="default" class="mr-2" (click)="cancel()">Cancel</button>
+            <button nz-button nzType="primary" (click)="save()">Save</button>
+        </div>
+    </div>
+</div>

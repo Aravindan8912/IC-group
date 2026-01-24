@@ -1,0 +1,202 @@
+<div class="mb-4">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Data Exception Report</h2>
+        <div class="flex gap-2">
+            <button nz-button nzType="default" (click)="exportToPdf()">
+                <span nz-icon nzType="file-pdf"></span>
+                Export to PDF
+            </button>
+            <button nz-button nzType="primary" (click)="exportToXlsx()">
+                <span nz-icon nzType="download"></span>
+                Export to Excel
+            </button>
+        </div>
+    </div>
+
+    <div class="mb-4 flex gap-4">
+        <nz-form-item class="mb-0">
+            <nz-form-label>Completion Status</nz-form-label>
+            <nz-form-control>
+                <nz-select [(ngModel)]="request.completionStatus" (ngModelChange)="onStatusChange()" style="width: 200px">
+                    <nz-option nzValue="all" nzLabel="All"></nz-option>
+                    <nz-option nzValue="complete" nzLabel="Complete"></nz-option>
+                    <nz-option nzValue="partial" nzLabel="Partial"></nz-option>
+                    <nz-option nzValue="empty" nzLabel="Empty"></nz-option>
+                </nz-select>
+            </nz-form-control>
+        </nz-form-item>
+
+        <button nz-button nzType="default" (click)="onResetClicked()">Reset</button>
+    </div>
+</div>
+<div class="overflow-x-auto">
+    <nz-table [nzData]="this.tableData.data" [nzShowPagination]="false" nzSize="small">
+        <thead>
+            <tr>
+                <th class="ant-table-column-title" nzWidth="50px"></th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('clientName', $event)">Client Name</th>
+                <th class="ant-table-column-title">Total Schools</th>
+                <th class="ant-table-column-title">Complete</th>
+                <th class="ant-table-column-title">Partial</th>
+                <th class="ant-table-column-title">Empty</th>
+                <th class="ant-table-column-title">Staff Positions</th>
+                <th class="ant-table-column-title">Signals</th>
+                <th class="ant-table-column-title">SERT Roles</th>
+                <th class="ant-table-column-title">Completion %</th>
+                <th class="ant-table-column-title" nzAlign="right">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <ng-container *ngFor="let row of tableData.data">
+                <tr>
+                    <td [nzExpand]="expandSet.has(row.clientId)" (nzExpandChange)="onExpandChange(row.clientId, $event)"></td>
+                    <td>
+                        <strong>{{ row.clientName }}</strong>
+                    </td>
+                    <td>{{ row.totalSchools }}</td>
+                    <td>
+                        <span class="text-green-600">{{ row.completeSchools }}</span>
+                    </td>
+                    <td>
+                        <span class="text-orange-600">{{ row.partialSchools }}</span>
+                    </td>
+                    <td>
+                        <span class="text-red-600">{{ row.emptySchools }}</span>
+                    </td>
+                    <td>
+                        <span
+                            nz-icon
+                            [nzType]="row.staffPositionStatus ? 'check-circle' : 'close-circle'"
+                            [class]="row.staffPositionStatus ? 'text-green-600' : 'text-red-600'"></span>
+                        <span class="ml-1">({{ row.staffPositionCount }})</span>
+                    </td>
+                    <td>
+                        <span
+                            nz-icon
+                            [nzType]="row.signalStatus ? 'check-circle' : 'close-circle'"
+                            [class]="row.signalStatus ? 'text-green-600' : 'text-red-600'"></span>
+                        <span class="ml-1">({{ row.signalCount }})</span>
+                    </td>
+                    <td>
+                        <span
+                            nz-icon
+                            [nzType]="row.sertRoleStatus ? 'check-circle' : 'close-circle'"
+                            [class]="row.sertRoleStatus ? 'text-green-600' : 'text-red-600'"></span>
+                        <span class="ml-1">({{ row.sertRoleCount }})</span>
+                    </td>
+                    <td>
+                        <nz-progress
+                            [nzPercent]="getCompletionPercentage(row)"
+                            [nzStatus]="
+                                row.completionPercentage >= 100 ? 'success' : row.completionPercentage >= 1 ? 'normal' : 'exception'
+                            "
+                            nzSize="small">
+                        </nz-progress>
+                    </td>
+                    <td nzAlign="right">
+                        <nz-tag [nzColor]="getStatusTag(row.overallStatus).color">
+                            {{ getStatusTag(row.overallStatus).text }}
+                        </nz-tag>
+                    </td>
+                </tr>
+                <tr [nzExpand]="expandSet.has(row.clientId)">
+                    <td colspan="11" nzWidth="100%">
+                        <div class="p-2 bg-gray-50">
+                            <nz-table [nzData]="row.schools" nzSize="small" [nzShowPagination]="false" nzTableLayout="fixed">
+                                <thead>
+                                    <tr>
+                                        <th class="ant-table-column-title" nzWidth="22%">School Name</th>
+                                        <th class="ant-table-column-title" nzWidth="10%">School Info</th>
+                                        <th class="ant-table-column-title" nzWidth="8%">Staff</th>
+                                        <th class="ant-table-column-title" nzWidth="10%">Staff Photos</th>
+                                        <th class="ant-table-column-title" nzWidth="8%">Schedules</th>
+                                        <th class="ant-table-column-title" nzWidth="12%">Emergency Numbers</th>
+                                        <th class="ant-table-column-title" nzWidth="5%">Maps</th>
+                                        <th class="ant-table-column-title" nzWidth="8%">Locations</th>
+                                        <th class="ant-table-column-title" nzWidth="10%">Completion %</th>
+                                        <th class="ant-table-column-title" nzWidth="7%" nzAlign="right">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let school of row.schools">
+                                        <td>
+                                            {{ school.schoolName }}
+                                        </td>
+                                        <td>
+                                            <span
+                                                nz-icon
+                                                [nzType]="school.schoolInfo ? 'check-circle' : 'close-circle'"
+                                                [class]="school.schoolInfo ? 'text-green-600' : 'text-red-600'"></span>
+                                        </td>
+                                        <td>
+                                            <span
+                                                nz-icon
+                                                [nzType]="school.staff ? 'check-circle' : 'close-circle'"
+                                                [class]="school.staff ? 'text-green-600' : 'text-red-600'"></span>
+                                            <span class="ml-1" *ngIf="school.staffCount > 0">({{ school.staffCount }})</span>
+                                        </td>
+                                        <td>
+                                            <span
+                                                nz-icon
+                                                [nzType]="school.staffPhotoStatus ? 'check-circle' : 'close-circle'"
+                                                [class]="school.staffPhotoStatus ? 'text-green-600' : 'text-red-600'"></span>
+                                            <span class="ml-1" *ngIf="school.staffPhotoCount > 0"
+                                                >({{ school.staffPhotoCount }}/{{ school.staffCount }})</span
+                                            >
+                                        </td>
+                                        <td>
+                                            <span
+                                                nz-icon
+                                                [nzType]="school.schedules ? 'check-circle' : 'close-circle'"
+                                                [class]="school.schedules ? 'text-green-600' : 'text-red-600'"></span>
+                                        </td>
+                                        <td>
+                                            <span
+                                                nz-icon
+                                                [nzType]="school.emergencyNumberStatus ? 'check-circle' : 'close-circle'"
+                                                [class]="school.emergencyNumberStatus ? 'text-green-600' : 'text-red-600'"></span>
+                                            <span class="ml-1">({{ school.emergencyNumberCount }})</span>
+                                        </td>
+                                        <td>
+                                            <span
+                                                nz-icon
+                                                [nzType]="school.mapStatus ? 'check-circle' : 'close-circle'"
+                                                [class]="school.mapStatus ? 'text-green-600' : 'text-red-600'"></span>
+                                            <span class="ml-1">({{ school.mapCount }})</span>
+                                        </td>
+                                        <td>
+                                            <span
+                                                nz-icon
+                                                [nzType]="school.locations ? 'check-circle' : 'close-circle'"
+                                                [class]="school.locations ? 'text-green-600' : 'text-red-600'"></span>
+                                            <span class="ml-1" *ngIf="school.locationCount > 0">({{ school.locationCount }})</span>
+                                        </td>
+                                        <td>
+                                            <nz-progress
+                                                [nzPercent]="Math.round(school.completionPercentage)"
+                                                [nzStatus]="
+                                                    school.completionPercentage >= 100
+                                                        ? 'success'
+                                                        : school.completionPercentage >= 1
+                                                        ? 'normal'
+                                                        : 'exception'
+                                                "
+                                                nzSize="small"
+                                                [nzShowInfo]="true">
+                                            </nz-progress>
+                                        </td>
+                                        <td nzAlign="right">
+                                            <nz-tag [nzColor]="getStatusTag(school.status).color">
+                                                {{ getStatusTag(school.status).text }}
+                                            </nz-tag>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </nz-table>
+                        </div>
+                    </td>
+                </tr>
+            </ng-container>
+        </tbody>
+    </nz-table>
+</div>

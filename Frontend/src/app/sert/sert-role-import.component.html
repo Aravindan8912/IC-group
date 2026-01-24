@@ -1,0 +1,20 @@
+<app-import-data
+    title="Sert Roles Import "
+    [parseWorksheet]="parseWorksheet"
+    [validateData]="validateData"
+    [importData]="importData"
+    (completed)="onCompleted()">
+    <ng-template #description>
+        Prepare your file with the sert roles information for the school. Make sure the file has a header row with the names of the fields,
+        and each row has the data for one of the sert role. <br />You can download the bulk roles import template below and update your
+        data.
+    </ng-template>
+    <ng-template #columns>
+        <th class="ant-table-column-title" style="width: 200px">Name</th>
+        <th class="ant-table-column-title" style="width: 200px">Customized Name</th>
+    </ng-template>
+    <ng-template #rowColumns let-data="data">
+        <td>{{ data.originalName }}</td>
+        <td>{{ data.name }}</td>
+    </ng-template>
+</app-import-data>

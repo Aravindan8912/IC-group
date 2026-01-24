@@ -1,0 +1,95 @@
+<nz-modal
+    [(nzVisible)]="visible"
+    [nzTitle]="popupTitle"
+    [nzFooter]="modalFooter"
+    [nzClosable]="true"
+    [nzMaskClosable]="false"
+    [nzWidth]="520"
+    nzClassName="emergency-event-popup"
+    (nzOnCancel)="onDismiss()">
+    <div *nzModalContent>
+        <div class="p-4">
+            <!-- Emergency Alert Header -->
+            <div class="flex items-center gap-3 mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                <div class="flex-shrink-0">
+                    <svg class="w-6 h-6 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                            fill-rule="evenodd"
+                            d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center gap-2">
+                        <nz-tag nzColor="red">EMERGENCY</nz-tag>
+                        <span class="font-semibold text-red-800">{{ notification.title }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Message -->
+            <div class="mb-4">
+                <p class="text-lg leading-6 text-gray-800 mb-2">{{ popupMessage }}</p>
+            </div>
+
+            <!-- Event Details -->
+            <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
+                <div>
+                    <strong>Initiated by:</strong>
+                    <div class="text-gray-900">{{ eventCommanderName }}</div>
+                </div>
+                <div>
+                    <strong>Status:</strong>
+                    <div class="flex items-center gap-1">
+                        <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                        <span class="text-red-600 font-medium">ACTIVE</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Description -->
+            <div class="mb-4" *ngIf="notification?.description && !message">
+                <strong class="text-sm text-gray-600">Description:</strong>
+                <p class="mt-1 text-gray-800 leading-6">{{ notification.description }}</p>
+            </div>
+
+            <!-- Urgency Notice -->
+            <div class="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                            fill-rule="evenodd"
+                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                    <span class="text-sm font-medium text-yellow-800"
+                        >Your immediate participation is required for this emergency event.</span
+                    >
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ng-template #modalFooter>
+        <div class="flex gap-3 justify-end">
+            <button nz-button nzType="default" (click)="onDismiss()">
+                <span>Dismiss</span>
+            </button>
+            <button
+                nz-button
+                nzType="primary"
+                nzDanger
+                (click)="onActionClick()"
+                class="bg-red-600 border-red-600 hover:bg-red-500 hover:border-red-500">
+                <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M11 15l-3-3m0 0l3-3m-3 3h8M3 12a9 9 0 1118 0 9 9 0 01-18 0z"></path>
+                </svg>
+                {{ popupActionText }} <span nz-icon nzType="arrow-right" class="ml-1"></span>
+            </button>
+        </div>
+    </ng-template>
+</nz-modal>

@@ -1,0 +1,113 @@
+<div class="max-w-4xl">
+    <h3 class="font-bold mb-6">{{ isEditMode ? 'Edit SIS Information' : 'Create SIS Information' }}</h3>
+
+    <form nz-form nzLayout="vertical" #sisForm="ngForm" (ngSubmit)="onSubmit()">
+        <div class="bg-white p-6 rounded-lg shadow-sm mb-6">
+            <nz-form-item>
+                <nz-form-label nzRequired>API Domain</nz-form-label>
+                <nz-form-control nzHasFeedback nzErrorTip="Please enter API domain URL">
+                    <input 
+                        nz-input 
+                        [(ngModel)]="sisDetail.apiDomain" 
+                        (ngModelChange)="onApiFieldChange()"
+                        name="apiDomain" 
+                        placeholder="https://sis.example.com"
+                        required />
+                    <div class="text-gray-500 text-sm mt-1">The base URL of your SIS API endpoint</div>
+                </nz-form-control>
+            </nz-form-item>
+
+            <div nz-row [nzGutter]="16">
+                <div nz-col [nzSpan]="12">
+                    <nz-form-item>
+                        <nz-form-label nzRequired>API Username</nz-form-label>
+                        <nz-form-control nzHasFeedback nzErrorTip="Please enter API username">
+                                <input 
+                                    nz-input 
+                                    [(ngModel)]="sisDetail.apiUsername" 
+                                    (ngModelChange)="onApiFieldChange()"
+                                    name="apiUsername" 
+                                    placeholder="api_user"
+                                    required />
+                        </nz-form-control>
+                    </nz-form-item>
+                </div>
+                <div nz-col [nzSpan]="12">
+                    <nz-form-item>
+                <nz-form-label nzRequired>API Password</nz-form-label>
+                <nz-form-control nzHasFeedback nzErrorTip="Please enter API password">
+                    <nz-input-group [nzSuffix]="suffixTpl">
+                        <input 
+                            nz-input 
+                            [type]="showApiPassword ? 'text' : 'password'"
+                            [(ngModel)]="sisDetail.apiPassword" 
+                            (ngModelChange)="onApiFieldChange()"
+                            name="apiPassword" 
+                            placeholder="Enter API password"
+                            required />
+                    </nz-input-group>
+                    <ng-template #suffixTpl>
+                        <button nz-button nzType="link" nzSize="small" type="button" (click)="showApiPassword = !showApiPassword" tabindex="-1">
+                            <i nz-icon [nzType]="showApiPassword ? 'eye-invisible' : 'eye'" nzTheme="outline"></i>
+                        </button>
+                    </ng-template>
+                </nz-form-control>
+                    </nz-form-item>
+                </div>
+            </div>
+
+            <nz-form-item>
+                <nz-form-label>API Key</nz-form-label>
+                <nz-form-control>
+                    <input 
+                        nz-input 
+                        [(ngModel)]="sisDetail.apiKey" 
+                        (ngModelChange)="onApiFieldChange()"
+                        name="apiKey" 
+                        placeholder="Enter API key if required" />
+                    <div class="text-gray-500 text-sm mt-1">Some SIS systems require an additional API key</div>
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-sm mb-6">
+            <h4 class="font-semibold mb-4 text-lg">School SIS ID</h4>
+            <p class="text-gray-600 mb-4">
+                Enter the SIS ID for the selected school.
+            </p>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">School</label>
+                <input nz-input [value]="targetSchoolName || 'Selected school'" disabled />
+            </div>
+
+            <div class="mb-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Enter school SIS ID</label>
+                <input
+                    nz-input
+                    type="number"
+                    [(ngModel)]="singleSisSchoolId"
+                    name="singleSisSchoolId"
+                    placeholder="Enter SIS ID"
+                    min="1"
+                />
+            </div>
+        </div>
+
+        <div class="flex justify-start gap-3">
+            <button nz-button nzType="default" type="button" (click)="onCancel()" [disabled]="loading">
+                Cancel
+            </button>
+            <button 
+                nz-button 
+                nzType="primary" 
+                type="submit" 
+                [nzLoading]="loading"
+                [disabled]="!sisForm.valid || loading">
+                <i nz-icon [nzType]="isEditMode ? 'edit' : 'save'"></i>
+                {{ isEditMode ? 'Update SIS Information' : 'Create SIS Information' }}
+            </button>
+        </div>
+    </form>
+</div>
+

@@ -1,0 +1,99 @@
+<div>
+    <app-toolbar
+        [search]="tableSearch.search"
+        [resetVisible]="true"
+        [letterSearchVisible]="false"
+        [textSearchVisible]="true"
+        [recordTypeVisible]="false"
+        (searchClicked)="onSearchClicked()"
+        (resetClicked)="onResetClicked()">
+    </app-toolbar>
+</div>
+
+<div *ngIf="loading" class="text-center py-8">
+    <nz-spin nzSimple [nzSize]="'large'"></nz-spin>
+</div>
+
+<div *ngIf="!loading" class="overflow-x-auto">
+    <nz-table
+        [nzTotal]="this.tableData.total"
+        [nzFrontPagination]="true"
+        [nzPageSizeOptions]="[25, 50, 75, 100]"
+        [(nzPageIndex)]="this.tableSearch.pageIndex"
+        [(nzPageSize)]="this.tableSearch.pageSize"
+        [nzShowQuickJumper]="true"
+        [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="refresh(false)"
+        (nzPageSizeChange)="refresh()"
+        [nzData]="this.tableData.data"
+        [nzNoResult]="noDataTpl"
+        nzSize="small"
+        [nzScroll]="{ x: '1200px' }"
+        class="w-full min-w-full">
+        <thead>
+            <tr>
+                <th
+                    class="ant-table-column-title"
+                    [nzSortFn]="true"
+                    (nzSortOrderChange)="onSortOrderChange('school_name', $event)"
+                    style="white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis;">
+                    School Name
+                </th>
+                <th class="ant-table-column-title" style="white-space: nowrap;">School SIS ID</th>
+                <th class="ant-table-column-title" [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('apiDomain', $event)" style="white-space: nowrap;">API Domain</th>
+                <th class="ant-table-column-title" [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('apiUsername', $event)" style="white-space: nowrap;">API Username</th>
+                <th class="ant-table-column-title" style="white-space: nowrap;">API Password</th>
+                <th class="ant-table-column-title" style="white-space: nowrap;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of tableData.data" class="align-top">
+                <td style="max-width: 240px; width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    <span
+                        style="display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                        [title]="row.school_name || 'N/A'">
+                        {{ row.school_name || 'N/A' }}
+                    </span>
+                </td>
+                <td style="white-space: nowrap;">
+                    <nz-tag *ngIf="row.sisSchoolId" nzColor="blue">{{ row.sisSchoolId }}</nz-tag>
+                    <span *ngIf="!row.sisSchoolId" class="text-gray-400">Not Set</span>
+                </td>
+                <td style="white-space: nowrap; max-width: 240px; overflow: hidden;">
+                    <a
+                        [href]="row.apiDomain"
+                        target="_blank"
+                        class="text-blue-600 hover:text-blue-800 hover:underline"
+                        style="display: inline-block; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                        [title]="row.apiDomain || ''">
+                        {{ row.apiDomain }}
+                    </a>
+                </td>
+                <td style="white-space: nowrap;">{{ row.apiUsername }}</td>
+                <td style="white-space: nowrap;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 120px;">
+                        <span class="font-mono text-gray-500">
+                            {{ isPasswordVisible(row.id) ? row.apiPassword : maskPassword(row.apiPassword) }}
+                        </span>
+                        <button nz-button nzType="link" nzSize="small" type="button" (click)="togglePasswordVisibility(row.id)" style="padding: 0 4px;">
+                            <i nz-icon [nzType]="isPasswordVisible(row.id) ? 'eye-invisible' : 'eye'" nzTheme="outline"></i>
+                        </button>
+                    </div>
+                </td>
+                <td class="flex gap-x-1">
+                    <button nz-button nzSize="small" nzType="primary" (click)="onEditClicked(row)" nz-tooltip="Edit">
+                        <span nz-icon nzType="edit" nzTheme="outline"></span>
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+
+    <ng-template #noDataTpl>
+        <nz-empty style="margin-top: 8px;" nzNotFoundImage="simple" [nzNotFoundContent]="noDataContentTpl"></nz-empty>
+        <ng-template #noDataContentTpl>
+            <span style="display: inline-block; margin-top: -10px; color: rgba(0, 0, 0, 0.25); font-size: 14px;">No Data</span>
+        </ng-template>
+    </ng-template>
+</div>
+

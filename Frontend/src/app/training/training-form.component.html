@@ -1,0 +1,251 @@
+<div nz-form nzLayout="vertical" [formGroup]="trainingForm">
+    <nz-form-item>
+        <nz-form-label>{{ isForClient ? 'Client' : 'School' }}</nz-form-label>
+        <nz-form-control>
+            {{ account?.name }}
+        </nz-form-control>
+    </nz-form-item>
+    <div>
+        <nz-form-item>
+            <nz-form-label>Presented By</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <app-external-users
+                    formControlName="presentedBy"
+                    [options]="{
+                        allowEmptyArray: true,
+                        enableAutocomplete: true,
+                        nameOptions: ['Stacey Newton'],
+                        organizationOptions: ['SPSG']
+                    }" />
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+    <div class="md:grid md:grid-cols-2 lg:grid-cols-4 gap-2">
+        <nz-form-item>
+            <nz-form-label>Completed Date</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-date-picker formControlName="completedDate" [nzPlaceHolder]="['MM/dd/yyyy']" nzFormat="MM/dd/yyyy"></nz-date-picker>
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>Start Time</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-time-picker
+                    formControlName="startTime"
+                    [nzUse12Hours]="true"
+                    nzPlaceHolder="h:mm a"
+                    nzFormat="h:mm a"
+                    [nzDefaultOpenValue]="defaultOpenValue"
+                    [ngStyle]="{ width: '100%' }"></nz-time-picker>
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>End Time</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-time-picker
+                    formControlName="endTime"
+                    [nzUse12Hours]="true"
+                    nzPlaceHolder="h:mm a"
+                    nzFormat="h:mm a"
+                    [nzDefaultOpenValue]="defaultOpenValue"
+                    [ngStyle]="{ width: '100%' }"></nz-time-picker>
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>Duration</nz-form-label>
+            <nz-form-control>
+                <input
+                    nz-input
+                    type="text"
+                    [value]="calculatedDuration | durationFormat"
+                    disabled
+                    placeholder="Calculated from start and end time" />
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+    <div class="md:grid md:grid-cols-2 gap-2">
+        <nz-form-item>
+            <nz-form-label>Name of Training</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input nz-input formControlName="nameOfTraining" placeholder="Name of Training" />
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>Certification Type</nz-form-label>
+            <nz-form-control>
+                <nz-select formControlName="certificationTypeId" (ngModelChange)="onCertificationTypeChanged($event)" [nzAllowClear]="true">
+                    <nz-option *ngFor="let ct of certificationTypes" [nzValue]="ct.id" [nzLabel]="ct.name"></nz-option>
+                    <nz-option-group nzLabel="More Options">
+                        <nz-option [nzValue]="-1" nzLabel="Add New"></nz-option>
+                    </nz-option-group>
+                </nz-select>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+    <nz-form-item>
+        <nz-form-label><i nz-icon nzType="user" nzTheme="outline" class="mr-2"></i>Participants</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <app-participants
+                formControlName="participants"
+                [gridCols]="1"
+                (search)="onSearch($event)"
+                (import)="onImport()"
+                [accounts]="linkingAccounts"
+                [accountUsers]="tableDataP.data"></app-participants>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Attachments</nz-form-label>
+        <nz-form-control>
+            <app-multi-file-upload
+                formControlName="attachments"
+                fieldName="attachments"
+                accept=".pdf, .jpg, .jpeg, .png"
+                [allowPreview]="false"
+                [uploadUrl]="attachmentUploadUrl"
+                (deleteFile)="deleteAttachment($event)"
+                (downloadFile)="onDownloadFile($event)"></app-multi-file-upload>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Training Description</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <textarea nz-input formControlName="description" [nzAutosize]="{ minRows: 5, maxRows: 10 }"></textarea>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Comments</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <textarea nz-input formControlName="comments" [nzAutosize]="{ minRows: 5, maxRows: 10 }"></textarea>
+        </nz-form-control>
+    </nz-form-item>
+</div>
+<div class="flex justify-end gap-2">
+    <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+    <button nz-button nzType="primary" (click)="save()">Save</button>
+</div>
+<ng-template #tplServerError let-control>
+    <ng-container *ngIf="control.errors?.required">Enter valid value</ng-container>
+    <ng-container *ngIf="control.errors?.invalidEmail">Email not in correct format</ng-container>
+    <ng-container *ngIf="control.errors?.invalidParticipant"><div [innerHTML]="control.errors?.invalidParticipant"></div></ng-container>
+    <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+</ng-template>
+<ng-template #tplCertificationTypeForm>
+    <form nz-form nzLayout="vertical" #certificationTypeForm="ngForm">
+        <nz-form-item>
+            <nz-form-label>Certification Type Name</nz-form-label>
+            <nz-form-control>
+                <input
+                    nz-input
+                    [(ngModel)]="certificationType.name"
+                    (ngModelChange)="onCertificationTypeNameChange($event)"
+                    name="name"
+                    autocomplete="off"
+                    required />
+            </nz-form-control>
+        </nz-form-item>
+        <nz-alert
+            *ngIf="similarCertificationTypes.length > 0"
+            nzType="warning"
+            nzMessage="Similar certification types found"
+            [nzDescription]="tplSimilarTypes"
+            nzShowIcon
+            class="mb-3">
+        </nz-alert>
+        <ng-template #tplSimilarTypes>
+            <div>Did you mean one of these?</div>
+            <div class="mt-2">
+                <button
+                    *ngFor="let ct of similarCertificationTypes"
+                    nz-button
+                    nzType="link"
+                    nzSize="small"
+                    (click)="selectExistingCertificationType(ct)"
+                    class="mr-2 mb-1">
+                    {{ ct.name }}
+                </button>
+            </div>
+        </ng-template>
+        <nz-form-item>
+            <nz-form-label>Description</nz-form-label>
+            <nz-form-control>
+                <textarea nz-input [(ngModel)]="certificationType.description" name="description" [rows]="4" [cols]="40"></textarea>
+            </nz-form-control>
+        </nz-form-item>
+    </form>
+</ng-template>
+<ng-template #tplLogsModal>
+    <div *ngIf="training">
+        <!-- Training Logs Table -->
+        <div class="mb-4 overflow-x-auto" *ngIf="training.trainingLogs && training.trainingLogs.logs.length > 0">
+            <h3 class="text-sm font-medium mb-2">Training Logs</h3>
+            <nz-table
+                #trainingLogTable
+                [nzData]="training.trainingLogs.logs | sortTimestampAsc"
+                [nzFrontPagination]="false"
+                [nzShowPagination]="false"
+                [nzScroll]="{ y: '250px' }"
+                nzSize="small">
+                <thead>
+                    <tr>
+                        <th nzWidth="120px" class="text-xs">Timestamp</th>
+                        <th nzWidth="70px" class="text-xs">Level</th>
+                        <th class="text-xs">Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let log of training.trainingLogs.logs | sortTimestampAsc">
+                        <td class="text-xs">{{ log.timestamp | date: 'short' }}</td>
+                        <td class="text-xs" [ngStyle]="{ color: log.color || 'black' }">{{ log.level }}</td>
+                        <td class="text-xs">
+                            {{ log.message }}
+                            <pre *ngIf="log.trace" class="text-xs bg-gray-100 p-1 mt-1 rounded overflow-x-auto">{{ log.trace }}</pre>
+                        </td>
+                    </tr>
+                </tbody>
+            </nz-table>
+        </div>
+
+        <!-- Participant Logs Table -->
+        <div class="overflow-x-auto" *ngIf="training.participantLogs && training.participantLogs.size > 0">
+            <h3 class="text-sm font-medium mb-2">Participant Logs</h3>
+            <nz-table
+                #participantLogTable
+                [nzData]="getAllParticipantLogs() | sortTimestampAsc"
+                [nzFrontPagination]="false"
+                [nzShowPagination]="false"
+                [nzScroll]="{ y: '250px' }"
+                nzSize="small">
+                <thead>
+                    <tr>
+                        <th nzWidth="120px" class="text-xs">Timestamp</th>
+                        <th nzWidth="70px" class="text-xs">Level</th>
+                        <th nzWidth="120px" class="text-xs">Participant</th>
+                        <th class="text-xs">Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let log of getAllParticipantLogs() | sortTimestampAsc">
+                        <td class="text-xs">{{ log.timestamp | date: 'short' }}</td>
+                        <td class="text-xs" [ngStyle]="{ color: log.color || 'black' }">{{ log.level }}</td>
+                        <td class="text-xs">{{ log.participantId }}</td>
+                        <td class="text-xs">
+                            {{ log.message }}
+                            <pre *ngIf="log.trace" class="text-xs bg-gray-100 p-1 mt-1 rounded overflow-x-auto">{{ log.trace }}</pre>
+                        </td>
+                    </tr>
+                </tbody>
+            </nz-table>
+        </div>
+
+        <!-- No Logs Message -->
+        <div
+            *ngIf="
+                (!training.trainingLogs || training.trainingLogs.logs.length === 0) &&
+                (!training.participantLogs || training.participantLogs.size === 0)
+            "
+            class="text-xs text-gray-500 text-center p-4">
+            No log entries available.
+        </div>
+    </div>
+</ng-template>

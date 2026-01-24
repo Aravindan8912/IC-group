@@ -1,0 +1,124 @@
+/* 
+ * Styles for drag-and-drop functionality that can't be easily handled with Tailwind
+ * These are mainly for Angular Material CDK drag-drop features
+ */
+
+/* Scrollbar styling */
+.scrollable-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scrollable-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.scrollable-content::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.scrollable-content::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Box styling */
+.template-box,
+.section-box {
+    border-top: 1px solid #ccc;
+    border-left: 1px solid #ccc;
+    border-right: 1px solid #ccc;
+    padding: 6px 12px;
+    margin-bottom: -1px; /* Negative margin to overlap borders */
+    background-color: white;
+    display: flex;
+    align-items: center;
+}
+
+/* Add bottom border only to last child */
+.template-box:last-child,
+.section-box:last-child {
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 0;
+}
+
+.template-box {
+    cursor: move;
+    
+    &.disabled {
+        cursor: default;
+        opacity: 0.7;
+        background-color: #f3f4f6;
+    }
+}
+
+.template-content,
+.section-content {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.template-box:not(.disabled) .template-content {
+    color: #3b82f6;
+}
+
+.section-box {
+    padding: 12px 12px; /* Increased vertical padding to 12px */
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.section-box.right {
+    border: none;
+    color: #000000;
+}
+
+.section-box.right:first-child {
+    height: 160px;
+}
+
+.section-box.swappable {
+    cursor: move;
+}
+
+.section-box:not(.swappable) {
+    cursor: default;
+}
+
+.section-box.swappable.highlight-drop-target {
+    border: 1px dotted white;
+    background-color: rgba(59, 130, 246, 0.1);
+}
+
+/* Drag and drop styling */
+.cdk-drag-preview {
+    @apply box-border rounded shadow-lg;
+    box-shadow:
+        0 5px 5px -3px rgba(0, 0, 0, 0.2),
+        0 8px 10px 1px rgba(0, 0, 0, 0.14),
+        0 3px 14px 2px rgba(0, 0, 0, 0.12);
+}
+
+.cdk-drag-placeholder {
+    @apply opacity-30 bg-gray-300 border border-dotted border-blue-500 py-4 px-3;
+}
+
+.cdk-drop-list-receiving {
+    @apply bg-blue-50 border border-dotted border-blue-500 py-4 px-3;
+}
+
+.section-box.cdk-drop-list-dragging {
+    @apply transition-transform border border-dotted border-blue-500 py-4 px-3 bg-blue-100;
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.cdk-drag-animating {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.template-list.cdk-drop-list-dragging .template-box:not(.cdk-drag-placeholder),
+.section-list.cdk-drop-list-dragging .section-box:not(.cdk-drag-placeholder) {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}

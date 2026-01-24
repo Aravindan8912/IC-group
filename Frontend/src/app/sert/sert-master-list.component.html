@@ -1,0 +1,53 @@
+<app-mark-as-complete [accountId]="accountId" [key]="'sert'">
+    <h3 class="font-bold">School Emergency Response Team Master List</h3>
+</app-mark-as-complete>
+<div buttons class="my-2 flex justify-end space-x-2">
+    <button nz-button nzType="primary" nzGhost (click)="autoGenerateTeam()">Auto Generate Team</button>
+    <button nz-button nzType="primary" (click)="save()">Save</button>
+</div>
+<div class="m-2 mb-4">
+    Any member of the {{ displayTerms.SERT.shortForm }} who is a classroom teacher or has supervisory responsibilities must have a
+    pre-designated substitute to provide class coverage should the team be activated.
+</div>
+<nz-collapse nzGhost>
+    <nz-collapse-panel *ngFor="let g of sertGroupTree; let i = index" [nzActive]="i === 0" [nzHeader]="tplHeader">
+        <ng-template #tplHeader>
+            <span class="text-lg -mt-1">{{ g.groupName | sertGroupName | titlecaseSpace }} Section</span>
+        </ng-template>
+        <ng-container *ngFor="let roleId of getRoleIds(g)">
+            <ng-container *ngFor="let team of getTeamsByRole(g.groupName, roleId)">
+                <ng-container *ngTemplateOutlet="tplMember; context: { groupName: g.groupName, team: team }"></ng-container>
+            </ng-container>
+            <button
+                class="ml-6 mb-6"
+                *ngIf="canAddTeamForRole(g.groupName, roleId)"
+                nz-button
+                nzType="primary"
+                (click)="addTeamForRole(g.groupName, roleId)">
+                Add {{ getRoleName(roleId) }}
+            </button>
+        </ng-container>
+        <ng-template #tplMember let-groupName="groupName" let-team="team">
+            <div class="ml-6 mb-2 relative overflox-x-auto lg:overflow-x-visible">
+                <i
+                    *ngIf="team.role.expandable"
+                    nz-icon
+                    nzType="delete"
+                    class="cursor-pointer absolute -left-4 top-2 z-50"
+                    [nzTheme]="'twotone'"
+                    [nzTwotoneColor]="'#ef4444'"
+                    (click)="removeTeam(groupName, team.teamId)"
+                    (keyup.enter)="removeTeam(groupName, team.teamId)"
+                    tabindex="0"></i>
+                <app-sert-role-members
+                    [accountId]="accountId"
+                    [sertGroupTree]="sertGroupTree"
+                    [sertRoles]="sertRoles"
+                    [sertRole]="team.role"
+                    [teamName]="team.teamName"
+                    [assignedUsers]="getAssignedUsers(team)"
+                    [(ngModel)]="team.users"></app-sert-role-members>
+            </div>
+        </ng-template>
+    </nz-collapse-panel>
+</nz-collapse>

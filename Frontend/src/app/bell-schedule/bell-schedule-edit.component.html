@@ -1,0 +1,60 @@
+<app-mark-as-complete [accountId]="accountId" [key]="'schedules'"><h3 class="font-bold">Schedules</h3></app-mark-as-complete>
+<form class="grid grid-cols-1 gap-6 mt-6" [formGroup]="bellScheduleForm">
+    <ng-container formArrayName="bellSchedulesFormArray">
+        <div
+            *ngFor="let bsForm of bellSchedulesFormArray.controls; let i = index"
+            [formGroupName]="i"
+            class="flex flex-col gap-2 p-5 pl-10 border border-dashed border-gray-300 schedule-container"
+            [class.col-span-2]="isExpandedSchedule(bsForm)">
+            <nz-select formControlName="type" style="width: 330.34px">
+                <nz-option nzValue="regular" nzLabel="Regular"></nz-option>
+                <nz-option nzValue="modified" nzLabel="Modified"></nz-option>
+                <nz-option nzValue="early-release" nzLabel="Early Release"></nz-option>
+                <nz-option nzValue="custom" nzLabel="Custom"></nz-option>
+            </nz-select>
+            <input nz-input nzSize="small" formControlName="name" placeholder="Name" style="width: 330.34px" />
+            <app-weekdays-selector formControlName="scheduleDaysMask"></app-weekdays-selector>
+            <app-schedule-edit [formGroup]="getScheduleForm(bsForm)"></app-schedule-edit>
+            <i
+                nz-icon
+                nzType="delete"
+                nzTheme="twotone"
+                nzTwotoneColor="#FF4438"
+                class="schedule-delete-icon"
+                nz-popconfirm
+                nzPopconfirmTitle="Are you sure you want to delete this schedule?"
+                nzOkText="Yes"
+                nzCancelText="No"
+                nzOkType="primary"
+                nzOkDanger
+                (nzOnConfirm)="deleteSchedule(i)"
+                tabindex="0"></i>
+        </div>
+    </ng-container>
+    <div class="flex flex-col justify-center gap-2 bg-gray-50 relative p-5 pl-10 h-40 border border-dashed border-gray-300">
+        <div class="flex justify-center items-center">
+            <button nz-button nzType="primary" nz-dropdown [nzDropdownMenu]="menu">Add Schedule <span nz-icon nzType="down"></span></button>
+            <nz-dropdown-menu #menu="nzDropdownMenu">
+                <ul nz-menu>
+                    <li nz-menu-group>
+                        <span title>Available Templates</span>
+                        <ul>
+                            <li nz-menu-item (click)="onSelect('regular')" (keyup.enter)="onSelect('regular')" tabindex="0">Regular</li>
+                            <li nz-menu-item (click)="onSelect('modified')" (keyup.enter)="onSelect('modified')" tabindex="1">Modified</li>
+                            <li nz-menu-item (click)="onSelect('early-release')" (keyup.enter)="onSelect('early-release')" tabindex="1">
+                                Early Release
+                            </li>
+                        </ul>
+                    </li>
+                    <li nz-menu-divider></li>
+                    <li nz-menu-item (click)="onSelect('custom')" (keyup.enter)="onSelect('custom')" tabindex="2">Custom</li>
+                </ul>
+            </nz-dropdown-menu>
+        </div>
+    </div>
+</form>
+<nz-divider class="mt-8 mb-4"></nz-divider>
+<div class="flex gap-2">
+    <button nz-button nzType="primary" (click)="save()">Save</button>
+    <a nz-button nzType="default" [routerLink]="['../view']">Cancel</a>
+</div>

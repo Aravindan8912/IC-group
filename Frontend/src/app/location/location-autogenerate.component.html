@@ -1,0 +1,132 @@
+<div>
+    <nz-steps [nzCurrent]="currentStep" nzSize="small">
+        <nz-step nzTitle="Fetch Emergency Maps"></nz-step>
+        <nz-step nzTitle="Validating Data"></nz-step>
+        <nz-step nzTitle="Imported Data"></nz-step>
+    </nz-steps>
+</div>
+<div *ngIf="currentStep === 0" class="mt-6 mb-3">
+    <div class="flex justify-center items-center border border-solid border-gray-200 py-12">
+        <nz-spin [nzSpinning]="loading" nzTip="Fetching Emergency Maps...">
+            <nz-empty [nzNotFoundImage]="imageTpl" [nzNotFoundContent]="contentTpl">
+                <ng-template #imageTpl>
+                    <span nz-icon nzType="loading" nzTheme="outline" style="font-size: 3rem"></span>
+                </ng-template>
+                <ng-template #contentTpl>
+                    <h1 class="font-bold">Auto-Generate Locations from Emergency Maps</h1>
+                    <p class="text-gray-500 mb-12">
+                        Fetching all Emergency Maps (Map Type ID = 4) for this school and preparing location data for validation...
+                    </p>
+                </ng-template>
+            </nz-empty>
+        </nz-spin>
+    </div>
+</div>
+<div *ngIf="currentStep === 1" class="mt-6 mb-3 flex flex-col">
+    <div>
+        <nz-radio-group [(ngModel)]="validationFilter" nzButtonStyle="solid">
+            <label nz-radio-button nzValue="All" for="All">All</label>
+            <label nz-radio-button nzValue="Valid" for="Valid">Valid</label>
+            <label nz-radio-button nzValue="Invalid" for="Invalid">Invalid</label>
+        </nz-radio-group>
+    </div>
+    <div class="mt-3 overflow-x-auto">
+        <nz-table #ValidatedData nzBordered nzSize="small" [nzTemplateMode]="true">
+            <thead>
+                <tr>
+                    <th
+                        [nzChecked]="allValidateChecked"
+                        [nzDisabled]="isAllValidateDisabled"
+                        (nzCheckedChange)="onValidateAllChecked($event)"
+                        style="width: 40px"></th>
+                    <th class="ant-table-column-title" style="width: 200px">Name</th>
+                    <th class="ant-table-column-title" nzWidth="150px" nzRight>Validation Status</th>
+                    <th class="ant-table-column-title" nzWidth="100px" nzRight>Action</th>
+                    <th class="ant-table-column-title">Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let data of getValidatedFilteredData()" class="align-top">
+                    <td
+                        [nzChecked]="data.selectStatus === 'selected'"
+                        [nzDisabled]="data.validationStatus === 'Invalid'"
+                        (nzCheckedChange)="onValidateItemChecked(data, $event)"></td>
+                    <td>{{ data.name }}</td>
+                    <td class="text-xs" nzRight>
+                        <span innerHTML="{{ data.validationMessages | capitalize | lineBreak }}"></span>
+                    </td>
+                    <td nzRight>
+                        <ng-container *ngIf="data.recommendedAction !== 'Review'; else tplPossibleAction">{{
+                            data.recommendedAction
+                        }}</ng-container>
+                        <ng-template #tplPossibleAction>
+                            <button nz-button nzSize="small" nz-dropdown [nzDropdownMenu]="menu">
+                                {{ data.selectedAction }}
+                                <span nz-icon nzType="down"></span>
+                            </button>
+                            <nz-dropdown-menu #menu="nzDropdownMenu">
+                                <ul nz-menu>
+                                    <li nz-menu-item *ngFor="let pa of data.possibleAction">
+                                        <a
+                                            (click)="updatedSelectedAction(data, pa)"
+                                            (keyup)="updatedSelectedAction(data, pa)"
+                                            tabindex="1"
+                                            >{{ pa }}</a
+                                        >
+                                    </li>
+                                </ul>
+                            </nz-dropdown-menu>
+                        </ng-template>
+                    </td>
+                    <td class="text-xs">
+                        <span innerHTML="{{ data.validationMessages | capitalize | lineBreak }}"></span>
+                    </td>
+                </tr>
+            </tbody>
+        </nz-table>
+    </div>
+</div>
+<div *ngIf="currentStep > 1" class="mt-6 mb-3 flex flex-col">
+    <div>
+        <nz-radio-group [(ngModel)]="importFilter" nzButtonStyle="solid">
+            <label nz-radio-button nzValue="All" for="All">All</label>
+            <label nz-radio-button nzValue="Imported" for="Imported">Imported</label>
+            <label nz-radio-button nzValue="Rejected" for="Rejected">Rejected</label>
+        </nz-radio-group>
+    </div>
+    <div class="mt-3 overflow-x-auto">
+        <nz-table #ValidatedData nzBordered nzSize="small" [nzTemplateMode]="true">
+            <thead>
+                <tr>
+                    <th class="ant-table-column-title" style="width: 200px">Name</th>
+                    <th class="ant-table-column-title" style="width: 100px">Status</th>
+                    <th class="ant-table-column-title">Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let data of getImportedFilteredData()" class="align-top">
+                    <td>{{ data.name }}</td>
+                    <td>{{ data.importStatus }}</td>
+                    <td class="text-xs">
+                        <span innerHTML="{{ data.validationMessages | capitalize | lineBreak }}"></span>
+                    </td>
+                </tr>
+            </tbody>
+        </nz-table>
+    </div>
+</div>
+<div class="flex justify-between pt-4" [ngClass]="{ 'border-0 border-t border-solid border-gray-200': currentStep > 0 }">
+    <div>
+        <button *ngIf="currentStep > 0" nz-button nzType="primary" (click)="prev()" nzGhost>
+            <span nz-icon nzType="step-backward" nzTheme="outline"></span>Prev
+        </button>
+    </div>
+    <div class="space-x-2">
+        <button *ngIf="currentStep === 1" [disabled]="!hasAnyItemChecked" nz-button nzType="primary" (click)="next()">
+            <span nz-icon nzType="step-forward" nzTheme="outline"></span>Next
+        </button>
+        <button *ngIf="currentStep > 1" nz-button nzType="primary" (click)="returnClicked()">
+            <span nz-icon nzType="step-forward" nzTheme="outline"></span>Close
+        </button>
+    </div>
+</div>

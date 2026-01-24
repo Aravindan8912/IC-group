@@ -1,0 +1,37 @@
+<div nz-form nzLayout="vertical" [formGroup]="resourceForm">
+    <nz-form-item>
+        <nz-form-label>State</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <nz-select formControlName="stateAbbr" [nzShowSearch]="true">
+                <nz-option *ngFor="let state of states" [nzValue]="state.abbr" [nzLabel]="state.name" />
+            </nz-select>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Title</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <input nz-input formControlName="title" placeholder="Title" />
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Description</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <textarea nz-input formControlName="description" [nzAutosize]="{ minRows: 5, maxRows: 10 }"></textarea>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label><i nz-icon nzType="link" nzTheme="outline" class="mr-2"></i>Resource Link</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError" nzExtra="include http(s) in the web address">
+            <input nz-input formControlName="link" placeholder="Resource link" />
+        </nz-form-control>
+    </nz-form-item>
+</div>
+<div class="flex justify-end gap-2">
+    <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+    <button nz-button nzType="primary" (click)="save()">Save</button>
+</div>
+<ng-template #tplServerError let-control>
+    <ng-container *ngIf="control.errors?.required">Enter valid value</ng-container>
+    <ng-container *ngIf="control.errors?.invalidEmail">Email not in correct format</ng-container>
+    <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+</ng-template>

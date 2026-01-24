@@ -1,0 +1,64 @@
+<div class="invoice-list">
+  <ng-container *ngIf="toolbarVisible">
+    <app-toolbar
+      [search]="toolbarSearch"
+      [recordTypes]="statusRecordTypes"
+      [resetVisible]="true"
+      [searchVisible]="true"
+      [createVisible]="true"
+      (searchClicked)="onToolbarSearch($event)"
+      (resetClicked)="onToolbarReset()"
+      (createClicked)="onCreateClicked()"
+      createText="Add Invoice">
+    </app-toolbar>
+  </ng-container>
+
+  <!-- Invoice Table -->
+      <nz-table *ngIf="vm$ | async as vm"
+    [nzData]="vm.rows"
+    [nzLoading]="vm.loading"
+    [nzTotal]="vm.total"
+    [nzFrontPagination]="false"
+    [nzPageSizeOptions]="[25, 50, 75, 100]"
+    [nzPageIndex]="vm.state.pageIndex"
+    [nzPageSize]="vm.state.pageSize"
+    [nzShowQuickJumper]="true"
+    [nzShowSizeChanger]="true"
+    (nzPageIndexChange)="onPageIndexChange($event)"
+    (nzPageSizeChange)="onPageSizeChange($event)"
+    nzSize="small"
+    class="invoice-table">
+        <thead>
+            <tr>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('invoiceNumber', $event)">Invoice ID</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('clientName', $event)">Client Name</th>
+                <th class="ant-table-column-title">Subscription Plan</th>
+                <th class="ant-table-column-title">Amount</th>
+                <th class="ant-table-column-title">Issued Date</th>
+                <th class="ant-table-column-title">Due Date</th>
+                <th class="ant-table-column-title">Status</th>
+                <th class="ant-table-column-title">Actions</th>
+            </tr>
+        </thead>
+    <tbody>
+      <tr *ngFor="let invoice of vm.rows; trackBy: trackByInvoiceId">
+        <td class="invoice-number">{{ invoice.invoiceNumber }}</td>
+        <td class="client-name">{{ invoice.clientName }}</td>
+        <td class="subscription-plan">{{ invoice.subscriptionPlan }}</td>
+        <td class="amount">${{ invoice.amount | number:'1.2-2' }}</td>
+        <td class="issued-date">{{ isValidDate(invoice.issuedDate) ? (invoice.issuedDate | date:'M/d/yyyy') : '—' }}</td>
+        <td class="due-date">{{ isValidDate(invoice.dueDate) ? (invoice.dueDate | date:'M/d/yyyy') : '—' }}</td>
+        <td class="status">
+          <nz-tag [nzColor]="invoice.statusColor" class="status-tag">{{ invoice.status | uppercase }}</nz-tag>
+        </td>
+        <td class="actions">
+          <div class="flex gap-x-1">
+            <button nz-button nzSize="small" nzType="primary" (click)="viewInvoice(invoice.id)" *ngIf="invoice.id && canView()">View</button>
+            <button nz-button nzSize="small" (click)="downloadInvoice(invoice)" *ngIf="invoice.id">Download</button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+

@@ -1,0 +1,101 @@
+<div *ngIf="accountUser">
+    <h4 class="font-semibold">Employee Information</h4>
+    <nz-divider class="my-8"></nz-divider>
+
+    <div class="flex gap-3">
+        <span nz-icon nzType="user" class="leading-6"></span>
+        <div>
+            <span class="text-gray-400 leading-5">Name</span>
+            <h4 class="font-semibold mb-4">{{ accountUser.user.name }}</h4>
+        </div>
+    </div>
+    <div class="flex gap-3">
+        <span nz-icon nzType="mail" class="leading-6"></span>
+        <div>
+            <span class="text-gray-400 leading-5">Email</span>
+            <h4 class="font-semibold mb-4">{{ accountUser.user.emails.join(', ') }}</h4>
+        </div>
+    </div>
+    <div class="flex gap-3">
+        <span nz-icon nzType="phone" class="leading-6"></span>
+        <div>
+            <span class="text-gray-400 leading-5">Telephone Numbers</span>
+            <div class="mb-4" [innerHTML]="accountUser.user.telephones.join(', ') || '' | formatPhoneNumber"></div>
+        </div>
+    </div>
+    <div class="flex gap-3" *ngIf="accountUser.photos.length > 0">
+        <span nz-icon nzType="camera" class="leading-6"></span>
+        <div>
+            <span class="text-gray-400 leading-5">Photo</span>
+            <div class="mt-2 flex space-x-2">
+                <img *ngFor="let photo of accountUser.photos" [src]="photo.file" [alt]="photo.name" style="width: 100px" />
+            </div>
+        </div>
+    </div>
+    <nz-divider class="my-8"></nz-divider>
+
+    <span class="text-gray-400 leading-6">Type</span>
+    <h4 class="font-semibold mb-3">{{ accountUser.staffType?.name || 'Not Assigned' }}</h4>
+    <span class="text-gray-400 leading-6">Position</span>
+    <h4 class="font-semibold mb-3">{{ accountUser.getStaffPosition(isSchoolView) }}</h4>
+    <span class="text-gray-400 leading-6">Specific Role</span>
+    <h4 class="font-semibold mb-3">{{ accountUser.specificRole }}</h4>
+    <span class="text-gray-400 leading-6">ID Number</span>
+    <h4 class="font-semibold mb-3">{{ accountUser.customData.idNumber }}</h4>
+    <span class="text-gray-400 leading-6">Radio (Y/N)</span>
+    <h4 class="font-semibold mb-3">{{ accountUser.customData.radio }}</h4>
+    <span class="text-gray-400 leading-6">Room Number</span>
+    <h4 class="font-semibold mb-3">{{ accountUser.customData.roomNumber }}</h4>
+    <span class="text-gray-400 leading-6">Hire Date</span>
+    <h4 class="font-semibold mb-3">{{ accountUser.customData.hireDate }}</h4>
+    <span class="text-gray-400 leading-6">Departure Date</span>
+    <h4 class="font-semibold mb-3">{{ accountUser.customData.departureDate }}</h4>
+    <nz-divider class="my-8"></nz-divider>
+
+    <h4 class="font-semibold mb-4">Training</h4>
+
+    <div *ngFor="let c of accountUser.user.certifications">
+        <div class="mb-4">
+            <h3 class="text-sm mb-1 flex">
+                <div class="mr-1">
+                    <i nz-icon nzType="safety" nzTheme="outline" class="mr-2"></i
+                    ><a class="font-bold" [routerLink]="getTrainingLink(c.trainingId)">{{ getCertificationName(c.certificateTypeId) }}</a>
+                    <br /><span class="ml-5 text-xs">(Completed On: {{ c.dateCompleted }})</span>
+                </div>
+            </h3>
+            <a
+                *ngIf="hasFile(c)"
+                class="ml-5 text-sm"
+                (click)="onDownloadCertification(c)"
+                (keyup.enter)="onDownloadCertification(c)"
+                tabindex="1">
+                {{ c.certificateName }}
+            </a>
+            <div *ngIf="!hasFile(c)" class="ml-5 text-sm">
+                <span class="text-gray-500">No certificate file</span>
+            </div>
+        </div>
+    </div>
+    <nz-divider class="my-8"></nz-divider>
+
+    <h4 class="font-semibold mb-4">Safety Star Awards</h4>
+    <app-safety-star-awards [awardedToId]="userId || 0"></app-safety-star-awards>
+
+    <nz-divider class="mt-8 mb-4"></nz-divider>
+    <div class="flex gap-2">
+        <a *ngIf="!isInactive" nz-button nzType="primary" [routerLink]="['../../edit', userId]">Edit</a>
+        <button
+            *ngIf="isInactive"
+            nz-button
+            nzType="primary"
+            nz-popconfirm
+            nzPopconfirmTitle="Are you sure you want to activate this user?"
+            nzOkText="Yes"
+            nzOkType="primary"
+            (nzOnConfirm)="onActivateClicked()"
+            nzCancelText="No">
+            Activate
+        </button>
+        <a nz-button nzType="default" [routerLink]="['../../list']">Cancel</a>
+    </div>
+</div>

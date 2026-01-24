@@ -1,0 +1,93 @@
+<div class="payment-status-container" style="padding: 24px; max-width: 800px; margin: 0 auto;">
+    <nz-spin [nzSpinning]="loading">
+        <div *ngIf="payment" class="payment-status-card">
+            <h2>Payment Status</h2>
+            
+            <div class="status-section" style="margin-bottom: 24px;">
+                <nz-badge 
+                    [nzStatus]="getStatusColor(payment.status)" 
+                    [nzText]="getStatusText(payment.status)"
+                    style="font-size: 18px; font-weight: bold;">
+                </nz-badge>
+            </div>
+
+            <nz-descriptions nzBordered [nzColumn]="2" style="margin-bottom: 24px;">
+                <nz-descriptions-item nzTitle="Invoice ID" [nzSpan]="1">
+                    {{ payment.invoiceId }}
+                </nz-descriptions-item>
+                <nz-descriptions-item nzTitle="Amount" [nzSpan]="1">
+                    ${{ payment.amount | number:'1.2-2' }}
+                </nz-descriptions-item>
+                <nz-descriptions-item nzTitle="Payment Method" [nzSpan]="1">
+                    <span *ngIf="payment.paymentMethodType">
+                        {{ payment.paymentMethodType === 'card' ? 'Credit Card' : 'ACH' }}
+                    </span>
+                    <span *ngIf="!payment.paymentMethodType">-</span>
+                </nz-descriptions-item>
+                <nz-descriptions-item nzTitle="Settlement Date" [nzSpan]="1">
+                    <span *ngIf="payment.settlementDate">
+                        {{ payment.settlementDate | date:'short' }}
+                    </span>
+                    <span *ngIf="!payment.settlementDate">-</span>
+                </nz-descriptions-item>
+                <nz-descriptions-item nzTitle="Last Updated" [nzSpan]="2">
+                    {{ payment.updatedAt | date:'short' }}
+                </nz-descriptions-item>
+            </nz-descriptions>
+
+            <div *ngIf="payment.failureReason" class="error-section" style="margin-bottom: 24px;">
+                <nz-alert 
+                    nzType="error" 
+                    [nzMessage]="'Payment Failed'"
+                    [nzDescription]="payment.failureReason"
+                    nzShowIcon>
+                </nz-alert>
+            </div>
+
+            <div *ngIf="payment.status === 'processing' && payment.paymentMethodType === 'ach'" 
+                 class="info-section" 
+                 style="margin-bottom: 24px;">
+                <nz-alert 
+                    nzType="info" 
+                    nzMessage="ACH Payment Processing"
+                    nzDescription="ACH payments typically take 1-3 business days to settle. Your payment status will be updated automatically once it's processed."
+                    nzShowIcon>
+                </nz-alert>
+            </div>
+
+            <div class="action-buttons" style="margin-top: 24px;">
+                <button 
+                    nz-button 
+                    nzType="primary" 
+                    (click)="refreshStatus()"
+                    [nzLoading]="loading"
+                    style="margin-right: 8px;">
+                    Refresh Status
+                </button>
+                <button 
+                    nz-button 
+                    (click)="goToPaymentList()">
+                    Back to Payments
+                </button>
+            </div>
+
+            <div *ngIf="polling" class="polling-indicator" style="margin-top: 16px; text-align: center;">
+                <nz-spin nzSimple [nzSize]="'small'"></nz-spin>
+                <span style="margin-left: 8px;">Checking payment status...</span>
+            </div>
+        </div>
+
+        <div *ngIf="!payment && !loading" class="no-payment-found">
+            <nz-empty 
+                nzNotFoundContent="No payment found"
+                [nzNotFoundFooter]="footerTpl">
+            </nz-empty>
+            <ng-template #footerTpl>
+                <button nz-button nzType="primary" (click)="goToPaymentList()">
+                    Back to Payments
+                </button>
+            </ng-template>
+        </div>
+    </nz-spin>
+</div>
+

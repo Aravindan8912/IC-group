@@ -1,0 +1,104 @@
+.custom-tree {
+    font-size: 14px;
+    line-height: 1.5;
+  
+    .tree-parent-node {
+        margin-bottom: 4px;
+    }
+  
+    .tree-node {
+        display: flex;
+        align-items: center;
+        padding: 4px 0;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+        
+        &:hover {
+            background-color: #f5f5f5;
+        }
+        
+        &.selected {
+            background-color: #e6f7ff;
+        }
+    }
+  
+    .parent-node {
+        font-weight: 500;
+        
+        &:hover {
+            background-color: #fafafa;
+        }
+    }
+    
+    .child-node {
+        margin-left: 0;
+        position: relative;
+        
+        &.selected {
+            background-color: #e6f7ff;
+            border-radius: 4px;
+        }
+    }
+  
+    .tree-indent {
+        width: 16px;
+        height: 18px;
+        display: inline-block;
+    }
+    
+    .child-indent {
+        width: 32px;
+    }
+    
+    .tree-switcher {
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 4px;
+        
+        .switcher-icon {
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+        
+            &:hover {
+                color: #1890ff;
+            }
+        }
+    }
+  
+    .tree-connector {
+        width: 18px;
+        height: 18px;
+        margin-right: 4px;
+    }
+    
+    .node-content {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        
+        .folder-icon,
+        .pin-icon {
+            margin-right: 6px;
+            font-size: 14px;
+        }
+        
+        .folder-icon {
+            color: #faad14;
+        }
+        
+        .pin-icon {
+            // Color will be set inline via [style.color]
+        }
+        
+        .node-title {
+            color: #333;
+            user-select: none;
+        }
+    }
+  
+}

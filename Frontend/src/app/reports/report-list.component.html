@@ -1,0 +1,13 @@
+<div class="p-4 md:grid md:grid-cols-2 lg:grid-cols-3 gap-20">
+    <div>
+        <h2 class="mb-5 font-bold text-xl">Reports</h2>
+        <dl>
+            <ng-container *ngFor="let report of reports">
+                <dt class="mb-1">
+                    <a [routerLink]="report.routeLink" class="text-cyan-500">{{ report.title }}</a>
+                </dt>
+                <dd class="mb-4 text-gray-500 text-xs">{{ report.description }}</dd>
+            </ng-container>
+        </dl>
+    </div>
+</div>

@@ -1,0 +1,65 @@
+<div class="p-4">
+    <div class="text-sm text-gray-700 mb-4">Upload a premade {{ getItemLabel() }} PDF file for {{ getGuideTypeName() }}.</div>
+
+    <!-- PDF Preview Section -->
+    <div class="mb-4">
+        <h4 class="text-sm font-medium text-gray-700 mb-2">Selected File</h4>
+        <div class="flex items-center justify-center p-3 bg-gray-50 rounded-sm border border-dashed border-gray-300">
+            <div *ngIf="selectedFileName; else noFilePreview" class="relative w-full">
+                <div class="flex items-center justify-between p-3 bg-white rounded border border-gray-300">
+                    <div class="flex items-center space-x-3">
+                        <i nz-icon nzType="file-pdf" nzTheme="twotone" [nzTwotoneColor]="'#ff4d4f'" class="text-2xl"></i>
+                        <div>
+                            <p class="text-sm font-medium text-gray-700">{{ selectedFileName }}</p>
+                            <p class="text-xs text-gray-500">{{ selectedFileSize }}</p>
+                        </div>
+                    </div>
+                    <button nz-button nzType="primary" nzDanger nzSize="small" (click)="removeFile()" class="shadow-md">
+                        <i nz-icon nzType="delete"></i>
+                    </button>
+                </div>
+            </div>
+            <ng-template #noFilePreview>
+                <div class="text-center py-4">
+                    <i nz-icon nzType="file-pdf" nzTheme="outline" class="text-4xl text-gray-400 mb-2"></i>
+                    <p class="text-gray-500 text-sm">No file selected</p>
+                    <p class="text-xs text-gray-400">Upload a PDF file below</p>
+                </div>
+            </ng-template>
+        </div>
+    </div>
+
+    <!-- File Name Input -->
+    <div class="mb-4">
+        <h4 class="text-sm font-medium text-gray-700 mb-2">{{ getItemLabelCapitalized() }} Name <span class="text-red-500">*</span></h4>
+        <input nz-input [(ngModel)]="guideName" [placeholder]="'Enter ' + getItemLabel() + ' name'" maxlength="255" class="w-full" />
+    </div>
+
+    <!-- Upload Section -->
+    <div class="mb-4">
+        <h4 class="text-sm font-medium text-gray-700 mb-2">Upload PDF</h4>
+        <nz-upload
+            [nzAction]="uploadUrl"
+            nzName="premade"
+            [nzAccept]="'application/pdf'"
+            [nzMultiple]="false"
+            [nzShowUploadList]="false"
+            nzType="drag"
+            (nzChange)="handleUploadChange($event)"
+            [nzDisabled]="isUploading"
+            class="upload-area">
+            <div class="flex flex-col items-center py-6 px-4">
+                <i nz-icon [nzType]="isUploading ? 'loading' : 'cloud-upload'" class="text-4xl text-blue-500 mb-2"></i>
+                <p class="text-base text-gray-700 mb-1">{{ isUploading ? 'Uploading...' : 'Click or drag PDF to upload' }}</p>
+                <p class="text-sm text-gray-500">Supports PDF files only</p>
+                <p class="text-xs text-gray-400 mt-1">Maximum file size: 50MB</p>
+            </div>
+        </nz-upload>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="flex justify-end gap-3 pt-3 border-t border-gray-200">
+        <button nz-button nzType="default" (click)="cancel()" [disabled]="isUploading || isSaving">Cancel</button>
+        <button nz-button nzType="primary" (click)="save()" [disabled]="!canSave()" [nzLoading]="isSaving">Save</button>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+<app-import-data
+    title="Emergency Numbers Import "
+    [parseWorksheet]="parseWorksheet"
+    [validateData]="validateData"
+    [importData]="importData"
+    (completed)="onCompleted()">
+    <ng-template #description>
+        Prepare your file with the emergency numbers for the school. Make sure the file has a header row with the names of the fields, and
+        each row has the data for one of the emergency number. <br />You can download the bulk emergency numbers import template below and
+        update your data.
+    </ng-template>
+    <ng-template #columns let-step="step">
+        <th class="ant-table-column-title" style="width: 200px">Service Name</th>
+        <th class="ant-table-column-title" style="width: 200px">Category</th>
+        <th class="ant-table-column-title" style="width: 200px">Telephones</th>
+        <th *ngIf="step === 1" class="ant-table-column-title" nzWidth="150px" nzRight>Validation Status</th>
+        <th *ngIf="step === 1" class="ant-table-column-title" nzWidth="100px" nzRight>Action</th>
+    </ng-template>
+    <ng-template #rowColumns let-data="data" let-step="step">
+        <td>{{ data.serviceName }}</td>
+        <td>{{ data.category }}</td>
+        <td><div [innerHTML]="data.telephones.join(', ') | formatPhoneNumber"></div></td>
+        <td *ngIf="step === 1" class="text-xs" nzRight>
+            <span innerHTML="{{ data.validationMessages | capitalize | lineBreak }}"></span>
+        </td>
+        <td *ngIf="step === 1" nzRight>
+            <ng-container *ngIf="data.recommendedAction !== 'Review'; else tplPossibleAction">{{ data.recommendedAction }}</ng-container>
+            <ng-template #tplPossibleAction>
+                <button nz-button nzSize="small" nz-dropdown [nzDropdownMenu]="menu">
+                    {{ data.selectedAction }}
+                    <span nz-icon nzType="down"></span>
+                </button>
+                <nz-dropdown-menu #menu="nzDropdownMenu">
+                    <ul nz-menu>
+                        <li nz-menu-item *ngFor="let pa of data.possibleAction">
+                            <a (click)="updatedSelectedAction(data, pa)" (keyup)="updatedSelectedAction(data, pa)" tabindex="1">{{ pa }}</a>
+                        </li>
+                    </ul>
+                </nz-dropdown-menu>
+            </ng-template>
+        </td>
+    </ng-template>
+</app-import-data>

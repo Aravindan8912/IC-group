@@ -1,0 +1,19 @@
+<app-import-data
+    title="Import Calendar "
+    [parseWorksheet]="parseWorksheet"
+    [validateData]="validateData"
+    [importData]="importData"
+    (completed)="onCompleted()">
+    <ng-template #description>
+        Prepare your file with the calendar information for the school. You can download the calendar import template below and update your
+        data.
+    </ng-template>
+    <ng-template #columns>
+        <th class="ant-table-column-title" style="width: 200px">Category</th>
+        <th class="ant-table-column-title" style="width: 200px">Dates</th>
+    </ng-template>
+    <ng-template #rowColumns let-data="data">
+        <td>{{ data.category | calendarCategory | titlecaseSpace }}</td>
+        <td>{{ data.value }}</td>
+    </ng-template>
+</app-import-data>

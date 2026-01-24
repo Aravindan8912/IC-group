@@ -1,0 +1,23 @@
+<app-validate-data
+    title="Participants Import "
+    [parseWorksheet]="parseWorksheet"
+    [validateData]="validateData"
+    (completed)="onCompleted($event)">
+    <ng-template #description>
+        Prepare your file with the Participants information for the training. Make sure the file has a header row with the names of the
+        fields, and each row has the data for one of the Participants. <br />You can download the bulk participants import template below
+        and update your data.
+    </ng-template>
+    <ng-template #columns>
+        <th class="ant-table-column-title" style="width: 200px">Name</th>
+        <th class="ant-table-column-title" style="width: 300px">Organization</th>
+        <th class="ant-table-column-title" style="width: 200px">Position</th>
+        <th class="ant-table-column-title" style="width: 200px">Telephone</th>
+    </ng-template>
+    <ng-template #rowColumns let-data="data">
+        <td>{{ data.name }}</td>
+        <td>{{ data.organization }}</td>
+        <td>{{ data.position }}</td>
+        <td>{{ data.telephone }}</td>
+    </ng-template>
+</app-validate-data>

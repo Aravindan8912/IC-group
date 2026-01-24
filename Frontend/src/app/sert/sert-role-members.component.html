@@ -1,0 +1,87 @@
+<ng-container [formGroup]="membersForm">
+    <nz-table nzSize="small" nzBordered [nzTemplateMode]="true" [nzFooter]="tplFooter" class="sert-master-list-table min-w-max">
+        <thead>
+            <tr>
+                <th class="ant-table-column-title !w-[50px] lg:!w-[6%]"></th>
+                <th class="ant-table-column-title !w-[200px] lg:!w-[44%]">
+                    {{ teamName }}
+                    <span
+                        class="ml-1 cursor-pointer"
+                        nz-icon
+                        nzType="info-circle"
+                        nzTheme="outline"
+                        nz-popover
+                        nzPopoverTrigger="click"
+                        nzPopoverOverlayClassName="sert-role-popover"
+                        [nzPopoverTitle]="tplPoTitle"
+                        [nzPopoverContent]="tplPoContent"></span>
+                    <ng-template #tplPoTitle>
+                        <b>{{ sertRole.name }}</b>
+                    </ng-template>
+                    <ng-template #tplPoContent>
+                        <div class="mb-1"><b>Job Description:</b> <br /><markdown [data]="sertRole.jobDescription"></markdown></div>
+                        <div>
+                            <b>Responsibilities:</b> <br />
+                            <markdown [data]="sertRole.responsibilities"></markdown>
+                        </div>
+                    </ng-template>
+                </th>
+                <th class="ant-table-column-title !w-[120px] lg:!w-[20%]">Office Tel</th>
+                <th class="ant-table-column-title !w-[100px] lg:!w-[15%]">Radio</th>
+                <th class="ant-table-column-title !w-[100px] lg:!w-[15%]">Room Number</th>
+                <th class="!w-[50px]"></th>
+            </tr>
+        </thead>
+        <tbody>
+            <ng-container *ngFor="let row of formArray.controls; let i = index" [formGroupName]="i">
+                <tr>
+                    <td class="!w-[50px] lg:!w-[6%]">
+                        {{ row.value.order }}
+                    </td>
+                    <td class="!w-[200px] lg:!w-[44%]" style="padding: 0 !important">
+                        <input
+                            nz-input
+                            nzSize="small"
+                            formControlName="name"
+                            (blur)="onTouched()"
+                            placeholder="Enter Name"
+                            (ngModelChange)="onNameChange(i, $event)"
+                            (input)="onInput($event)"
+                            [nzAutocomplete]="auto"
+                            class="border-0 px-2 py-1 focus:shadow-none focus:bg-yellow-100" />
+                        <nz-autocomplete #auto>
+                            <nz-auto-option *ngFor="let r of roster" [nzValue]="r.user.name">{{ r.user.name }}</nz-auto-option>
+                        </nz-autocomplete>
+                    </td>
+                    <td class="!w-[120px] lg:!w-[20%]">
+                        <div [innerHTML]="formArray.controls[i].value.telephone | formatPhoneNumber"></div>
+                    </td>
+                    <td class="!w-[100px] lg:!w-[15%]">{{ formArray.controls[i].value.radio }}</td>
+                    <td class="!w-[100px] lg:!w-[15%]">{{ formArray.controls[i].value.roomNumber }}</td>
+                    <td class="!w-[50px]">
+                        <i
+                            nz-icon
+                            nzType="delete"
+                            class="cursor-pointer"
+                            [nzTheme]="'twotone'"
+                            [nzTwotoneColor]="'#ef4444'"
+                            (click)="removeMember(i)"
+                            (keyup.enter)="removeMember(i)"
+                            tabindex="0"></i>
+                    </td>
+                </tr>
+            </ng-container>
+        </tbody>
+    </nz-table>
+    <ng-template #tplFooter>
+        <i
+            nz-icon
+            nzType="plus-square"
+            class="cursor-pointer"
+            [nzTheme]="'twotone'"
+            [nzTwotoneColor]="'#1890ff'"
+            (click)="addMember()"
+            (keyup.enter)="addMember()"
+            tabindex="1"></i>
+    </ng-template>
+</ng-container>

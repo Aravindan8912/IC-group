@@ -1,0 +1,108 @@
+<div nz-form nzLayout="vertical" [formGroup]="reportForm" class="p-6 bg-white">
+    <!-- Header Section -->
+    <div class="mb-6 pb-4 border-b border-gray-200">
+        <p class="text-gray-600">Complete this form to document damage assessment findings during an emergency event.</p>
+        <div class="mt-2 text-sm text-gray-500">
+            Note: Do not enter building unless the structural evaluation has been completed and the building is designated as safe to enter.
+        </div>
+    </div>
+    <!-- Basic Information -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <nz-form-item *ngIf="report" class="col-span-1">
+            <nz-form-label>Name of School</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input
+                    nz-input
+                    [ngModel]="report.account?.name"
+                    [ngModelOptions]="{ standalone: true }"
+                    readonly
+                    class="w-full bg-gray-50" />
+            </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+            <nz-form-label>Assessment Date</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-date-picker formControlName="assessmentDate" nzPlaceHolder="Select date" nzFormat="MM/dd/yyyy" class="w-full">
+                </nz-date-picker>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Damage Assessment Table -->
+    <div class="mb-6">
+        <h4 class="text-md font-semibold text-gray-800 mb-4">Damage Assessment</h4>
+        <nz-form-item>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <app-damage-assessment-table
+                    formControlName="damageAssessments"
+                    [canCreateUpdateForms]="canCreateUpdateForms"></app-damage-assessment-table>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Notes Section -->
+    <div class="mb-6">
+        <nz-form-item>
+            <nz-form-label>Notes: (description of trouble, location, severity of hazardous materials)</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <textarea nz-input formControlName="notes" rows="4" class="w-full"></textarea>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Findings Section -->
+    <div class="mb-6">
+        <h4 class="text-md font-semibold text-gray-800 mb-4">Findings</h4>
+        <div class="space-y-3">
+            <div class="flex items-center">
+                <nz-form-item class="mb-0">
+                    <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                        <label nz-checkbox for="safeForReoccupancy" formControlName="safeForReoccupancy">
+                            Building or room safe for reoccupancy
+                        </label>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+            <div class="flex items-center">
+                <nz-form-item class="mb-0">
+                    <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                        <label nz-checkbox for="closedDueToHazardousCondition" formControlName="closedDueToHazardousCondition">
+                            Building or room closed due to hazardous condition
+                        </label>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+        </div>
+    </div>
+
+    <!-- Corrective Measures Section -->
+    <div class="mb-6">
+        <nz-form-item>
+            <nz-form-label>The following corrective measures need to be completed prior to reoccupancy</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <textarea nz-input formControlName="correctiveMeasures" rows="4" class="w-full"></textarea>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
+        <button nz-button nzType="default" nzGhost (click)="downloadPdf()" [nzLoading]="downloadingPdf">
+            <i nz-icon nzType="download" nzTheme="outline"></i>
+            Download PDF
+        </button>
+        <button *ngIf="canCreateUpdateForms" nz-button nzType="primary" (click)="onSave()" [nzLoading]="saving">
+            <i nz-icon nzType="save" nzTheme="outline"></i>
+            Save Report
+        </button>
+        <button nz-button nzType="default" (click)="onCancel()">Close</button>
+    </div>
+</div>
+
+<!-- Error Template -->
+<ng-template #tplServerError let-control>
+    <ng-container *ngIf="control.errors?.required">This field is required</ng-container>
+    <ng-container *ngIf="control.errors?.email">Please enter a valid email address</ng-container>
+    <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+</ng-template>

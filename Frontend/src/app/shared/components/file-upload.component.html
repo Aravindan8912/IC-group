@@ -1,0 +1,47 @@
+<nz-upload
+    *ngIf="isLoaded"
+    [nzAccept]="accept"
+    [(nzFileList)]="fileList"
+    [nzLimit]="limit"
+    [nzAction]="uploadUrl"
+    [nzName]="fieldName"
+    nzListType="picture-card"
+    [nzShowUploadList]="{ showRemoveIcon: true, showPreviewIcon: true }"
+    [nzShowButton]="!limitReached"
+    (nzChange)="handleUploadChange($event)"
+    [nzFileListRender]="tplFileList">
+    <ng-container>
+        <i class="upload-icon" nz-icon [nzType]="'plus'"></i>
+        <div class="ant-upload-text">Upload</div>
+    </ng-container>
+    <ng-template #tplFileList let-list>
+        <div class="flex gap-2 mr-2 mb-2" *ngFor="let item of list">
+            <div class="relative p-2 border border-solid border-gray-200 rounded-sm">
+                <ng-container *ngIf="allowPreview; else tplNoPreview">
+                    <img *ngIf="item.url" [src]="item.url" alt="{{ item.name }}" style="width: 86px; height: 86px" />
+                    <img *ngIf="!item.url" [src]="item | fileImage | async" alt="{{ item.name }}" style="width: 86px; height: 86px" />
+                </ng-container>
+                <ng-template #tplNoPreview>
+                    <div
+                        class="flex justify-center items-center cursor-pointer"
+                        style="width: 86px; height: 86px"
+                        (click)="downloadFileClick(item)"
+                        (keyup.enter)="downloadFileClick(item)"
+                        tabindex="0">
+                        <span nz-icon [nzType]="getFileIcon(item)" nzTheme="outline" class="text-3xl"></span>
+                    </div>
+                </ng-template>
+                <div class="upload-file-actions absolute" style="top: -7px; right: -7px">
+                    <a (click)="onDeleteFile(item)" (keyup.enter)="onDeleteFile(item)" tabindex="0"
+                        ><i nz-icon nzType="delete" nzTheme="twotone" nzTwotoneColor="#FF4438"></i
+                    ></a>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</nz-upload>
+<nz-modal [nzVisible]="previewVisible" [nzContent]="modalContent" [nzFooter]="null" (nzOnCancel)="previewVisible = false">
+    <ng-template #modalContent>
+        <img [src]="previewImage" [ngStyle]="{ width: '100%' }" alt="avatar" />
+    </ng-template>
+</nz-modal>

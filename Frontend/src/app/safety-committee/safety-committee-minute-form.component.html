@@ -1,0 +1,62 @@
+<div nz-form nzLayout="vertical" [formGroup]="minuteForm">
+    <nz-form-item>
+        <nz-form-label>Client</nz-form-label>
+        <nz-form-control>
+            {{ account?.parentAccount?.name }}
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>School</nz-form-label>
+        <nz-form-control>
+            {{ account?.name }}
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Attendees</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <nz-select
+                formControlName="attendees"
+                [compareWith]="compareAttendees"
+                [nzShowSearch]="true"
+                nzMode="multiple"
+                nzPlaceHolder="Select Attendees"
+                [nzSelectOnTab]="true">
+                <nz-option *ngFor="let a of attendees" [nzValue]="a" [nzLabel]="a.user.name"></nz-option>
+            </nz-select>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Meeting Date</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <nz-date-picker formControlName="meetingDate" [nzPlaceHolder]="['MM/dd/yyyy']" nzFormat="MM/dd/yyyy"></nz-date-picker>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Minutes</nz-form-label>
+        <nz-form-control>
+            <app-multi-file-upload
+                formControlName="minutes"
+                fieldName="minutes"
+                accept=".pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx, .rtf, .txt, .jpg, .jpeg, .png"
+                [allowPreview]="false"
+                [uploadUrl]="minuteUploadUrl"
+                (deleteFile)="deleteMinute($event)"
+                (downloadFile)="onDownloadFile($event)"></app-multi-file-upload>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Comments</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <textarea nz-input formControlName="comments" [nzAutosize]="{ minRows: 5, maxRows: 10 }"></textarea>
+        </nz-form-control>
+    </nz-form-item>
+</div>
+<div class="flex justify-end gap-2">
+    <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+    <button nz-button nzType="primary" (click)="save()">Save</button>
+</div>
+<ng-template #tplServerError let-control>
+    <ng-container *ngIf="control.errors?.required">Enter valid value</ng-container>
+    <ng-container *ngIf="control.errors?.invalidArraySize">Please select atlease one attendee</ng-container>
+    <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+</ng-template>

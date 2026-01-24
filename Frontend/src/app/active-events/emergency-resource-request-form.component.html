@@ -1,0 +1,227 @@
+<div nz-form nzLayout="vertical" [formGroup]="requestForm" class="p-6 bg-white">
+    <!-- Header Section -->
+    <div class="mb-6 pb-4 border-b border-gray-200">
+        <p class="text-gray-600">Complete this form to request emergency resources during an active event.</p>
+    </div>
+
+    <!-- Basic Information -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <nz-form-item *ngIf="request" class="col-span-1">
+            <nz-form-label>Name of School</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input
+                    nz-input
+                    [ngModel]="request.account?.name"
+                    [ngModelOptions]="{ standalone: true }"
+                    readonly
+                    class="w-full bg-gray-50" />
+            </nz-form-control>
+        </nz-form-item>
+        <div class="col-span-2"></div>
+
+        <nz-form-item>
+            <nz-form-label>Requester Name</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input nz-input formControlName="requesterName" class="w-full" />
+            </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+            <nz-form-label>Date</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-date-picker formControlName="requestDate" nzPlaceHolder="Select date" nzFormat="MM/dd/yyyy" class="w-full">
+                </nz-date-picker>
+            </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+            <nz-form-label>Time</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-time-picker
+                    formControlName="requestTime"
+                    [nzUse12Hours]="true"
+                    nzPlaceHolder="h:mm a"
+                    nzFormat="h:mm a"
+                    [nzDefaultOpenValue]="defaultOpenValue"
+                    class="w-full">
+                </nz-time-picker>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Resource Request Number and Incident Location -->
+    <div class="flex items-center mb-4">
+        <span class="mr-2">Resource Request #</span>
+        <nz-form-item class="mb-0 flex-1">
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input
+                    nz-input
+                    formControlName="resourceRequestNumber"
+                    class="w-96 border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Request Made To -->
+    <div class="mb-4">
+        <nz-form-item class="mb-4">
+            <nz-form-label>Request made to</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <div class="bg-gray-50 p-4 rounded border">
+                    <app-checkbox-group
+                        formControlName="requestMadeTo"
+                        [options]="requestMadeToOptions"
+                        (ngModelChange)="requestMadeToChange()"></app-checkbox-group>
+                </div>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+    <div *ngIf="isRequestMadeToOther" class="flex items-center mb-4">
+        <span class="mr-2">Specify Other</span>
+        <nz-form-item class="mb-0 flex-1">
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input
+                    nz-input
+                    formControlName="requestMadeToOther"
+                    class="w-96 border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <div class="flex items-center mb-4">
+        <span class="mr-2">Location of incident</span>
+        <nz-form-item class="mb-0 flex-1">
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input
+                    nz-input
+                    formControlName="incidentLocation"
+                    class="w-96 border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Resource Types -->
+    <div class="mb-4">
+        <nz-form-item class="mb-4">
+            <nz-form-label>Type of resource needed</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <div class="bg-gray-50 p-4 rounded border">
+                    <app-checkbox-group formControlName="resourceTypes" [options]="resourceTypeOptions"></app-checkbox-group>
+                </div>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Resources to Support -->
+    <div class="mb-4">
+        <nz-form-item class="mb-4">
+            <nz-form-label>Resources to support</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <div class="bg-gray-50 p-4 rounded border">
+                    <app-checkbox-group formControlName="resourcesToSupport" [options]="resourcesToSupportOptions"></app-checkbox-group>
+                </div>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Resource Description -->
+    <div class="flex items-center mb-4">
+        <span class="mr-2">Describe resource needed:</span>
+        <nz-form-item class="mb-0 flex-1">
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input
+                    nz-input
+                    formControlName="resourceDescription"
+                    class="w-96 border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Quantity and Duration -->
+    <div class="flex items-center mb-4">
+        <span class="mr-2">How many and for how long:</span>
+        <nz-form-item class="mb-0 flex-1">
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input
+                    nz-input
+                    formControlName="quantityAndDuration"
+                    class="w-96 border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- When Needed -->
+    <div class="flex items-center mb-4">
+        <span class="mr-2">When do you need this resource:</span>
+        <nz-form-item class="mb-0 flex-1">
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input
+                    nz-input
+                    formControlName="whenNeeded"
+                    class="w-96 border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Delivery Location -->
+    <div class="flex items-center mb-4">
+        <span class="mr-2">Where should this resource be delivered to:</span>
+        <nz-form-item class="mb-0 flex-1">
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input
+                    nz-input
+                    formControlName="deliveryLocation"
+                    class="w-96 border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Contact Person -->
+    <div class="mb-4">
+        <h4 class="text-lg font-medium mb-3">Contact Person</h4>
+
+        <div class="flex items-center mb-2">
+            <span class="mr-2">Name:</span>
+            <nz-form-item class="mb-0 flex-1">
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <input
+                        nz-input
+                        formControlName="contactPersonName"
+                        class="w-96 border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+
+        <div class="flex items-center">
+            <span class="mr-2">Phone:</span>
+            <nz-form-item class="mb-0 flex-1">
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <input
+                        nz-input
+                        formControlName="contactPersonPhone"
+                        class="w-96 border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
+        <button nz-button nzType="default" nzGhost (click)="downloadPdf()" [nzLoading]="downloadingPdf">
+            <i nz-icon nzType="download" nzTheme="outline"></i>
+            Download PDF
+        </button>
+        <button *ngIf="canCreateUpdateForms" nz-button nzType="primary" (click)="onSave()" [nzLoading]="saving">
+            <i nz-icon nzType="save" nzTheme="outline"></i>
+            Save Request
+        </button>
+        <button nz-button nzType="default" (click)="onCancel()">Close</button>
+    </div>
+</div>
+
+<!-- Error Template -->
+<ng-template #tplServerError let-control>
+    <ng-container *ngIf="control.errors?.required">This field is required</ng-container>
+    <ng-container *ngIf="control.errors?.email">Please enter a valid email address</ng-container>
+    <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+</ng-template>

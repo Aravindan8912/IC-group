@@ -1,0 +1,32 @@
+<div class="flex flex-col p-2" [ngClass]="{ 'gap-1': size === 'small', 'gap-2': size === 'large' }">
+    <ng-container *ngFor="let section of sections">
+        <ng-container *ngTemplateOutlet="sectionTemplate; context: section"></ng-container>
+    </ng-container>
+    <ng-content></ng-content>
+</div>
+<ng-template #sectionTemplate let-status="status" let-label="label" let-route="route">
+    <div
+        class="text-xs cursor-pointer flex items-center"
+        [ngClass]="{
+            'bg-gray-100': status,
+            'bg-blue-100': !status,
+            'p-1': size === 'small',
+            'p-3': size === 'large'
+        }"
+        [routerLink]="[route]">
+        <nz-tag
+            [nzColor]="status ? 'green' : 'orange'"
+            style="font-size: 0.6rem; width: 70px"
+            class="text-center flex-shrink-0"
+            [ngClass]="{ 'h-10 leading-10': size === 'large' }">
+            {{ (status ? 'Complete' : 'Pending') | uppercase }}
+        </nz-tag>
+        <a [routerLink]="[route]" class="md:min-w-0 md:flex-1" [title]="label"
+            ><div
+                class="text-black md:truncate lg:overflow-visible lg:whitespace-normal"
+                [ngClass]="{ 'text-lg ml-6 leading-10': size === 'large' }">
+                {{ label }}
+            </div></a
+        >
+    </div>
+</ng-template>

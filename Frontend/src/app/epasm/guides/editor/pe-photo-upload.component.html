@@ -1,0 +1,138 @@
+<div>
+    <div class="px-4">
+        <div class="text-sm text-gray-700 mb-4">Change the current photo by picking one from the library or uploading your own photos.</div>
+
+        <!-- Image Preview Section -->
+        <div class="mb-4">
+            <h4 class="text-sm font-medium text-gray-700 mb-2">
+                {{ getPreviewTitle() }}
+            </h4>
+            <div class="flex items-center justify-center p-3 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+                <div *ngIf="getPreviewImageUrl() !== ''; else noImagePreview" class="relative">
+                    <img
+                        [src]="getPreviewImageUrl()"
+                        alt="Image preview"
+                        class="w-32 h-32 object-cover rounded-lg border border-gray-300 shadow-sm" />
+                    <button
+                        nz-button
+                        nzType="primary"
+                        nzDanger
+                        nzSize="small"
+                        (click)="removeImage()"
+                        class="absolute -top-2 -right-2 shadow-md">
+                        <i nz-icon nzType="delete"></i>
+                    </button>
+                </div>
+                <ng-template #noImagePreview>
+                    <div class="text-center py-4">
+                        <i nz-icon nzType="picture" class="text-4xl text-gray-400 mb-2"></i>
+                        <p class="text-gray-500 text-sm">No image selected</p>
+                        <p class="text-xs text-gray-400">Choose from library or upload below</p>
+                    </div>
+                </ng-template>
+            </div>
+        </div>
+
+        <!-- Tabbed Selection Interface -->
+        <nz-tabset [(nzSelectedIndex)]="selectedTabIndex" (nzSelectedIndexChange)="onTabChange($event)">
+            <nz-tab nzTitle="Photo Library">
+                <div class="py-1">
+                    <div class="text-sm text-gray-600 mb-4">Select from our curated collection of school images:</div>
+                    <div class="carousel-container relative" style="height: 180px">
+                        <!-- Left Arrow -->
+                        <button
+                            *ngIf="libraryImageBatches.length > 1"
+                            class="absolute left-2 top-1/3 transform -translate-y-1/2 z-10 bg-white hover:bg-gray-50 border border-gray-300 rounded-full w-8 h-8 flex items-center justify-center shadow-md transition-all duration-200"
+                            (click)="previousSlide()"
+                            [disabled]="currentSlideIndex === 0">
+                            <i nz-icon nzType="left" class="text-gray-600 text-sm"></i>
+                        </button>
+
+                        <!-- Right Arrow -->
+                        <button
+                            *ngIf="libraryImageBatches.length > 1"
+                            class="absolute right-2 top-1/3 transform -translate-y-1/2 z-10 bg-white hover:bg-gray-50 border border-gray-300 rounded-full w-8 h-8 flex items-center justify-center shadow-md transition-all duration-200"
+                            (click)="nextSlide()"
+                            [disabled]="currentSlideIndex === libraryImageBatches.length - 1">
+                            <i nz-icon nzType="right" class="text-gray-600 text-sm"></i>
+                        </button>
+
+                        <nz-carousel
+                            #carousel
+                            nzAutoPlay="false"
+                            nzDots="true"
+                            nzDotPosition="bottom"
+                            nzEffect="scrollx"
+                            [nzEnableSwipe]="true"
+                            (nzAfterChange)="onSlideChange($event)">
+                            <div nz-carousel-content *ngFor="let imageBatch of libraryImageBatches">
+                                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 p-3">
+                                    <div
+                                        *ngFor="let imagePath of imageBatch"
+                                        class="relative cursor-pointer transition-all duration-200 hover:scale-105"
+                                        (click)="selectLibraryImage(imagePath)"
+                                        (keyup.enter)="selectLibraryImage(imagePath)"
+                                        tabindex="0">
+                                        <div
+                                            class="relative overflow-hidden rounded border-2 transition-all"
+                                            [class.border-blue-500]="selectedImagePath === imagePath"
+                                            [class.border-gray-200]="selectedImagePath !== imagePath"
+                                            [class.shadow-lg]="selectedImagePath === imagePath"
+                                            [class.shadow-sm]="selectedImagePath !== imagePath">
+                                            <img
+                                                [src]="getImageUrl(imagePath)"
+                                                [alt]="'Library image ' + getImageName(imagePath)"
+                                                class="w-full h-32 object-cover" />
+                                            <div
+                                                *ngIf="selectedImagePath === imagePath"
+                                                class="absolute inset-0 bg-blue-500 bg-opacity-20 flex items-center justify-center">
+                                                <div
+                                                    class="bg-blue-500 text-white rounded-full w-5 h-5 flex items-center justify-center shadow-lg">
+                                                    <i nz-icon nzType="check" class="text-xs"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p class="text-xs text-gray-600 mt-1 text-center truncate">{{ getImageName(imagePath) }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </nz-carousel>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-2 text-center">
+                        By using any of these pictures you agree to the terms and conditions regarding usage.
+                    </div>
+                </div>
+            </nz-tab>
+
+            <nz-tab nzTitle="Upload Photo">
+                <div class="py-3">
+                    <div class="text-sm text-gray-600 mb-3">Upload your own photo to customize the brochure:</div>
+                    <nz-upload
+                        [nzAction]="uploadUrl"
+                        nzName="image"
+                        [nzAccept]="'image/png,image/jpeg,image/jpg'"
+                        [nzMultiple]="false"
+                        [nzShowUploadList]="false"
+                        nzType="drag"
+                        (nzChange)="handleUploadChange($event)"
+                        class="upload-area">
+                        <div class="flex flex-col items-center py-6 px-4">
+                            <i nz-icon nzType="cloud-upload" class="text-4xl text-blue-500 mb-2"></i>
+                            <p class="text-base text-gray-700 mb-1">Click or drag image to upload</p>
+                            <p class="text-sm text-gray-500">Supports PNG, JPG, JPEG files only</p>
+                            <p class="text-xs text-gray-400 mt-1">Maximum file size: 10MB</p>
+                        </div>
+                    </nz-upload>
+                </div>
+            </nz-tab>
+        </nz-tabset>
+
+        <!-- Modal Footer -->
+        <div class="flex justify-end gap-3 mt-4 pt-3 border-t border-gray-200">
+            <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+            <button nz-button nzType="primary" (click)="confirmSelection()" [disabled]="selectedImagePath === currentImagePath">
+                Save
+            </button>
+        </div>
+    </div>
+</div>

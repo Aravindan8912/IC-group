@@ -1,0 +1,75 @@
+<div *ngIf="minute" class="overflow-y-auto">
+    <div class="grid grid-cols-1 gap-4 mb-6">
+        <div class="rounded bg-gray-50 p-4">
+            <h3 class="text-lg font-medium mb-4">Meeting Information</h3>
+            <div class="md:grid md:grid-cols-2 space-y-4 md:space-y-0 gap-x-6 gap-y-4">
+                <div>
+                    <div class="text-sm text-gray-500">Client</div>
+                    <div>{{ account?.parentAccount?.name }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">School</div>
+                    <div>{{ account?.name }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">Meeting Date</div>
+                    <div>{{ minute.meetingDate | dfnsFormatPure: 'P' }}</div>
+                </div>
+                <div></div>
+                <div>
+                    <div class="text-sm text-gray-500">Created By</div>
+                    <div>{{ minute.createdByUser?.name }} ({{ minute.createdDate | dfnsFormatPure: 'P p' }})</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">Last Updated By</div>
+                    <div>{{ minute.updatedByUser?.name }} ({{ minute.updatedDate | dfnsFormatPure: 'P p' }})</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendees -->
+        <div class="rounded bg-gray-50 p-4">
+            <h3 class="text-lg font-medium mb-2">Attendees</h3>
+            <div *ngIf="minute.attendees && minute.attendees.length > 0; else noAttendees" class="max-h-60 overflow-y-auto pr-2">
+                <div class="grid grid-cols-2 pb-1">
+                    <div class="font-bold mb-2">Name</div>
+                    <div class="font-bold mb-2">Telephone</div>
+                </div>
+                <div
+                    *ngFor="let attendee of minute.attendees"
+                    class="grid grid-cols-2 pb-1 border-solid border-0 border-b border-b-gray-200">
+                    <div>{{ attendee.user.name }}</div>
+                    <div [innerHTML]="attendee.user.telephones.join(', ') | formatPhoneNumber"></div>
+                </div>
+            </div>
+            <ng-template #noAttendees>
+                <div class="text-gray-500">No attendees recorded</div>
+            </ng-template>
+        </div>
+
+        <!-- Comments -->
+        <div *ngIf="minute.comments" class="rounded bg-gray-50 p-4">
+            <h3 class="text-lg font-medium mb-2">Comments</h3>
+            <div class="whitespace-pre-line max-h-40 overflow-y-auto pr-2">{{ minute.comments }}</div>
+        </div>
+
+        <!-- Minutes Attachments -->
+        <div *ngIf="minute.minutes && minute.minutes.length > 0" class="rounded bg-gray-50 p-4">
+            <h3 class="text-lg font-medium mb-2">Minutes</h3>
+            <div class="flex flex-col gap-2 max-h-40 overflow-y-auto pr-2">
+                <div *ngFor="let minuteFile of minute.minutes" class="flex items-center gap-2">
+                    <span>{{ minuteFile | filename }}</span>
+                    <button nz-button nzType="primary" nzSize="small" (click)="onDownloadFile(minuteFile)">
+                        <span nz-icon nzType="download" nzTheme="outline"></span>
+                        Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="flex justify-end gap-2">
+    <button nz-button nzType="default" (click)="close()">Close</button>
+    <button nz-button nzType="primary" (click)="edit()">Edit</button>
+</div>

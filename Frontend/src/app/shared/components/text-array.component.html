@@ -1,0 +1,23 @@
+<div class="grid grid-cols-{{ gridCols }} gap-2" [formGroup]="textArrayForm">
+    <ng-container *ngFor="let row of formArray.controls; let i = index" [formGroupName]="i">
+        <nz-form-item class="relative group mb-0">
+            <nz-form-control nzHasFeedback>
+                <nz-input-group>
+                    <input nz-input formControlName="value" (blur)="onTouched()" placeholder="(xxx) xxx-xxxx" />
+                </nz-input-group>
+                <i
+                    nz-icon
+                    nzType="delete"
+                    class="absolute -right-1.5 -top-1.5 z-10 cursor-pointer invisible group-hover:visible"
+                    [nzTheme]="'twotone'"
+                    [nzTwotoneColor]="'#ef4444'"
+                    (click)="removeText(i)"
+                    (keyup.enter)="removeText(i)"
+                    tabindex="0"></i>
+            </nz-form-control>
+        </nz-form-item>
+    </ng-container>
+    <button nz-button nzType="primary" (click)="addText()" style="width: 30px" class="p-0">
+        <i nz-icon nzType="plus"></i>
+    </button>
+</div>

@@ -1,0 +1,13 @@
+<div class="mt-6">
+    <router-outlet></router-outlet>
+</div>
+<div class="mt-8 pt-4 border-solid border-0 border-t border-gray-200 flex flex-col space-y-4">
+    <div class="mt-1 flex justify-center space-x-2">
+        <button nz-button nzType="primary" nzSize="small" (click)="movePrev()" [disabled]="!hasPrev">
+            <span nz-icon nzType="left" nzTheme="outline"></span>
+        </button>
+        <button nz-button nzType="primary" nzSize="small" (click)="moveNext()" [disabled]="!hasNext">
+            <span nz-icon nzType="right" nzTheme="outline"></span>
+        </button>
+    </div>
+</div>

@@ -1,0 +1,159 @@
+<div *ngIf="account">
+    <div *ngIf="account.parentAccount">
+        <span class="text-gray-400 leading-6">Client</span>
+        <h4 class="font-semibold mb-3">{{ account.parentAccount.name }}</h4>
+    </div>
+    <span class="text-gray-400 leading-6">Type</span>
+    <h4 class="font-semibold mb-9">{{ account.accountType.name }}</h4>
+
+    <div class="flex gap-3">
+        <span nz-icon nzType="home" class="leading-6"></span>
+        <div>
+            <span class="text-gray-400 leading-5">School Name</span>
+            <h4 class="font-semibold mb-4">{{ account.name }}</h4>
+        </div>
+    </div>
+    <div class="flex gap-3">
+        <span nz-icon nzType="info-circle" class="leading-6"></span>
+        <div>
+            <span class="text-gray-400 leading-5">Grades</span>
+            <h4 class="font-semibold mb-4">{{ account.gradeFrom + '-' + account.gradeTo }}</h4>
+        </div>
+    </div>
+    <div class="flex gap-3">
+        <span class="leading-6" style="width: 13px">&nbsp;</span>
+        <div>
+            <span class="text-gray-400 leading-5">Enrollments</span>
+            <h4 class="font-semibold mb-4">{{ account.enrollments }}</h4>
+        </div>
+    </div>
+
+    <div class="flex gap-3 mt-12">
+        <span nz-icon nzType="user" class="leading-6"></span>
+        <div>
+            <span class="text-gray-400 leading-5">Principal</span>
+            <h4 class="font-semibold mb-4">{{ account.principalUser?.name }}</h4>
+        </div>
+    </div>
+    <div class="flex gap-3">
+        <span nz-icon nzType="mail" class="leading-6"></span>
+        <div>
+            <span class="text-gray-400 leading-5">Email</span>
+            <h4 class="font-semibold mb-4">{{ account.principalUser?.emails?.join(', ') }}</h4>
+        </div>
+    </div>
+    <div class="flex gap-3">
+        <span nz-icon nzType="phone" class="leading-6"></span>
+        <div>
+            <span class="text-gray-400 leading-5">Telephone Numbers</span>
+            <div class="mb-4" [innerHTML]="account.principalUser?.telephones?.join(', ') || '' | formatPhoneNumber"></div>
+        </div>
+    </div>
+    <div class="flex gap-3" *ngIf="(account.principalAccountUser?.photos || []).length > 0">
+        <span nz-icon nzType="camera" class="leading-6"></span>
+        <div>
+            <span class="text-gray-400 leading-5">Photo</span>
+            <div class="mt-2">
+                <img
+                    *ngFor="let photo of account.principalAccountUser?.photos"
+                    [src]="photo.file"
+                    [alt]="photo.name"
+                    style="width: 100px" />
+            </div>
+        </div>
+    </div>
+    <div class="flex gap-3 mt-12">
+        <ng-container *ngFor="let address of account.addresses">
+            <app-address-view [address]="address" />
+        </ng-container>
+    </div>
+    <ng-container *ngIf="isICGroup">
+        <div class="flex gap-3 mt-12">
+            <span nz-icon nzType="user" class="leading-6"></span>
+            <div>
+                <span class="text-gray-400 leading-5">ICG Contact</span>
+                <h4 class="font-semibold mb-4">{{ account.itContactUser?.name }}</h4>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <span nz-icon nzType="mail" class="leading-6"></span>
+            <div>
+                <span class="text-gray-400 leading-5">Email</span>
+                <h4 class="font-semibold mb-4">{{ account.itContactUser?.emails?.join(', ') }}</h4>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <span nz-icon nzType="phone" class="leading-6"></span>
+            <div>
+                <span class="text-gray-400 leading-5">Telephone Numbers</span>
+                <div class="mb-4" [innerHTML]="account.itContactUser?.telephones?.join(', ') || '' | formatPhoneNumber"></div>
+            </div>
+        </div>
+        <div class="flex gap-3 mb-9" *ngIf="(account.itContactAccountUser?.photos || []).length > 0">
+            <span nz-icon nzType="camera" class="leading-6"></span>
+            <div>
+                <span class="text-gray-400 leading-5">Photo</span>
+                <div class="mt-2">
+                    <img
+                        *ngFor="let photo of account.itContactAccountUser?.photos"
+                        [src]="photo.file"
+                        [alt]="photo.name"
+                        style="width: 100px" />
+                </div>
+            </div>
+        </div>
+    </ng-container>
+    
+    <!-- Contract PDF Display Section -->
+    <div *ngIf="hasContractPdfInDb || contractPdfUrl" class="flex gap-3 mt-6 p-4 border border-solid border-gray-200 rounded">
+        <span nz-icon nzType="file-pdf" class="leading-6"></span>
+        <div class="flex-1">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-gray-400 leading-5">Contract</span>
+                    <h4 class="font-semibold mb-4">{{ contractPdfName || 'Contract PDF' }}</h4>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span 
+                        *ngIf="contractPdfUrl && !isLoadingContractPdf"
+                        nz-icon 
+                        nzType="eye" 
+                        nzTheme="outline" 
+                        class="cursor-pointer text-blue-500 hover:text-blue-700 text-lg"
+                        (click)="openPdfModal()"
+                        title="View PDF">
+                    </span>
+                    <span 
+                        *ngIf="isLoadingContractPdf"
+                        nz-icon 
+                        nzType="loading" 
+                        nzTheme="outline"
+                        class="text-gray-400 text-lg">
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Viewer Modal -->
+    <nz-modal
+        [(nzVisible)]="isPdfModalVisible"
+        nzTitle="Contract PDF"
+        [nzFooter]="null"
+        nzWidth="90vw"
+        nzCentered
+        [nzBodyStyle]="{ padding: '0', height: '80vh' }"
+        (nzOnCancel)="closePdfModal()">
+        <ng-container *nzModalContent>
+            <div class="flex justify-center items-center h-full">
+                <iframe 
+                    *ngIf="safeContractPdfUrl"
+                    [src]="safeContractPdfUrl" 
+                    class="w-full h-full border-0"
+                    style="min-height: 80vh;">
+                    Your browser does not support iframes.
+                </iframe>
+            </div>
+        </ng-container>
+    </nz-modal>
+</div>

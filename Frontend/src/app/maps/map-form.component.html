@@ -1,0 +1,160 @@
+<div
+    nz-form
+    nzLayout="vertical"
+    [formGroup]="mapForm"
+    class="lg:grid gap-6"
+    [ngClass]="isEvacuationMap ? 'lg:grid-cols-2' : 'lg:grid-cols-1'">
+    <div>
+        <nz-form-item>
+            <nz-form-label>Name</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input nz-input formControlName="name" placeholder="Name" />
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>Map Type</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-select
+                    formControlName="mapTypeId"
+                    [nzShowSearch]="true"
+                    nzPlaceHolder="Select Map Type"
+                    [nzSelectOnTab]="true"
+                    (ngModelChange)="onMapTypeChanged($event)"
+                    style="width: 100%">
+                    <nz-option *ngFor="let mt of mapTypes" [nzValue]="mt.id" [nzLabel]="mt.name"></nz-option>
+                    <nz-option-group nzLabel="More Options">
+                        <nz-option [nzValue]="-1" nzLabel="Add New"></nz-option>
+                    </nz-option-group>
+                </nz-select>
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>Map</nz-form-label>
+            <nz-form-control>
+                <app-file-upload
+                    formControlName="file"
+                    fieldName="file"
+                    accept=".pdf, .jpg, .jpeg, .png"
+                    [allowPreview]="false"
+                    [limit]="1"
+                    [uploadUrl]="mapUploadUrl"
+                    (deleteFile)="deleteMap($event)"
+                    (downloadFile)="onDownloadFile($event)"></app-file-upload>
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item *ngIf="isEvacuationMap">
+            <nz-form-label>Description</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <textarea nz-input formControlName="description" placeholder="Description" rows="4"></textarea>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+    <!-- Description and Address fields for evacuation maps -->
+    <div *ngIf="isEvacuationMap">
+        <nz-form-item>
+            <nz-form-label>Address Line 1</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-input-group nzSearch [nzAddOnAfter]="compassBtn">
+                    <input
+                        nz-input
+                        formControlName="addressLine1"
+                        placeholder="Address Line 1"
+                        autocomplete="address-line1"
+                        name="address-line1" />
+                    <ng-template #compassBtn>
+                        <button nz-button nzType="default" nzSearch (click)="onFullAddressClicked()">
+                            <span nz-icon nzType="compass"></span>
+                        </button>
+                    </ng-template>
+                </nz-input-group>
+            </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+            <nz-form-label>Address Line 2</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input nz-input formControlName="addressLine2" placeholder="Address Line 2" autocomplete="address-line2" />
+            </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+            <nz-form-label>City</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input nz-input formControlName="city" placeholder="City" autocomplete="address-level2" />
+            </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+            <nz-form-label>State</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-select
+                    formControlName="state"
+                    [nzShowSearch]="true"
+                    nzPlaceHolder="Select State"
+                    [nzSelectOnTab]="true"
+                    style="width: 100%">
+                    <nz-option *ngFor="let state of states" [nzValue]="state.abbr" [nzLabel]="state.name"></nz-option>
+                </nz-select>
+            </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+            <nz-form-label>Zip Code</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input nz-input formControlName="zip" placeholder="Zip Code" autocomplete="postal-code" />
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+</div>
+<div class="flex justify-end gap-2">
+    <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+    <button nz-button nzType="primary" (click)="save()">Save</button>
+</div>
+<ng-template #tplServerError let-control>
+    <ng-container *ngIf="control.errors?.required">Enter valid value</ng-container>
+    <ng-container *ngIf="control.errors?.invalidEmail">Email not in correct format</ng-container>
+    <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+</ng-template>
+<ng-template #tplMapTypeForm>
+    <form nz-form nzLayout="vertical" #mapTypeForm="ngForm">
+        <nz-form-item>
+            <nz-form-label>Map Type Name</nz-form-label>
+            <nz-form-control>
+                <input nz-input [(ngModel)]="mapType.name" name="name" required />
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>Description</nz-form-label>
+            <nz-form-control>
+                <textarea nz-input [(ngModel)]="mapType.description" name="description" [rows]="4" [cols]="40"></textarea>
+            </nz-form-control>
+        </nz-form-item>
+    </form>
+</ng-template>
+<ng-template #tplFullAddress>
+    <form nz-form nzLayout="vertical">
+        <nz-form-item>
+            <nz-form-label nzRequired>Enter full address</nz-form-label>
+            <nz-form-control nzHasFeedback [nzExtra]="helpText" [nzErrorTip]="errorTpl">
+                <textarea
+                    nz-input
+                    #addressInput="ngModel"
+                    [(ngModel)]="fullAddress"
+                    [ngModelOptions]="{ standalone: true }"
+                    rows="5"></textarea>
+            </nz-form-control>
+        </nz-form-item>
+    </form>
+    <ng-template #helpText>
+        <div class="mt-2 text-xs text-gray-500">
+            Convert full addresses into standardized address lines. Paste any US address format and get structured address lines.
+        </div>
+    </ng-template>
+    <ng-template #errorTpl let-control>
+        <ng-container *ngIf="fullAddressError">
+            <div class="flex">
+                {{ fullAddressError }}
+            </div>
+        </ng-container>
+    </ng-template>
+</ng-template>

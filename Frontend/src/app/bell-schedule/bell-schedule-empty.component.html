@@ -1,0 +1,31 @@
+<div class="flex justify-center items-center border border-solid border-gray-200 py-12">
+    <nz-empty [nzNotFoundContent]="contentTpl" [nzNotFoundImage]="imageTpl" [nzNotFoundFooter]="footerTpl">
+        <ng-template #imageTpl>
+            <span nz-icon nzType="schedule" nzTheme="outline" style="font-size: 3rem"></span>
+        </ng-template>
+        <ng-template #contentTpl>
+            <h1 class="font-semibold">Set Up Your Schedule</h1>
+            <div class="grid grid-cols-12">
+                <div class="col-span-2"></div>
+                <div class="col-span-8 text-gray-500">
+                    <p>
+                        You have not set up any schedules yet. Start by creating your first schedule. There are two ways you can do this:
+                        You can either use a template for a quick setup or create it manually.
+                    </p>
+                    <p>
+                        If you choose to create it manually, you will need to add each activity along with its start and end time, and
+                        specify the weekdays when it's applicable.
+                    </p>
+                    <p>Remember, you can add more than one schedule to manage different tasks or projects effectively.</p>
+                </div>
+                <div class="col-span-2"></div>
+            </div>
+        </ng-template>
+        <ng-template #footerTpl>
+            <div class="flex"></div>
+            <button nz-button nzType="primary" routerLink="../edit">Setup Schedule</button>
+            <span class="mx-3">Or</span>
+            <button nz-button nzType="primary" nzGhost routerLink="../import">Import</button>
+        </ng-template>
+    </nz-empty>
+</div>

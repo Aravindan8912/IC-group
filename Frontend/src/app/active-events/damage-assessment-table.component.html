@@ -1,0 +1,82 @@
+<div class="overflow-x-auto">
+    <table class="w-full border-collapse border border-gray-300">
+        <thead>
+            <tr class="bg-gray-50">
+                <th class="border border-gray-300 px-3 py-2 text-left font-semibold">Damage Category</th>
+                <th class="border border-gray-300 px-3 py-2 text-center font-semibold">No Damage</th>
+                <th class="border border-gray-300 px-3 py-2 text-center font-semibold">Slight Damage</th>
+                <th class="border border-gray-300 px-3 py-2 text-center font-semibold">Severe Damage</th>
+                <th class="border border-gray-300 px-3 py-2 text-center font-semibold">Hazardous Condition</th>
+                <th class="border border-gray-300 px-3 py-2 text-left font-semibold">Location/Room #/Note</th>
+                <th *ngIf="canCreateUpdateForms" class="border border-gray-300 px-3 py-2 text-center font-semibold">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let form of formArray.controls; let i = index">
+                <td class="border border-gray-300 px-3 py-2">{{ getCategoryLabel(i) }}</td>
+                <td class="border border-gray-300 px-3 py-2 text-center">
+                    <input
+                        type="radio"
+                        [id]="getRadioId(i, 0)"
+                        [name]="getRadioGroupName(i)"
+                        [value]="damageLevels[0].value"
+                        [formControl]="getFormControl(i, 'damageLevel')" />
+                    <label [for]="getRadioId(i, 0)" class="sr-only">{{ damageLevels[0].label }} for {{ getCategoryLabel(i) }}</label>
+                </td>
+                <td class="border border-gray-300 px-3 py-2 text-center">
+                    <input
+                        type="radio"
+                        [id]="getRadioId(i, 1)"
+                        [name]="getRadioGroupName(i)"
+                        [value]="damageLevels[1].value"
+                        [formControl]="getFormControl(i, 'damageLevel')" />
+                    <label [for]="getRadioId(i, 1)" class="sr-only">{{ damageLevels[1].label }} for {{ getCategoryLabel(i) }}</label>
+                </td>
+                <td class="border border-gray-300 px-3 py-2 text-center">
+                    <input
+                        type="radio"
+                        [id]="getRadioId(i, 2)"
+                        [name]="getRadioGroupName(i)"
+                        [value]="damageLevels[2].value"
+                        [formControl]="getFormControl(i, 'damageLevel')" />
+                    <label [for]="getRadioId(i, 2)" class="sr-only">{{ damageLevels[2].label }} for {{ getCategoryLabel(i) }}</label>
+                </td>
+                <td class="border border-gray-300 px-3 py-2 text-center">
+                    <input
+                        type="radio"
+                        [id]="getRadioId(i, 3)"
+                        [name]="getRadioGroupName(i)"
+                        [value]="damageLevels[3].value"
+                        [formControl]="getFormControl(i, 'damageLevel')" />
+                    <label [for]="getRadioId(i, 3)" class="sr-only">{{ damageLevels[3].label }} for {{ getCategoryLabel(i) }}</label>
+                </td>
+                <td class="border border-gray-300 px-3 py-2">
+                    <input
+                        type="text"
+                        [formControl]="getFormControl(i, 'locationNote')"
+                        class="w-full border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+                </td>
+                <td *ngIf="canCreateUpdateForms">
+                    <button
+                        *ngIf="getFormControl(i, 'category').value === DamageCategories.Other"
+                        nz-button
+                        nzType="link"
+                        nzDanger
+                        (click)="removeOtherDamageAssessment(i)"
+                        nzSize="small">
+                        <i nz-icon nzType="delete" nzTheme="outline"></i>
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr *ngIf="canCreateUpdateForms">
+                <td colspan="6" class="border border-gray-300 px-3 py-2">
+                    <button nz-button nzType="primary" nzGhost (click)="addOtherDamageAssessment()" class="mt-4">
+                        <span class="text-xs"><i nz-icon nzType="plus" nzTheme="outline"></i>Add Other</span>
+                    </button>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

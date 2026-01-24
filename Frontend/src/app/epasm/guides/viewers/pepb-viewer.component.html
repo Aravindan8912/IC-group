@@ -1,0 +1,139 @@
+<div class="grid grid-cols-1 gap-4 border border-[#dee2e6] rounded bg-white overflow-x-auto">
+    <div>
+        <h5 class="font-bold mb-8 text-xl">Front</h5>
+        <div class="grid grid-cols-[330px_330px_330px] w-[993px] border-1 border-solid border-black">
+            <div class="relative cursor-pointer" (click)="onSectionClick(4)" (keypress.enter)="onSectionClick(4)" tabindex="4">
+                <div class="absolute -top-6 w-full text-sm text-center">Outer flap</div>
+                <div
+                    class="absolute top-2 right-2 z-10 w-12 h-12 rounded-full bg-white border-1 border-dotted border-gray-400 flex items-center justify-center text-xs">
+                    Panel 5
+                </div>
+                <ng-container *ngTemplateOutlet="sectionImage; context: { sectionIndex: 4 }"></ng-container>
+                <div class="w-full h-[650px] p-4">
+                    <div class="my-2">
+                        <div class="prose" [innerHTML]="getSafeContent(4)"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="relative cursor-pointer" (click)="onSectionClick(5)" (keypress.enter)="onSectionClick(5)" tabindex="5">
+                <div class="absolute -top-6 w-full text-sm text-center">Back Cover</div>
+                <div
+                    class="absolute top-2 right-2 z-10 w-12 h-12 rounded-full bg-white border-1 border-dotted border-gray-400 flex items-center justify-center text-xs">
+                    Panel 6
+                </div>
+                <div class="w-full h-full">
+                    <div class="h-20" [style.background-color]="getColor2()">&nbsp;</div>
+                    <div class="p-4 my-2 overflow-y-auto h-[588px]">
+                        <div class="prose" [innerHTML]="getSafeContent(5)"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="relative cursor-pointer" (click)="onSectionClick(0)" (keypress.enter)="onSectionClick(0)" tabindex="0">
+                <div class="absolute -top-6 w-full text-sm text-center">Front Cover</div>
+                <div
+                    class="absolute top-2 right-2 z-10 w-12 h-12 rounded-full bg-white border-1 border-dotted border-gray-400 flex items-center justify-center text-xs">
+                    Panel 1
+                </div>
+                <div class="h-40" [style.background-color]="getColor1()">&nbsp;</div>
+                <div class="h-[320px] ml-14 mb-4 flex flex-col justify-end">
+                    <div class="text-2xl mr-4 mb-4">School Emergency Information For Parents</div>
+                    <ng-container *ngIf="getSchoolEmblem() as emblemUrl; else noEmblem">
+                        <img [src]="emblemUrl" class="w-24 h-24 object-contain mb-2" alt="School Logo" />
+                    </ng-container>
+                    <ng-template #noEmblem>
+                        <div class="border-1 border-solid mr-20 pt-2 h-12 text-xl font-bold text-center align-middle">School Logo</div>
+                    </ng-template>
+                </div>
+                <div [style.background-color]="getColor1()">
+                    <ng-container
+                        *ngTemplateOutlet="
+                            sectionImage;
+                            context: {
+                                sectionIndex: 0,
+                                containerClass: 'h-[160px] ml-14 p-4 bg-gray-100 relative flex justify-center items-center'
+                            }
+                        "></ng-container>
+                    <div class="h-[161px] ml-14 p-4 pl-0" [style.background-color]="getColor2()">
+                        <div class="font-bold text-white text-lg mt-6 pl-4" [innerHTML]="getSchoolNameAndAddress()"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="my-4 text-center text-gray-300">Brochure final size: 10" x 8" Letter Size</div>
+    <div>
+        <h5 class="font-bold mb-8 text-xl">Back</h5>
+        <div class="grid grid-cols-[330px_330px_330px] w-[993px] border-1 border-solid border-black">
+            <div class="relative cursor-pointer" (click)="onSectionClick(1)" (keypress.enter)="onSectionClick(1)" tabindex="1">
+                <div class="absolute -top-6 w-full text-sm text-center">Inner Front</div>
+                <div
+                    class="absolute top-2 right-2 z-10 w-12 h-12 rounded-full bg-white border-1 border-dotted border-gray-400 flex items-center justify-center text-xs">
+                    Panel 2
+                </div>
+                <div class="h-16" [style.background-color]="getColor1()">&nbsp;</div>
+                <div class="h-4" [style.background-color]="getColor2()">&nbsp;</div>
+                <div class="w-full h-[757px] p-4">
+                    <div class="my-2">
+                        <div class="prose" [innerHTML]="getSafeContent(1)"></div>
+                    </div>
+                </div>
+                <div class="h-8" [style.background-color]="getColor2()">&nbsp;</div>
+            </div>
+            <div class="relative cursor-pointer" (click)="onSectionClick(2)" (keypress.enter)="onSectionClick(2)" tabindex="2">
+                <div class="absolute -top-6 w-full text-sm text-center">Inner Center</div>
+                <div
+                    class="absolute top-2 right-2 z-10 w-12 h-12 rounded-full bg-white border-1 border-dotted border-gray-400 flex items-center justify-center text-xs">
+                    Panel 3
+                </div>
+                <ng-container
+                    *ngTemplateOutlet="
+                        sectionImage;
+                        context: {
+                            sectionIndex: 2,
+                            containerClass: 'w-full h-40 bg-gray-100 relative flex justify-center items-center'
+                        }
+                    "></ng-container>
+                <div class="w-full h-[677px] p-4">
+                    <div class="my-2">
+                        <div class="prose" [innerHTML]="getSafeContent(2)"></div>
+                    </div>
+                </div>
+                <div class="h-8" [style.background-color]="getColor2()">&nbsp;</div>
+            </div>
+            <div class="relative cursor-pointer" (click)="onSectionClick(3)" (keypress.enter)="onSectionClick(3)" tabindex="3">
+                <div class="absolute -top-6 w-full text-sm text-center">Inner Flap</div>
+                <div
+                    class="absolute top-2 right-2 z-10 w-12 h-12 rounded-full bg-white border-1 border-dotted border-gray-400 flex items-center justify-center text-xs">
+                    Panel 4
+                </div>
+                <div class="h-40" [style.background-color]="getColor1()">&nbsp;</div>
+                <div class="w-full p-4">
+                    <div class="my-2">
+                        <div class="prose" [innerHTML]="getSafeContent(3)"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reusable template for section images -->
+<ng-template #sectionImage let-sectionIndex="sectionIndex" let-containerClass="containerClass">
+    <div [class]="containerClass || 'w-full h-40 relative bg-gray-100 flex justify-center items-center'">
+        <ng-container *ngIf="getSectionImage(sectionIndex) as imageUrl; else imagePlaceholder">
+            <img
+                [appGuideImageSecure]="imageUrl"
+                [attr.data-section]="sectionIndex"
+                class="absolute inset-0 w-full h-full object-cover"
+                alt="{{ imageUrl }}" />
+            <button nz-button nzType="primary" (click)="customizeImage(sectionIndex, $event)" class="absolute z-10">Change Photo</button>
+        </ng-container>
+        <ng-template #imagePlaceholder>
+            <svg class="absolute inset-0 w-full h-full">
+                <line x1="0" y1="0" x2="100%" y2="100%" stroke="white" stroke-width="1" />
+                <line x1="100%" y1="0" x2="0" y2="100%" stroke="white" stroke-width="1" />
+            </svg>
+            <button nz-button nzType="primary" (click)="customizeImage(sectionIndex, $event)" class="absolute z-10">Add Photo</button>
+        </ng-template>
+    </div>
+</ng-template>

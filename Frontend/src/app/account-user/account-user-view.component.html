@@ -1,0 +1,28 @@
+<div class="flex gap-3 mt-{{ topMargin }}">
+    <span nz-icon nzType="user" class="leading-6"></span>
+    <div>
+        <span class="text-gray-400 leading-5">{{ getRoleName(accountUser?.roleId || 0) | titlecaseSpace }}</span>
+        <h4 class="font-semibold mb-4">{{ accountUser?.user?.name }}</h4>
+    </div>
+</div>
+<div class="flex gap-3" *ngIf="showTitle">
+    <span style="width: 13px">&nbsp;</span>
+    <div>
+        <span class="text-gray-400 leading-5">Title</span>
+        <h4 class="font-semibold mb-4">{{ accountUser?.customData?.title }}</h4>
+    </div>
+</div>
+<div class="flex gap-3">
+    <span nz-icon nzType="mail" class="leading-6"></span>
+    <div>
+        <span class="text-gray-400 leading-5">Email</span>
+        <div class="mb-4" [innerHTML]="(accountUser?.user?.emails || []).join(', ') | formatEmail"></div>
+    </div>
+</div>
+<div class="flex gap-3">
+    <span nz-icon nzType="phone" class="leading-6"></span>
+    <div>
+        <span class="text-gray-400 leading-5">Telephone Numbers</span>
+        <div class="mb-4" [innerHTML]="accountUser?.user?.telephones?.join(', ') || '' | formatPhoneNumber"></div>
+    </div>
+</div>

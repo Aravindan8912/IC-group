@@ -1,0 +1,104 @@
+<app-mark-as-complete [accountId]="accountId" [key]="'staff'"><h3 class="font-bold">Staff</h3></app-mark-as-complete>
+<div appScrollRestoration="RosterList" [isDataLoaded]="dataLoaded">
+    <app-toolbar
+        [search]="tableSearch.search"
+        [resetVisible]="true"
+        [createVisible]="true"
+        (searchClicked)="onSearchClicked()"
+        (resetClicked)="onResetClicked()"
+        (createClicked)="onCreateClicked()">
+        <button nz-button nzType="primary" nzGhost (click)="import()">Import Roster</button>
+    </app-toolbar>
+</div>
+<div>
+    <nz-table
+        [nzTotal]="this.tableData.total"
+        [nzFrontPagination]="false"
+        [nzPageSizeOptions]="[25, 50, 75, 100]"
+        [(nzPageIndex)]="this.tableSearch.pageIndex"
+        [(nzPageSize)]="this.tableSearch.pageSize"
+        [nzShowQuickJumper]="true"
+        [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="refresh(false)"
+        (nzPageSizeChange)="refresh()"
+        [nzData]="this.tableData.data"
+        nzSize="small"
+        [nzScroll]="{ x: '500px', y: '500px' }">
+        <thead>
+            <tr>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('u.name', $event)" nzWidth="200px" nzLeft>Name</th>
+                <th
+                    [nzSortFn]="true"
+                    (nzSortOrderChange)="onSortOrderChange('st.name', $event)"
+                    class="hidden md:table-cell"
+                    nzWidth="200px">
+                    Type
+                </th>
+                <th
+                    [nzSortFn]="true"
+                    (nzSortOrderChange)="onSortOrderChange('spa.name', $event)"
+                    class="hidden md:table-cell"
+                    nzWidth="200px">
+                    Position
+                </th>
+                <th class="ant-table-column-title" nzWidth="200px">Specific Role</th>
+                <th
+                    [nzSortFn]="true"
+                    (nzSortOrderChange)="onSortOrderChange('u.emails', $event)"
+                    class="hidden md:table-cell"
+                    nzWidth="200px">
+                    Email
+                </th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('u.telephones', $event)" nzWidth="200px">Telephones</th>
+                <th class="ant-table-column-title" nzWidth="100px">ID Number</th>
+                <th class="ant-table-column-title" nzWidth="100px">Radio (Y/N)</th>
+                <th class="ant-table-column-title" nzWidth="150px">Room Number</th>
+                <th class="ant-table-column-title" nzWidth="100px">Hire Date</th>
+                <th class="ant-table-column-title" nzWidth="150px">Departure Date</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('deletedDate', $event)" class="hidden md:table-cell">
+                    Status
+                </th>
+                <th class="ant-table-column-title" nzWidth="100px" nzRight>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of tableData.data" class="align-top">
+                <td nzLeft>{{ row.user.name }}</td>
+                <td class="hidden md:table-cell">
+                    {{ row.staffType?.name || 'Not Assigned' }}
+                </td>
+                <td class="hidden md:table-cell">
+                    {{ row.getStaffPosition(isSchoolView) }}
+                </td>
+                <td>{{ row.specificRole }}</td>
+                <td class="hidden md:table-cell"><div [innerHTML]="row.user.emails.join(', ') | formatEmail"></div></td>
+                <td><div [innerHTML]="row.user.telephones.join(', ') | formatPhoneNumber"></div></td>
+                <td>{{ row.customData.idNumber }}</td>
+                <td>{{ row.customData.radio }}</td>
+                <td>{{ row.customData.roomNumber }}</td>
+                <td>{{ row.customData.hireDate }}</td>
+                <td>{{ row.customData.departureDate }}</td>
+                <td class="hidden md:table-cell">
+                    <nz-tag [appRecordStatusTag]="row.deletedDate">{{ row.deletedDate ? 'Inactive' : 'Active' }}</nz-tag>
+                </td>
+                <td nzRight>
+                    <button nz-button nzSize="small" nzType="primary" (click)="onEditClicked(row)">View</button>
+                    <button
+                        *ngIf="row.deletedDate"
+                        nz-button
+                        nzSize="small"
+                        nzType="primary"
+                        nzGhost
+                        nz-popconfirm
+                        nzPopconfirmTitle="Are you sure you want to activate this user?"
+                        nzOkText="Yes"
+                        nzOkType="primary"
+                        (nzOnConfirm)="onActivateClicked(row)"
+                        nzCancelText="No">
+                        Activate
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>

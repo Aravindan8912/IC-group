@@ -1,0 +1,18 @@
+<div class="section-viewer sert-chart-viewer">
+    <h3 class="p-3 pl-6 text-xl text-white" [style.background-color]="guideConfiguration?.color">{{ section.name }}</h3>
+
+    <div *ngIf="loading" class="h-[200px] flex justify-center items-center">
+        <nz-spin nzTip="Loading SERT chart..."></nz-spin>
+    </div>
+
+    <div *ngIf="!loading && !sert" class="h-[200px] flex justify-center items-center">
+        <p>No SERT organization chart available</p>
+    </div>
+
+    <div *ngIf="!loading && sert" class="w-full">
+        <!-- Canvas-based organization chart with scrolling - increased max height and min width -->
+        <div class="relative overflow-auto max-h-[calc(100vh-200px)]">
+            <canvas #sertCanvas class="w-full min-w-[1000px]" [height]="canvasHeight"></canvas>
+        </div>
+    </div>
+</div>

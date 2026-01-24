@@ -1,0 +1,72 @@
+<dt #printContent>
+    <div>
+        <dl>School</dl>
+        <dd>{{ nzModalData.training.account.name }}</dd>
+    </div>
+    <div>
+        <dl>Presented By</dl>
+        <dd>
+            <div class="grid grid-cols-2 pb-1">
+                <div class="font-bold mb-2">Name</div>
+                <div class="font-bold mb-2">Organization</div>
+            </div>
+            <div
+                class="grid grid-cols-2 pb-1 border-solid border-0 border-b border-b-gray-200"
+                *ngFor="let p of nzModalData.training.presentedBy">
+                <div>{{ p.name }}</div>
+                <div>{{ p.organization }}</div>
+            </div>
+        </dd>
+    </div>
+    <div>
+        <dl>Completed Date</dl>
+        <dd>{{ nzModalData.training.completedDate | dfnsFormatPure: 'P' }}</dd>
+    </div>
+    <div>
+        <dl>Start & End Time</dl>
+        <dd>
+            {{ nzModalData.training.startTime | dfnsFormatPure: 'p' }} - {{ nzModalData.training.endTime | dfnsFormatPure: 'p' }} ({{
+                nzModalData.training.duration | durationFormat
+            }})
+        </dd>
+    </div>
+    <div>
+        <dl>Name of Training</dl>
+        <dd>{{ nzModalData.training.nameOfTraining }}</dd>
+    </div>
+    <div>
+        <dl>Certification Type</dl>
+        <dd>{{ nzModalData.training.certificationType?.name || 'Not Assigned' }}</dd>
+    </div>
+    <div>
+        <dl>Participants</dl>
+        <dd>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 pb-1">
+                <div class="font-bold mb-2">Name</div>
+                <div class="font-bold mb-2 md:order-none order-3">Organization</div>
+                <div class="font-bold mb-2 md:order-none order-2">Position</div>
+                <div class="font-bold mb-2 md:order-none order-4">Telephone</div>
+            </div>
+            <div
+                class="grid grid-cols-2 md:grid-cols-4 gap-x-4 pb-1 border-solid border-0 border-b border-b-gray-200"
+                *ngFor="let p of nzModalData.training.participants">
+                <div>{{ p.name }}</div>
+                <div class="md:order-none order-3">{{ p.organization }}</div>
+                <div class="md:order-none order-2">{{ p.position }}</div>
+                <div class="md:order-none order-4" [innerHTML]="p.telephone | formatPhoneNumber"></div>
+            </div>
+        </dd>
+    </div>
+    <div>
+        <dl>Training Description</dl>
+        <dd>{{ nzModalData.training.description }}</dd>
+    </div>
+    <div>
+        <dl>Comments</dl>
+        <dd>{{ nzModalData.training.comments }}</dd>
+    </div>
+</dt>
+<div id="footer" class="flex justify-end space-x-2">
+    <button nz-button nzType="primary" (click)="print()">Print</button>
+    <button nz-button nzType="primary" nzGhost (click)="close()">Close</button>
+</div>

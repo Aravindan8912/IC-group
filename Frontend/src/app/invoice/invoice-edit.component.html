@@ -1,0 +1,117 @@
+<h3 class="font-bold mb-4">Edit Invoice</h3>
+<form nz-form nzLayout="vertical" [formGroup]="form">
+    <div>
+        <ng-container formGroupName="invoice">
+            <div class="max-w-md">
+                <div>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="user" nzTheme="outline" class="mr-2" ></i>Client Name</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-select
+                                formControlName="accountId"
+                                nzPlaceHolder="Select Account"
+                                nzShowSearch
+                                nzAllowClear
+                                [nzDisabled]="true"
+                            >
+                                <nz-option
+                                    *ngFor="let a of accounts"
+                                    [nzValue]="a.id"
+                                    [nzLabel]="a.name"
+                                ></nz-option>
+                            </nz-select>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="apartment" nzTheme="outline" class="mr-2"></i>Subscription Plan</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-select
+                                formControlName="subscriptionId"
+                                nzPlaceHolder="Select Subscription Plan"
+                                nzShowSearch
+                                nzAllowClear
+                            >
+                                <nz-option
+                                    *ngFor="let sub of subscriptions"
+                                    [nzValue]="sub.id"
+                                    [nzLabel]="sub.plan?.name || 'Plan #' + sub.planId"
+                                ></nz-option>
+                            </nz-select>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="credit-card" nzTheme="outline" class="mr-2"></i>Payment Method</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-select
+                                formControlName="paymentMethodId"
+                                nzPlaceHolder="Select Payment Method"
+                                nzShowSearch
+                                nzAllowClear
+                            >
+                                <nz-option
+                                    *ngFor="let pm of paymentMethods"
+                                    [nzValue]="pm.id"
+                                    [nzLabel]="pm.name"
+                                ></nz-option>
+                            </nz-select>
+                        </nz-form-control>
+                    </nz-form-item>
+                </div>
+                <div>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="dollar" nzTheme="outline" class="mr-2"></i>Amount</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-input-group nzPrefix="$">
+                                <input
+                                    nz-input
+                                    type="number"
+                                    step="0.01"
+                                    formControlName="amount"
+                                    placeholder="0.00"
+                                />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="calendar" nzTheme="outline" class="mr-2"></i>Issued Date</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-date-picker formControlName="issuedDate" nzFormat="MM-dd-yyyy" style="width:100%"></nz-date-picker>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="calendar" nzTheme="outline" class="mr-2"></i>Due Date</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-date-picker formControlName="dueDate" nzFormat="MM-dd-yyyy" style="width:100%"></nz-date-picker>
+                        </nz-form-control>
+                    </nz-form-item>
+                </div>
+                <div>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="check-circle" nzTheme="outline" class="mr-2"></i>Status</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-select formControlName="status" nzPlaceHolder="Select Status">
+                                <nz-option nzValue="Draft" nzLabel="Draft"></nz-option>
+                                <nz-option nzValue="Sent" nzLabel="Sent"></nz-option>
+                                <nz-option nzValue="Pending" nzLabel="Pending"></nz-option>
+                                <nz-option nzValue="Paid" nzLabel="Paid"></nz-option>
+                                <nz-option nzValue="Overdue" nzLabel="Overdue"></nz-option>
+                                <nz-option nzValue="Cancelled" nzLabel="Cancelled"></nz-option>
+                            </nz-select>
+                        </nz-form-control>
+                    </nz-form-item>
+                </div>
+            </div>
+        </ng-container>
+        <nz-divider class="my-4"></nz-divider>
+        <div class="flex space-x-2">
+            <button nz-button nzType="primary" (click)="submitForm()">Save</button>
+            <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+        </div>
+    </div>
+    <ng-template #tplServerError let-control>
+        <ng-container *ngIf="control.errors?.required">Enter valid value</ng-container>
+        <ng-container *ngIf="control.errors?.min">Enter valid amount</ng-container>
+        <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+    </ng-template>
+</form>
+

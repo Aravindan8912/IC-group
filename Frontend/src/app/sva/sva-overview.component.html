@@ -1,0 +1,242 @@
+<div class="sva-overview-container p-4 md:p-6">
+    <nz-spin [nzSpinning]="loading">
+        <div *ngIf="survey">
+            <div class="mb-4">
+                <h1 class="text-xl font-bold text-gray-800">Overview</h1>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-4 md:p-6 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Survey Start Date / Time</label>
+                        <nz-date-picker
+                            [(ngModel)]="surveyStartDate"
+                            nzShowTime
+                            nzFormat="MM/dd/yyyy hh:mm a"
+                            class="w-full"
+                            [nzDisabled]="!isEditing">
+                        </nz-date-picker>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Survey End Date / Time</label>
+                        <div 
+                            (click)="onEndDateClick()" 
+                            style="cursor: not-allowed"
+                            [nzTooltipTitle]="'You are not allowed to Edit the Survey End Date/Time. It is automatically set based on survey submission.'"
+                            nz-tooltip>
+                            <input
+                                nz-input
+                                [(ngModel)]="surveyEndDate"
+                                [disabled]="true"
+                                class="w-full"
+                                readonly
+                                placeholder="Survey End Date/Time"
+                                style="cursor: not-allowed; width: 100%" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Survey Updated by</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input nz-input [(ngModel)]="surveyUpdatedBy" [disabled]="true" class="flex-1" placeholder="Completed Name" />
+                            <button nz-button nzType="primary" (click)="onSaveSurveyDetails()" [nzLoading]="saving" class="w-full sm:w-auto">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-lg shadow-sm p-4 md:p-6 bg-white">
+                <div class="bg-blue-50 border border-blue-100 rounded-t-lg px-4 md:px-6 py-4 -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
+                        <div class="flex-1">
+                            <h2 class="text-lg md:text-2xl font-bold text-gray-800 mb-2">Combined Security & Vulnerability Assessment Scores</h2>
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                                <span
+                                    class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full w-max"
+                                    [ngStyle]="getUserStatusStyles()">
+                                    {{ getUserSurveyStatus() }}
+                                </span>
+                                <span class="text-xs sm:text-sm text-green-600">
+                                    Updated
+                                    {{ surveyUpdatedAt ? (surveyUpdatedAt | date: 'MMM dd yyyy, hh:mm a') : (survey.createdDate | date: 'MMM dd yyyy, hh:mm a') }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-0">
+                            <span class="text-sm font-bold text-gray-700 sm:w-32 flex-shrink-0">Client:</span>
+                            <span class="text-sm text-gray-900">{{ survey.clientName || 'N/A' }}</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-0">
+                            <span class="text-sm font-bold text-gray-700 sm:w-32 flex-shrink-0">School Name:</span>
+                            <span class="text-sm text-gray-900">{{ survey.schoolName || 'N/A' }}</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-0" *ngIf="survey.principalName && survey.principalName.toLowerCase() !== 'no principal assigned'">
+                            <span class="text-sm font-bold text-gray-700 sm:w-32 flex-shrink-0">Principal:</span>
+                            <span class="text-sm text-gray-900">{{ survey.principalName }}</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-0">
+                            <span class="text-sm font-bold text-gray-700 sm:w-32 flex-shrink-0">Created by:</span>
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm text-gray-900">{{ survey.createdByName || survey.createdBy || 'N/A' }}</span>
+                                <a
+                                    class="flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm cursor-pointer w-max mt-2"
+                                    (click)="onEditSchoolInfo()">
+                                    <i nz-icon nzType="edit" nzTheme="outline"></i>
+                                    Edit Survey
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3 md:items-end">
+                        <button nz-button nzType="primary" nzSize="large" (click)="onStartSurvey()" class="w-full md:w-64">
+                            {{ isSurveyCompleted() ? 'Review Completed Survey' : 'Continue Survey' }}
+                        </button>
+                        <button nz-button nzType="default" nzSize="large" (click)="onDownloadReport()" class="w-full md:w-64">
+                            Download Survey Report
+                        </button>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-300 pt-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Assessments</h3>
+
+                    <div *ngIf="sections.length === 0" class="text-center py-8">
+                        <span nz-icon nzType="inbox" nzTheme="outline" class="text-3xl text-gray-400 mb-3"></span>
+                        <p class="text-gray-600 text-sm">No assessments available yet.</p>
+                    </div>
+
+                    <div *ngIf="sections.length > 0" class="flex flex-wrap gap-4 md:gap-6">
+                        <div *ngFor="let section of sections; let i = index" class="flex-shrink-0 w-full sm:w-auto sm:min-w-[150px]" style="max-width: 150px">
+                            <div class="text-sm font-semibold text-gray-700 mb-1 break-words">{{ section.name }}</div>
+
+                            <div class="text-sm font-medium mb-1">
+                                <span
+                                    *ngIf="section.status === 'IN_PROGRESS'"
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold"
+                                    style="background-color: #fed7aa; color: #c2410c">
+                                    IN PROGRESS
+                                </span>
+                                <span
+                                    *ngIf="section.status === 'COMPLETED'"
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold"
+                                    style="background-color: #d1fae5; color: #047857">
+                                    COMPLETED
+                                </span>
+                                <span
+                                    *ngIf="section.status === 'PENDING' || !section.status"
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold"
+                                    style="background-color: #fef3c7; color: #92400e">
+                                    PENDING
+                                </span>
+                            </div>
+
+                            <div *ngIf="section.status !== 'PENDING' || section.score > 0" class="text-sm text-gray-600">
+                                Score {{ section.score }}
+                            </div>
+                            <div
+                                *ngIf="(section.status !== 'PENDING' || section.score > 0) && section.grade && section.grade !== 'N/A'"
+                                class="text-sm text-gray-600">
+                                Grade {{ section.grade }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div *ngIf="getExistingPhoto() || selectedPhoto" class="border-t border-gray-300 pt-6 mt-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                        <i nz-icon nzType="picture" nzTheme="outline" class="mr-2"></i>
+                        Survey Cover Image
+                    </h3>
+                    <input type="file" #photoInput accept="image/*" (change)="onPhotoSelected($event)" style="display: none" />
+                    
+                    <div class="flex justify-start">
+                        <div class="w-full max-w-xl relative">
+                            <!-- Existing Photo -->
+                            <div *ngIf="getExistingPhoto() && !selectedPhoto" class="border border-gray-300 rounded-lg overflow-hidden hover:shadow-lg transition-shadow relative group">
+                                <img
+                                    [src]="getPhotoUrl(getExistingPhoto())"
+                                    alt="Survey image"
+                                    class="w-full h-64 object-cover"
+                                    onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2YzZjRmNiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5Y2EzYWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZSBub3QgYXZhaWxhYmxlPC90ZXh0Pjwvc3ZnPg=='" />
+                                <div class="absolute top-2 right-2">
+                                    <button
+                                        type="button"
+                                        nz-button
+                                        nzType="primary"
+                                        nzSize="small"
+                                        nzShape="circle"
+                                        (click)="photoInput.click(); $event.preventDefault(); $event.stopPropagation()"
+                                        [disabled]="uploadingPhoto"
+                                        class="opacity-90 hover:opacity-100 shadow-md">
+                                        <span nz-icon nzType="edit" nzTheme="outline"></span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Preview of Selected Photo -->
+                            <div *ngIf="selectedPhoto" class="border border-gray-300 rounded-lg overflow-hidden hover:shadow-lg transition-shadow relative" [class.opacity-50]="uploadingPhoto">
+                                <img
+                                    [src]="photoPreviewUrl"
+                                    alt="Preview"
+                                    class="w-full h-64 object-cover" />
+                                <div class="absolute top-2 right-2">
+                                    <button
+                                        type="button"
+                                        nz-button
+                                        nzType="default"
+                                        nzDanger
+                                        nzSize="small"
+                                        nzShape="circle"
+                                        (click)="removeSelectedPhoto(); $event.preventDefault(); $event.stopPropagation()"
+                                        [disabled]="uploadingPhoto"
+                                        class="opacity-90 hover:opacity-100">
+                                        <span nz-icon nzType="close" nzTheme="outline"></span>
+                                    </button>
+                                </div>
+                                <div *ngIf="uploadingPhoto" class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 rounded">
+                                    <div class="flex flex-col items-center gap-2">
+                                        <nz-spin [nzSize]="'large'"></nz-spin>
+                                        <span class="text-sm text-blue-600">Uploading Photo...</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Buttons below preview -->
+                            <div *ngIf="selectedPhoto" class="flex flex-col sm:flex-row gap-2 mt-3">
+                                <button
+                                    type="button"
+                                    nz-button
+                                    nzType="primary"
+                                    nzSize="default"
+                                    (click)="uploadPhoto()"
+                                    [nzLoading]="uploadingPhoto"
+                                    [disabled]="uploadingPhoto"
+                                    class="w-full sm:w-auto">
+                                    <span nz-icon nzType="upload" nzTheme="outline"></span>
+                                    Update Photo
+                                </button>
+                                <button
+                                    type="button"
+                                    nz-button
+                                    nzType="default"
+                                    nzSize="default"
+                                    (click)="removeSelectedPhoto()"
+                                    [disabled]="uploadingPhoto"
+                                    class="w-full sm:w-auto">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nz-spin>
+</div>

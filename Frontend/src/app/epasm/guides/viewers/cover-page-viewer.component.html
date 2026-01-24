@@ -1,0 +1,64 @@
+<div class="section-viewer cover-page-viewer">
+    <h3 class="p-3 pl-6 text-xl text-white" [style.background-color]="guideConfiguration?.color">{{ section.name }}</h3>
+
+    <div class="mt-12 grid grid-cols-1 gap-6">
+        <!-- Front Cover -->
+        <div>
+            <div class="flex justify-between mb-4">
+                <h4 class="text-lg font-semibold">Front Cover</h4>
+                <button nz-button nzType="primary" nzGhost nzSize="small" (click)="editSection('Front')">Edit</button>
+            </div>
+            <div class="border border-solid border-gray-200 p-6" [style.background-color]="coverPage.front.backgroundColor || '#ffffff'">
+                <div class="flex items-center">
+                    <!-- Emblem on the left with aspect ratio preserved -->
+                    <div class="mr-6 flex-shrink-0">
+                        <div
+                            class="rounded overflow-hidden border border-dashed border-gray-300"
+                            [ngClass]="{ 'border-0': coverPage.front.emblem }"
+                            style="
+                                height: 60px;
+                                min-width: 60px;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                background-color: white;
+                            ">
+                            <img
+                                *ngIf="coverPage.front.emblem"
+                                [src]="coverPage.front.emblem"
+                                alt="School Emblem"
+                                style="max-height: 100%; max-width: 100%; object-fit: contain" />
+                            <span
+                                *ngIf="!coverPage.front.emblem"
+                                nz-icon
+                                nzType="picture"
+                                style="font-size: 32px; color: #ddd; padding: 0 10px"></span>
+                        </div>
+                    </div>
+
+                    <!-- Title and subtitle on the right -->
+                    <div class="flex-grow">
+                        <h5 class="text-base lg:text-2xl font-bold mb-0 mt-3" [style.color]="coverPage.front.textColor || 'inherit'">
+                            <span>{{ getCoverTitle(coverPage.front) }}</span>
+                        </h5>
+                        <p class="text-sm lg:text-lg" [style.color]="coverPage.front.textColor || 'inherit'">
+                            {{ coverPage.front.subTitle }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back Cover -->
+        <div>
+            <div class="flex justify-between mb-4">
+                <h4 class="text-lg font-semibold">Back Cover</h4>
+                <button nz-button nzType="primary" nzGhost nzSize="small" (click)="editSection('Back')">Edit</button>
+            </div>
+            <div class="border border-solid border-gray-200 p-6">
+                <h5 class="text-lg font-bold mb-2">{{ coverPage.back.title }}</h5>
+                <div class="prose" [innerHTML]="coverPage.back.content"></div>
+            </div>
+        </div>
+    </div>
+</div>

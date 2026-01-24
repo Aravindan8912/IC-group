@@ -1,0 +1,66 @@
+<app-mark-as-complete [accountId]="accountId" [key]="'sert'"><h3 class="font-bold">SERT: Organization</h3></app-mark-as-complete>
+<div class="my-2 flex justify-between items-center">
+    <div class="flex items-center space-x-2">
+        <div class="flex">
+            <nz-input-group nzAddOnBefore="Charts">
+                <nz-select
+                    [(ngModel)]="selectedChartId"
+                    nzPlaceHolder="Select a version"
+                    class="w-[360px] -ml-1 rounded-tl-none rounded-bl-none"
+                    (ngModelChange)="onChartVersionChange($event)">
+                    <nz-option
+                        *ngFor="let chart of organizationCharts; let i = index"
+                        [nzValue]="chart.id"
+                        [nzLabel]="chart.name"></nz-option>
+                </nz-select>
+            </nz-input-group>
+            <button
+                nz-button
+                nzType="primary"
+                (click)="editChartName()"
+                [disabled]="!selectedChartId"
+                class="-ml-2 rounded-tl-none rounded-bl-none">
+                <span nz-icon nzType="edit" nzTheme="outline"></span>
+            </button>
+        </div>
+    </div>
+    <div class="flex space-x-2">
+        <button nz-button nzType="primary" nzGhost (click)="createNew()">Create New</button>
+        <ng-container *ngIf="sert">
+            <button nz-button nzType="default" (click)="autoGenerate()">Auto Generate</button>
+            <button nz-button [nzType]="sertOrgChartShowActiveOnly ? 'primary' : 'default'" (click)="toggleSertOrgShowActive()">
+                Show Active
+            </button>
+            <button nz-button nzType="default" (click)="download()">
+                <span nz-icon nzType="download"></span>
+                PDF
+            </button>
+            <button nz-button nzType="primary" (click)="save()">Save</button>
+        </ng-container>
+    </div>
+</div>
+<nz-divider class="my-2"></nz-divider>
+<div class="h-[650px]">
+    <app-sert-organization-chart
+        [sert]="sert"
+        [accountId]="accountId"
+        [showActiveOnly]="sertOrgChartShowActiveOnly"
+        [fullWidthScreen]="false">
+    </app-sert-organization-chart>
+</div>
+<!-- Modal template for editing guide name -->
+<ng-template #tplEditChartName>
+    <form nz-form nzLayout="vertical">
+        <nz-form-item>
+            <nz-form-label nzRequired>Chart Name</nz-form-label>
+            <nz-form-control>
+                <input
+                    nz-input
+                    [(ngModel)]="editingChartName"
+                    [ngModelOptions]="{ standalone: true }"
+                    placeholder="Enter chart name"
+                    maxlength="255" />
+            </nz-form-control>
+        </nz-form-item>
+    </form>
+</ng-template>

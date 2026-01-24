@@ -1,0 +1,9 @@
+<nz-button-group nzSize="small">
+    <button
+        nz-button
+        *ngFor="let dayValue of weekdayValues"
+        (click)="toggleDay(dayValue)"
+        [nzType]="isDaySelected(dayValue) ? 'primary' : 'default'">
+        {{ dayValue | dayAbbreviation }}
+    </button>
+</nz-button-group>

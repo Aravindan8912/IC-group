@@ -1,0 +1,45 @@
+<div class="grid grid-cols-[1fr_2fr] gap-4">
+    <!-- Pin types column -->
+    <div class="border rounded">
+        <h3 class="font-bold mb-3">Pin Type</h3>
+
+        <div class="space-y-2">
+            <div
+                *ngFor="let pinType of pinTypes"
+                class="flex items-center p-2 rounded cursor-pointer hover:bg-gray-100 transition-colors duration-150"
+                [class.bg-blue-50]="selectedPinType === pinType.type"
+                [class.border]="selectedPinType === pinType.type"
+                [class.border-blue-500]="selectedPinType === pinType.type"
+                [class.shadow-sm]="selectedPinType === pinType.type"
+                (click)="selectPinType(pinType.type)"
+                (keydown.enter)="selectPinType(pinType.type)"
+                tabindex="0">
+                <!-- Color circle with border -->
+                <div class="flex-shrink-0 mr-3">
+                    <div
+                        class="w-6 h-6 rounded-full border border-gray-400 flex items-center justify-center shadow-inner"
+                        [style.background-color]="pinType.color">
+                        <!-- Show checkmark if selected -->
+                        <span *ngIf="selectedPinType === pinType.type" class="text-white text-xs font-bold">✓</span>
+                    </div>
+                </div>
+                <!-- Pin type name with left border -->
+                <span class="font-medium pl-2 border-l border-gray-300">{{ pinType.label }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comments column -->
+    <div class="border rounded">
+        <h3 class="font-bold mb-3">Comments</h3>
+
+        <textarea nz-input [(ngModel)]="comments" rows="6" placeholder="Add your comments here..." class="w-full mb-4"></textarea>
+
+        <div class="text-xs text-gray-500 mb-4">Select a pin type and add comments. Your pin will be saved when you close this dialog.</div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="flex justify-end mt-4">
+    <button nz-button nzType="primary" (click)="close()">Close</button>
+</div>

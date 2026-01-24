@@ -1,0 +1,157 @@
+<!-- Client Layout: Two-column with buttons on left -->
+<div *ngIf="isClient()" class="grid grid-cols-5 gap-2">
+    <div class="pt-1 mr-8 flex flex-col space-y-2">
+        <button 
+            nz-button 
+            nzType="primary" 
+            [nzGhost]="activeTab() !== 'invoices'"
+            (click)="onButtonClick('invoices')">
+            Invoice
+        </button>
+        <button 
+            nz-button 
+            nzType="primary" 
+            [nzGhost]="activeTab() !== 'payment'"
+            (click)="onButtonClick('payment')">
+            Payment
+        </button>
+    </div>
+    <div class="col-span-4">
+        <div *ngIf="activeTab() === 'invoices' && !viewingInvoiceId()" [@fadeSlide]>
+            <app-toolbar
+                [search]="currentSearch"
+                [resetVisible]="true"
+                [createVisible]="false"
+                [recordTypes]="toolbarRecordTypes"
+                [searchVisible]="true"
+                [recordTypeVisible]="true"
+                (searchClicked)="onSearchClicked($event)"
+                (resetClicked)="onResetClicked()"
+                [createText]="primaryButtonLabel()">
+            </app-toolbar>
+            <app-invoice-list [toolbarVisible]="false"></app-invoice-list>
+        </div>
+
+        <div *ngIf="activeTab() === 'invoices' && viewingInvoiceId()" [@fadeSlide]>
+            <app-invoice-view></app-invoice-view>
+        </div>
+
+        <div *ngIf="activeTab() === 'payment' && !viewingPaymentId()" [@fadeSlide]>
+            <app-toolbar
+                [search]="currentSearch"
+                [resetVisible]="true"
+                [createVisible]="false"
+                [recordTypes]="toolbarRecordTypes"
+                [searchVisible]="true"
+                [recordTypeVisible]="true"
+                (searchClicked)="onSearchClicked($event)"
+                (resetClicked)="onResetClicked()"
+                [createText]="primaryButtonLabel()">
+            </app-toolbar>
+            <app-payment-list [toolbarVisible]="false"></app-payment-list>
+        </div>
+
+        <div *ngIf="activeTab() === 'payment' && viewingPaymentId()" [@fadeSlide]>
+            <app-payment-view></app-payment-view>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Layout: Old tab-based model -->
+<div *ngIf="!isClient()">
+    <app-toolbar
+        [search]="currentSearch"
+        [resetVisible]="true"
+        [createVisible]="true"
+        [recordTypes]="toolbarRecordTypes"
+        [searchVisible]="true"
+        [recordTypeVisible]="true"
+        (searchClicked)="onSearchClicked($event)"
+        (resetClicked)="onResetClicked()"
+        (createClicked)="onPrimaryButtonClick()"
+        [createText]="primaryButtonLabel()">
+    </app-toolbar>
+
+    <div>
+        <nz-tabset [nzSelectedIndex]="activeTabIndex()" (nzSelectedIndexChange)="onTabChange($event)">
+            <nz-tab nzTitle="Subscription"></nz-tab>
+            <nz-tab nzTitle="Invoices"></nz-tab>
+            <nz-tab nzTitle="Payment"></nz-tab>
+        </nz-tabset>
+    </div>
+
+    <div *ngIf="activeTab() === 'subscription'" [@fadeSlide]>
+        <nz-table
+            [nzLoading]="loading()"
+            [nzTotal]="tableData().total"
+            [nzFrontPagination]="false"
+            [nzPageSizeOptions]="[25, 50, 75, 100]"
+            [nzPageIndex]="tableSearch.pageIndex"
+            [nzPageSize]="tableSearch.pageSize"
+            [nzShowQuickJumper]="true"
+            [nzShowSizeChanger]="true"
+            (nzPageIndexChange)="onPageIndexChange($event)"
+            (nzPageSizeChange)="onPageSizeChange($event)"
+            [nzData]="tableData().data"
+            nzSize="small">
+            <thead>
+                <tr>
+                    <th
+                        [nzSortFn]="true"
+                        [nzSortOrder]="tableSearch.sortField === 'name' ? (tableSearch.sortDirection === 'ASC' ? 'ascend' : 'descend') : null"
+                        (nzSortOrderChange)="onSortOrderChange('name', $event)">
+                        Client Name
+                    </th>
+                    <th class="ant-table-column-title">Subscription Plan</th>
+                    <th class="ant-table-column-title" >Number of Schools</th>
+                    <th class="ant-table-column-title" >Start Date</th>
+                    <th class="ant-table-column-title" >End Date</th>
+                    <th class="ant-table-column-title">Status</th>
+                    <th class="ant-table-column-title">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let s of tableData().data; trackBy: trackBySubscriptionId">
+                    <td>
+                        <h4
+                            class="font-bold text-primary cursor-pointer mb-0"
+                            (click)="onViewClicked(s)"
+                            (keyup.enter)="onViewClicked(s) "
+                            tabindex="0">
+                            {{ s.account?.name }}
+                        </h4>
+                    </td>
+                    <td>
+                        {{ s.plan?.name  }}
+                    </td>
+                    <td >
+                        {{ s.noOfSchool | number}}
+                    </td>
+                    <td >
+                        {{ s.startDate | date: 'M/d/y' }}
+                    </td>
+                    <td >
+                        {{ s.endDate | date: 'M/d/y' }}
+                    </td>
+                    <td>
+                        <nz-tag [nzColor]="statusColor(s.status)">{{ s.status || '—' }}</nz-tag>
+                    </td>
+                    <td>
+                        <div class="flex gap-x-1">
+                            <button nz-button nzSize="small" nzType="primary" (click)="onViewClicked(s)" *ngIf="s.id">View</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </nz-table>
+    </div>
+
+    <div *ngIf="activeTab() === 'invoices'" [@fadeSlide]>
+        <app-invoice-list [toolbarVisible]="false"></app-invoice-list>
+    </div>
+
+    <div *ngIf="activeTab() === 'payment'" [@fadeSlide]>
+        <app-payment-list [toolbarVisible]="false"></app-payment-list>
+    </div>
+</div>
+

@@ -1,0 +1,29 @@
+<button *ngIf="canCreateUpdateForms" nz-button nz-dropdown [nzDropdownMenu]="createFormMenu" nzPlacement="bottomRight" nzType="primary">
+    <i nz-icon nzType="form" nzTheme="outline"></i>
+    Create Form
+    <i nz-icon nzType="down"></i>
+</button>
+<nz-dropdown-menu #createFormMenu="nzDropdownMenu">
+    <ul nz-menu>
+        <li nz-menu-item (click)="openSiteStatusReportForm()" (keyup.enter)="openSiteStatusReportForm()" tabindex="">
+            <i nz-icon nzType="plus" nzTheme="outline" class="mr-1"></i>
+            Site Status Report
+        </li>
+        <li nz-menu-item (click)="openEventUpdateReportForm()" (keyup.enter)="openEventUpdateReportForm()" tabindex="">
+            <i nz-icon nzType="plus" nzTheme="outline" class="mr-1"></i>
+            Event Update Report
+        </li>
+        <li nz-menu-item (click)="openIncidentCharacteristicsForm()" (keyup.enter)="openIncidentCharacteristicsForm()" tabindex="">
+            <i nz-icon nzType="plus" nzTheme="outline" class="mr-1"></i>
+            Incident Characteristics
+        </li>
+        <li nz-menu-item (click)="openEmergencyResourceRequestForm()" (keyup.enter)="openEmergencyResourceRequestForm()" tabindex="">
+            <i nz-icon nzType="plus" nzTheme="outline" class="mr-1"></i>
+            School Emergency Resource Request
+        </li>
+        <li nz-menu-item (click)="openDamageAssessmentReportForm()" (keyup.enter)="openDamageAssessmentReportForm()" tabindex="">
+            <i nz-icon nzType="plus" nzTheme="outline" class="mr-1"></i>
+            Damage Assessment Report
+        </li>
+    </ul>
+</nz-dropdown-menu>

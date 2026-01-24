@@ -1,0 +1,117 @@
+:host {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+}
+
+:host ::ng-deep .ant-tabs {
+    height: 100%;
+}
+
+:host ::ng-deep .ant-tabs-content {
+    height: 100%;
+}
+
+:host ::ng-deep .ant-tabs-tabpane {
+    height: 100%;
+}
+
+// Tab container transitions
+.chat-tab-container.slide-in-left {
+    animation: slideInLeft 0.3s ease-in-out;
+}
+
+.participants-tab-container.slide-in-right {
+    animation: slideInRight 0.3s ease-in-out;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+// Connection overlay styles
+.connection-overlay {
+    backdrop-filter: blur(2px);
+    transition: all 0.3s ease-in-out;
+}
+
+.connection-status-card {
+    animation: fadeInScale 0.3s ease-out;
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+// Pulse animation for connecting state
+.pulse {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+// Pin toolbox styles
+.pin-type-item {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    
+    &:hover {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        transform: scale(1.05);
+    }
+    
+    &:active {
+        transform: scale(0.95);
+    }
+    
+    // Add text shadow for better readability on colored backgrounds
+    span {
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    }
+}
+
+// Pin toolbox container animation
+.pin-toolbox {
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

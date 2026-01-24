@@ -1,0 +1,50 @@
+<div class="my-2 bg-gray-50 p-4 border border-solid border-gray-200">
+    <div class="mb-5">
+        <h3 class="font-bold mb-0">{{ title }}</h3>
+        <span class="text-sm text-gray-400">
+            These {{ itemLabel }}s are completed outside of the application and uploaded in PDF format. They cannot be edited but can be
+            downloaded
+            <ul>
+                <li>Select a completed {{ itemLabel }} from the dropdown and click Download button.</li>
+                <li>To upload a new completed {{ itemLabel }}, click the Upload button.</li>
+            </ul>
+        </span>
+    </div>
+
+    <div class="lg:flex lg:items-start space-y-2 space-x-0 lg:space-y-0 lg:space-x-2">
+        <div class="flex">
+            <nz-input-group [nzAddOnBefore]="'Completed ' + itemLabelCapitalized">
+                <nz-select
+                    [(ngModel)]="selectedPremadeGuide"
+                    [nzPlaceHolder]="'Select a completed ' + itemLabel"
+                    class="w-[90px] md:w-full lg:w-[360px] -ml-1 rounded-tl-none rounded-bl-none">
+                    <nz-option *ngFor="let premadeGuide of allPremadeGuides" [nzValue]="premadeGuide" [nzLabel]="premadeGuide.name">
+                    </nz-option>
+                </nz-select>
+            </nz-input-group>
+            <button
+                nz-button
+                nzType="primary"
+                (click)="downloadPremadeGuide()"
+                [disabled]="!selectedPremadeGuide"
+                [nzLoading]="isPremadeGuideLoading"
+                class="-ml-2 rounded-tl-none rounded-bl-none rounded-tr-none rounded-br-none">
+                <span nz-icon nzType="download" nzTheme="outline"></span>
+                PDF
+            </button>
+            <button
+                nz-button
+                nzType="primary"
+                nzDanger
+                (click)="deletePremadeGuide()"
+                [disabled]="!selectedPremadeGuide"
+                class="-ml-[1px] rounded-tl-none rounded-bl-none rounded-tr-none rounded-br-none">
+                <span nz-icon nzType="delete" nzTheme="outline"></span>
+            </button>
+        </div>
+        <button nz-button nzType="primary" nzGhost (click)="uploadPremadeGuide()">
+            <span nz-icon nzType="upload" nzTheme="outline"></span>
+            Upload PDF
+        </button>
+    </div>
+</div>

@@ -1,0 +1,91 @@
+<div class="overflow-x-auto">
+    <div class="toolbar flex flex-wrap">
+        <nz-input-group *ngIf="!isSchoolDistrict" class="input-group-select">
+            <span class="label">School / District</span>
+            <nz-select
+                [(ngModel)]="request.accountId"
+                [ngModelOptions]="{ standalone: true }"
+                nzPlaceHolder="Enter School / District"
+                nzShowSearch
+                nzAllowClear
+                nzServerSearch
+                (nzOnSearch)="onAccountSearch($event)"
+                (ngModelChange)="onAccountChange()"
+                style="width: 200px"
+                [nzSelectOnTab]="true">
+                <nz-option *ngFor="let a of accounts" [nzValue]="a.id" nzLabel="{{ a.name }}"> </nz-option>
+            </nz-select>
+        </nz-input-group>
+        <nz-input-group nzCompact nzAddOnBefore="Completed during">
+            <nz-range-picker
+                [nzRanges]="presetRanges"
+                [nzShowTime]="false"
+                [(ngModel)]="request.completedDateRange"
+                (ngModelChange)="onDateChange($event)"></nz-range-picker>
+        </nz-input-group>
+        <button nz-button nzType="default" (click)="onResetClicked()">Reset</button>
+        <button nz-button nzType="primary" (click)="exportToXlsx()">Export to XLSX</button>
+    </div>
+    <nz-table
+        class="mt-3 mb-6"
+        [nzTotal]="this.tableData.total"
+        [nzShowPagination]="false"
+        [nzData]="this.tableData.data"
+        nzSize="small"
+        [nzScroll]="{ x: '900px', y: '450px' }">
+        <thead>
+            <tr>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('accountName', $event)" nzWidth="200px">School</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('completedDate', $event)" nzWidth="100px">Date</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('nameOfTraining', $event)" nzWidth="200px">
+                    Name of Training
+                </th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('participants', $event)" nzAlign="right" nzWidth="150px">
+                    Participants
+                </th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('attachments', $event)" nzWidth="150px">Attachments</th>
+                <th class="ant-table-column-title" nzWidth="100px">View</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of tableData.data">
+                <td>{{ row.accountName }}</td>
+                <td>{{ row.completedDate | dfnsFormatPure: 'P' }}</td>
+                <td>{{ row.nameOfTraining }}</td>
+                <td nzAlign="right">{{ row.participants }}</td>
+                <td>
+                    <ng-container *ngFor="let file of row.attachments">
+                        <span
+                            nz-icon
+                            nzType="file"
+                            nzTheme="outline"
+                            class="pr-1"
+                            (click)="onDownloadFile(file)"
+                            (keyup.enter)="onDownloadFile(file)"
+                            tabindex="0"></span>
+                    </ng-container>
+                </td>
+                <td>
+                    <span
+                        nz-icon
+                        nzType="folder-view"
+                        nzTheme="outline"
+                        class="pr-1"
+                        (click)="onView(row.trainingId)"
+                        (keyup.enter)="onView(row.trainingId)"
+                        tabindex="0"></span>
+                </td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr class="font-bold">
+                <td>TOTAL</td>
+                <td></td>
+                <td></td>
+                <td nzAlign="right">{{ participants }}</td>
+                <td></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </nz-table>
+</div>

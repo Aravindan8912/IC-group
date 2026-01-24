@@ -1,0 +1,15 @@
+<div class="section-viewer content-page-viewer">
+    <h3 class="p-3 pl-6 text-xl text-white" [style.background-color]="guideConfiguration?.color">{{ section.name }}</h3>
+
+    <div class="mt-12 grid grid-cols-1 gap-6">
+        <div>
+            <div class="flex justify-end mb-4">
+                <button nz-button nzType="primary" nzGhost nzSize="small" (click)="editSection()">Edit</button>
+            </div>
+            <div class="border border-solid border-gray-200 p-6">
+                <h5 class="text-lg font-bold mb-2">{{ contentPage.title }}</h5>
+                <div class="prose" [innerHTML]="contentPage.safeContent"></div>
+            </div>
+        </div>
+    </div>
+</div>

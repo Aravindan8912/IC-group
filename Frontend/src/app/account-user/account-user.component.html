@@ -1,0 +1,202 @@
+<div [formGroup]="form">
+    <div class="md:grid" [ngClass]="{ 'md:grid-cols-1': showFields === 'basic', 'md:grid-cols-2 gap-2': showFields === 'extended' }">
+        <div class="md:grid md:grid-cols-{{ gridCols - 1 }} lg:grid-cols-{{ gridCols }} gap-2">
+            <div>
+                <nz-form-item>
+                    <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                        <nz-select
+                            [(ngModel)]="selectedUser"
+                            [ngModelOptions]="{ standalone: true }"
+                            [compareWith]="compareUser"
+                            [nzShowSearch]="true"
+                            nzPlaceHolder="Select User"
+                            [nzSelectOnTab]="true"
+                            (nzOnSearch)="onUserTypeahead($event)"
+                            (ngModelChange)="onUserSelected($event)"
+                            (blur)="onTouched()">
+                            <nz-option *ngFor="let u of this.tableData.data" [nzValue]="u" [nzLabel]="u.name"></nz-option>
+                            <nz-option-group nzLabel="More Options">
+                                <nz-option [nzValue]="null" nzLabel="Add New"></nz-option>
+                            </nz-option-group>
+                        </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+                <ng-container formGroupName="user">
+                    <nz-form-item>
+                        <nz-form-label>Name</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                            <nz-input-group>
+                                <input nz-input formControlName="name" placeholder="Name" (blur)="onTouched()" appInitialFocus />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                </ng-container>
+                <ng-container formGroupName="customData">
+                    <nz-form-item *ngIf="showTitle">
+                        <nz-form-label>Title</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                            <nz-input-group>
+                                <input nz-input formControlName="title" placeholder="Title" (blur)="onTouched()" />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                </ng-container>
+                <ng-container formGroupName="user">
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="mail" nzTheme="outline" class="mr-2"></i>Email</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                            <nz-input-group>
+                                <input type="email" nz-input formControlName="userName" placeholder="Email" userName />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="lock" nzTheme="outline" class="mr-2"></i>Password</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                            <app-password-field [nzSuffix]="suffixTemplate">
+                                <input
+                                    [type]="passwordVisible ? 'text' : 'password'"
+                                    nz-input
+                                    placeholder="Password"
+                                    formControlName="password"
+                                    minlength="8"
+                                    autocomplete="new-password" />
+                            </app-password-field>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="lock" nzTheme="outline" class="mr-2"></i>Confirm Password</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                            <nz-input-group [nzSuffix]="suffixTemplate">
+                                <input
+                                    [type]="passwordVisible ? 'text' : 'password'"
+                                    nz-input
+                                    placeholder="Confirm Password"
+                                    formControlName="confirmPassword"
+                                    minlength="8" />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="phone" nzTheme="outline" class="mr-2"></i>Telephones</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                            <app-telephones formControlName="telephones" [gridCols]="1"></app-telephones>
+                        </nz-form-control>
+                    </nz-form-item>
+                </ng-container>
+            </div>
+            <div class="cols-span-2">
+                <div *ngIf="addressRequired" class="md:-mt-[33px]">
+                    <ng-container formGroupName="user">
+                        <nz-form-item>
+                            <nz-form-label><i nz-icon nzType="environment" nzTheme="outline" class="mr-2"></i>Address Line 1</nz-form-label>
+                            <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                                <app-user-address formControlName="address" [states]="states"></app-user-address>
+                            </nz-form-control>
+                        </nz-form-item>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="showFields === 'extended'" class="grid grid-cols-{{ gridCols }} gap-2 -mt-7">
+            <div>
+                <nz-form-item>
+                    <nz-form-label>Type</nz-form-label>
+                    <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                        <nz-select
+                            formControlName="staffTypeId"
+                            [nzShowSearch]="true"
+                            nzPlaceHolder="Select Type"
+                            [nzSelectOnTab]="true"
+                            (ngModelChange)="onStaffTypeChange($event)">
+                            <nz-option *ngFor="let st of staffTypes" [nzValue]="st.id" [nzLabel]="st.name"></nz-option>
+                            <nz-option-group nzLabel="More Options">
+                                <nz-option [nzValue]="0" nzLabel="Add New"></nz-option>
+                            </nz-option-group>
+                        </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label>Position</nz-form-label>
+                    <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                        <nz-select
+                            [(ngModel)]="selectedStaffPosition"
+                            [ngModelOptions]="{ standalone: true }"
+                            [compareWith]="spCompareWith"
+                            [nzShowSearch]="true"
+                            nzPlaceHolder="Select Position"
+                            [nzSelectOnTab]="true"
+                            (ngModelChange)="onStaffPositionChange($event)">
+                            <nz-option *ngFor="let sp of staffPositions" [nzValue]="sp" [nzLabel]="sp.name"></nz-option>
+                            <nz-option-group nzLabel="More Options">
+                                <nz-option [nzValue]="undefined" nzLabel="Add New"></nz-option>
+                            </nz-option-group>
+                        </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label>Specific Role</nz-form-label>
+                    <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                        <nz-input-group>
+                            <input nz-input formControlName="specificRole" placeholder="Specific Role" />
+                        </nz-input-group>
+                    </nz-form-control>
+                </nz-form-item>
+                <ng-container formGroupName="customData">
+                    <nz-form-item>
+                        <nz-form-label>ID Number</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                            <nz-input-group>
+                                <input nz-input formControlName="idNumber" placeholder="ID Number" />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label>Radio (Y/N)</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                            <nz-input-group>
+                                <input nz-input formControlName="radio" placeholder="Y/N" />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label>Room Number</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                            <nz-input-group>
+                                <input nz-input formControlName="roomNumber" placeholder="Room Number" />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label>Hire Date</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                            <nz-date-picker formControlName="hireDate" nzFormat="P" [nzShowTime]="false"></nz-date-picker>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label>Departure Date</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="nzErrorTip">
+                            <nz-date-picker formControlName="departureDate" nzFormat="P" [nzShowTime]="false"></nz-date-picker>
+                        </nz-form-control>
+                    </nz-form-item>
+                </ng-container>
+            </div>
+        </div>
+    </div>
+</div>
+<ng-template #suffixTemplate>
+    <i
+        nz-icon
+        [nzType]="passwordVisible ? 'eye-invisible' : 'eye'"
+        class="cursor-pointer"
+        style="color: rgba(0, 0, 0, 0.25)"
+        (click)="passwordVisible = !passwordVisible"
+        (keyup.enter)="passwordVisible = !passwordVisible"
+        tabindex="0"></i>
+</ng-template>
+<ng-template #nzErrorTip let-control>
+    <ng-container *ngIf="control.errors?.required">Enter valid value</ng-container>
+    <ng-container *ngIf="control.errors?.invalidEmail">Email not in correct format</ng-container>
+    <ng-container *ngIf="control.errors?.invalidPhoneNumber">Enter valid phone number</ng-container>
+    <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+</ng-template>

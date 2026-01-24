@@ -1,0 +1,45 @@
+<div class="flex flex-col gap-x-2">
+    <div class="my-4">
+        <p class="mb-1">Learn about the laws and regulations related to school safety and emergency preparedness.</p>
+        <p class="mb-1"><b>Federal:</b> <a href="#">Download all federal laws in a single file</a></p>
+        <p><b>By State:</b> Click on a state in the map below or select from list to get the state's laws.</p>
+        <nz-select [(ngModel)]="selectedState" (ngModelChange)="onStateChange($event)" style="width: 250px">
+            <nz-option [nzValue]="null" nzLabel="All States"></nz-option>
+            <nz-option *ngFor="let s of usStates" [nzValue]="s" [nzLabel]="s.name"></nz-option>
+        </nz-select>
+    </div>
+    <div class="overflow-x-auto lg:overflow-visible">
+        <div id="us-map"></div>
+    </div>
+    <div class="mt-8 mb-4">
+        <nz-tabset>
+            <nz-tab nzTitle="Laws & Regulations">
+                <h3 class="font-bold mb-4">Laws and Regulations for {{ selectedState?.name || 'All States' }}:</h3>
+                <div *ngFor="let l of filteredLaws()" class="mb-4">
+                    <div class="flex items-center gap-2 mb-1">
+                        <h4 class="font-semibold">{{ l.title }}</h4>
+                        <a *ngIf="l.link" [href]="l.link" target="_blank" class="text-blue-600 hover:text-blue-800">
+                            <span nz-icon nzType="link" nzTheme="outline"></span>
+                        </a>
+                        <a
+                            *ngIf="l.file"
+                            class="text-blue-600 hover:text-blue-800"
+                            (click)="onDownloadFile(l.file)"
+                            (keyup.enter)="onDownloadFile(l.file)"
+                            tabindex="0">
+                            <span nz-icon nzType="file" nzTheme="outline"></span>
+                        </a>
+                    </div>
+                    <p class="text-gray-700">{{ l.description }}</p>
+                </div>
+            </nz-tab>
+            <nz-tab nzTitle="Resources">
+                <h3 class="font-bold mb-4">Resources for {{ selectedState?.name || 'All States' }}:</h3>
+                <div *ngFor="let r of filteredResources()">
+                    <a *ngIf="r.link" [href]="r.link" target="_blank" class="text-blue-600 hover:text-blue-800">{{ r.title }}</a>
+                    <p>{{ r.description }}</p>
+                </div>
+            </nz-tab>
+        </nz-tabset>
+    </div>
+</div>

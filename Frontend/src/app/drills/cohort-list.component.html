@@ -1,0 +1,30 @@
+<div class="mb-4">
+    <div class="md:flex md:justify-between">
+        <div class="toolbar md:flex md:flex-wrap"></div>
+        <div class="md:flex md:flex-wrap space-x-2 md:space-x-0 lg:space-x-2">
+            <button nz-button nzType="primary" (click)="addEditCohort()">Create Cohort</button>
+        </div>
+    </div>
+</div>
+<div>
+    <nz-table [nzTemplateMode]="true" nzSize="small">
+        <thead>
+            <tr>
+                <th class="ant-table-column-title">Name</th>
+                <th class="ant-table-column-title">Description</th>
+                <th class="ant-table-column-title">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let d of cohorts">
+                <td>{{ d.name }}</td>
+                <td>{{ d.description }}</td>
+                <td class="flex gap-x-1">
+                    <button nz-button nzSize="small" nzType="primary" (click)="addEditCohort(d)">
+                        <span nz-icon nzType="edit" nzTheme="outline"></span>
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>

@@ -1,0 +1,75 @@
+<div class="grid grid-cols-5 gap-2">
+  <div class="pt-1 mr-8 flex flex-col space-y-2">
+    <a nz-button nzType="primary" [routerLink]="['/ic-group/subscriptions', subscription()?.id, 'edit']">Edit Client Subscription</a>
+   </div>
+  <div *ngIf="subscription()" class="col-span-4">
+    <div class="flex gap-3">
+      <div>
+        <span class="text-gray-400 leading-5"><i nz-icon nzType="user" nzTheme="outline" class="mr-2"></i>Client</span>
+        <h4 class="font-semibold mb-4">{{ subscription()?.account?.name }}</h4>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <div>
+        <span class="text-gray-400 leading-5"><i nz-icon nzType="crown" nzTheme="outline" class="mr-2"></i>Subscription Plan</span>
+        <h4 class="font-semibold mb-4">{{ subscription()?.plan?.name }}</h4>
+      </div>
+    </div>
+    <!-- <div class="flex gap-3">
+      <div>
+        <span class="text-gray-400 leading-5"><i nz-icon nzType="home" nzTheme="outline" class="mr-2"></i>Total Schools</span>
+        <h4 class="font-semibold mb-4">{{ remainingSchools() || 0 }}</h4>
+      </div>
+    </div> -->
+    <div class="flex gap-3">
+      <div>
+        <span class="text-gray-400 leading-5"><i nz-icon nzType="home" nzTheme="outline" class="mr-2"></i>Added Schools</span>
+        <h4 class="font-semibold mt-2">{{ subscription()?.noOfSchool || 0 }}</h4>
+        <div>
+          <span class="text-gray-400 leading-5"><i nz-icon nzType="home" nzTheme="outline" class="mr-2"></i>Remaining Schools</span>
+          <h4 class="font-semibold mt-2">{{ remainingSchools() - (subscription()?.noOfSchool ?? 0) }}</h4>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <div>
+        <span class="text-gray-400 leading-5"><i nz-icon nzType="play-circle" nzTheme="outline" class="mr-2"></i>Start Date</span>
+        <h4 class="font-semibold mb-4">{{ subscription()?.startDate | date:'M/d/yyyy' }}</h4>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <div>
+        <span class="text-gray-400 leading-5"><i nz-icon nzType="stop-circle" nzTheme="outline" class="mr-2"></i>End Date</span>
+        <h4 class="font-semibold mb-4">{{ subscription()?.endDate | date:'M/d/yyyy' }}</h4>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <div>
+        <span class="text-gray-400 leading-5"><i nz-icon nzType="check-circle" nzTheme="outline" class="mr-2"></i>Status</span>
+        <h4 class="font-semibold mb-4">{{ subscription()?.status }}</h4>
+      </div>
+    </div>
+    
+    <div class="flex gap-3">
+      <div>
+        <span class="text-gray-400 leading-5"><i nz-icon nzType="credit-card" nzTheme="outline" class="mr-2"></i>Amount</span>
+        <h4 class="font-semibold mb-4">{{ subscription()?.amountPaid }}</h4>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <div>
+        <span class="text-gray-400 leading-5"><i nz-icon nzType="credit-card" nzTheme="outline" class="mr-2"></i>Payment Method</span>
+        <h4 class="font-semibold mb-4">{{ paymentMethodName() }}</h4>
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <div>
+        <span class="text-gray-400 leading-5"><i nz-icon nzType="credit-card" nzTheme="outline" class="mr-2"></i>Due Date Reminder</span>
+        <h4 class="font-semibold mb-4">{{ subscription()?.remainingDueDate || 0 }} days</h4>
+      </div>
+    </div>
+  </div>
+</div>
+
+

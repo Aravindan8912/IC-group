@@ -1,0 +1,6 @@
+<div *ngIf="!editing">
+    <ng-content select="[textElement]"></ng-content>
+</div>
+<div *ngIf="editing">
+    <ng-content select="[inputElement]"></ng-content>
+</div>

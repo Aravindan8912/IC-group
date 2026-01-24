@@ -1,0 +1,206 @@
+<div nz-form nzLayout="vertical" [formGroup]="drillForm">
+    <nz-form-item>
+        <nz-form-label>Client</nz-form-label>
+        <nz-form-control>
+            {{ account?.parentAccount?.name }}
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>School</nz-form-label>
+        <nz-form-control>
+            {{ account?.name }}
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Drill Type</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <nz-select
+                formControlName="drillTypeId"
+                [nzShowSearch]="true"
+                nzPlaceHolder="Select Drill Type"
+                [nzSelectOnTab]="true"
+                (ngModelChange)="onDrillTypeChanged($event)"
+                style="width: 250px">
+                <ng-container *ngFor="let dt of drillTypes">
+                    <ng-container *ngIf="dt.groupName === ''">
+                        <nz-option [nzValue]="dt.id" [nzLabel]="dt.name"></nz-option>
+                    </ng-container>
+
+                    <ng-container *ngIf="dt.groupName !== '' && isFirstInGroup(dt)">
+                        <nz-option-group [nzLabel]="dt.groupName">
+                            <nz-option
+                                *ngFor="let groupDt of getDrillTypesInGroup(dt.groupName)"
+                                [nzValue]="groupDt.id"
+                                [nzLabel]="groupDt.name"></nz-option>
+                        </nz-option-group>
+                    </ng-container>
+                </ng-container>
+
+                <!-- Option to add new drill type -->
+                <nz-option-group nzLabel="More Options">
+                    <nz-option [nzValue]="-1" nzLabel="Add New"></nz-option>
+                </nz-option-group>
+            </nz-select>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Cohort Name</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <nz-select
+                formControlName="cohortNameId"
+                [nzShowSearch]="true"
+                nzPlaceHolder="Select Cohort Name"
+                [nzSelectOnTab]="true"
+                (ngModelChange)="onCohortNameChanged($event)"
+                nzAllowClear
+                style="width: 250px">
+                <nz-option *ngFor="let cn of cohortNames" [nzValue]="cn.id" [nzLabel]="cn.name"></nz-option>
+
+                <!-- Option to add new cohort name -->
+                <nz-option-group nzLabel="More Options">
+                    <nz-option [nzValue]="-1" nzLabel="Add New"></nz-option>
+                </nz-option-group>
+            </nz-select>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Completed By</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <app-external-users formControlName="completedBy" [options]="{ allowEmptyArray: true }" />
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Train the Trainers</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <app-external-users formControlName="trainTheTrainers" [options]="{ allowEmptyArray: true }" />
+        </nz-form-control>
+    </nz-form-item>
+    <div class="md:grid md:grid-cols-2 lg:grid-cols-4 gap-2">
+        <nz-form-item>
+            <nz-form-label>Start Time</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-time-picker
+                    formControlName="startTime"
+                    [nzUse12Hours]="true"
+                    nzPlaceHolder="h:mm a"
+                    nzFormat="h:mm a"
+                    [nzDefaultOpenValue]="defaultOpenValue"
+                    [ngStyle]="{ width: '100%' }"></nz-time-picker>
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item *ngIf="isFireDrill">
+            <nz-form-label>Time to 50 Feet</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-time-picker
+                    formControlName="timeTo50Feet"
+                    [nzUse12Hours]="true"
+                    nzPlaceHolder="h:mm a"
+                    nzFormat="h:mm a"
+                    [nzDefaultOpenValue]="defaultOpenValue"
+                    [ngStyle]="{ width: '100%' }"></nz-time-picker>
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>End Time</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-time-picker
+                    formControlName="endTime"
+                    [nzUse12Hours]="true"
+                    nzPlaceHolder="h:mm a"
+                    nzFormat="h:mm a"
+                    [nzDefaultOpenValue]="defaultOpenValue"
+                    [ngStyle]="{ width: '100%' }"></nz-time-picker>
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item [ngClass]="{ 'col-span-1': isFireDrill, 'col-span-2': !isFireDrill }">
+            <nz-form-label>Completed Date</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-date-picker formControlName="completedDate" [nzPlaceHolder]="['MM/dd/yyyy']" nzFormat="MM/dd/yyyy"></nz-date-picker>
+            </nz-form-control>
+        </nz-form-item>
+        <div class="md:col-span-2 lg:col-span-4">
+            <div class="flex flex-col bg-blue-50 border-solid border-blue-100 text-sm p-3">
+                <div *ngIf="isFireDrill" class="mb-2"><strong>Time to 50 Feet:</strong> {{ calculatedTimeTo50Feet | durationFormat }}</div>
+                <div><strong>Duration:</strong> {{ calculatedDuration | durationFormat }}</div>
+            </div>
+        </div>
+        <nz-form-item class="md:col-span-2 lg:col-span-4">
+            <nz-form-label>Score</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <app-drill-score-input formControlName="score"></app-drill-score-input>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+    <nz-form-item>
+        <nz-form-label>Attachments</nz-form-label>
+        <nz-form-control>
+            <app-multi-file-upload
+                formControlName="attachments"
+                fieldName="attachments"
+                accept=".pdf, .jpg, .jpeg, .png"
+                [allowPreview]="false"
+                [uploadUrl]="attachmentUploadUrl"
+                (deleteFile)="deleteAttachment($event)"
+                (downloadFile)="onDownloadFile($event)"></app-multi-file-upload>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Procedural Changes</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <textarea nz-input formControlName="proceduralChanges" [nzAutosize]="{ minRows: 5, maxRows: 10 }"></textarea>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Comments</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <textarea nz-input formControlName="comments" [nzAutosize]="{ minRows: 5, maxRows: 10 }"></textarea>
+        </nz-form-control>
+    </nz-form-item>
+</div>
+<div class="flex justify-end gap-2">
+    <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+    <button nz-button nzType="primary" (click)="save()">Save</button>
+</div>
+<ng-template #tplServerError let-control>
+    <ng-container *ngIf="control.errors?.required">Enter valid value</ng-container>
+    <ng-container *ngIf="control.errors?.invalidEmail">Email not in correct format</ng-container>
+    <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+</ng-template>
+<ng-template #tplDrillTypeForm>
+    <form nz-form nzLayout="vertical" #drillTypeForm="ngForm">
+        <nz-form-item>
+            <nz-form-label>Name</nz-form-label>
+            <nz-form-control>
+                <input nz-input [(ngModel)]="drillType.name" name="name" required />
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>Group Name</nz-form-label>
+            <nz-form-control>
+                <input nz-input [(ngModel)]="drillType.groupName" name="groupName" />
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>Description</nz-form-label>
+            <nz-form-control>
+                <textarea nz-input [(ngModel)]="drillType.description" name="description" [rows]="4" [cols]="40"></textarea>
+            </nz-form-control>
+        </nz-form-item>
+    </form>
+</ng-template>
+<ng-template #tplCohortNameForm>
+    <form nz-form nzLayout="vertical" #cohortNameForm="ngForm">
+        <nz-form-item>
+            <nz-form-label>Name</nz-form-label>
+            <nz-form-control>
+                <input nz-input [(ngModel)]="cohortName.name" name="name" required />
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>Description</nz-form-label>
+            <nz-form-control>
+                <textarea nz-input [(ngModel)]="cohortName.description" name="description" [rows]="4" [cols]="40"></textarea>
+            </nz-form-control>
+        </nz-form-item>
+    </form>
+</ng-template>

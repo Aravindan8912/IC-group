@@ -1,0 +1,107 @@
+<div class="px-4 py-3 bg-white border-t border-gray-200">
+    <!-- Context indicator -->
+    <div *ngIf="showContextIndicator" class="mb-2 p-2 rounded text-xs" [ngClass]="contextClass">
+        <span class="mr-1" *ngIf="contextIcon">{{ contextIcon }}</span>
+        {{ contextText }}
+    </div>
+
+    <!-- Photo/Video preview section -->
+    <div class="mb-2 flex flex-wrap gap-2" *ngIf="selectedPhotos.length > 0">
+        <div *ngFor="let photo of selectedPhotos" class="relative inline-block">
+            <!-- Video thumbnail -->
+            <div
+                *ngIf="mediaService.isVideoFile(photo.url || '')"
+                class="w-16 h-16 rounded border bg-gray-200 flex items-center justify-center">
+                <i nz-icon nzType="play-circle" class="text-2xl text-gray-600"></i>
+            </div>
+
+            <!-- Image thumbnail -->
+            <img
+                *ngIf="!mediaService.isVideoFile(photo.url || '')"
+                [src]="getSignedUrl(photo.url || '')"
+                [alt]="photo.name"
+                class="w-16 h-16 object-cover rounded border" />
+
+            <button
+                nz-button
+                nzType="primary"
+                nzDanger
+                nzShape="circle"
+                nzSize="small"
+                class="absolute -top-2 -right-2 w-3 h-3 flex items-center justify-center"
+                (click)="removePhoto(photo.url || '')">
+                <span nz-icon nzType="close" nzTheme="outline" class="text-xs"></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Message input with attachment prefix and send suffix -->
+    <nz-input-group [nzPrefix]="attachmentButton" [nzSuffix]="sendButton">
+        <textarea
+            #messageInput
+            nz-input
+            [(ngModel)]="message"
+            (keypress)="onKeyPress($event)"
+            [placeholder]="placeholder"
+            [maxlength]="500"
+            [nzAutosize]="{ minRows: 1, maxRows: 6 }"
+            autocomplete="off"
+            style="border: none; box-shadow: none"></textarea>
+        <ng-template #attachmentButton>
+            <button nz-button nzType="text" nzSize="small" class="text-gray-500 hover:text-gray-700" (click)="openPhotoModal()">
+                <span nz-icon nzType="paper-clip" nzTheme="outline"></span>
+            </button>
+        </ng-template>
+        <ng-template #sendButton>
+            <button
+                nz-button
+                nzType="primary"
+                nzSize="small"
+                (click)="sendMessage()"
+                [disabled]="!message.trim() && selectedPhotos.length === 0">
+                <span nz-icon nzType="send" nzTheme="outline"></span>
+            </button>
+        </ng-template>
+    </nz-input-group>
+    <div class="text-right text-xs text-gray-500 mt-1" *ngIf="message.length > 400">{{ message.length }}/500</div>
+</div>
+
+<!-- Photo Upload Modal -->
+<nz-modal [(nzVisible)]="photoModalVisible" nzTitle="Upload Photos" [nzFooter]="null" nzWidth="600px" (nzOnCancel)="cancelPhotoSelection()">
+    <ng-container *nzModalContent>
+        <div class="space-y-4">
+            <!-- Upload Section -->
+            <div class="bg-gray-100 border border-gray-300 p-6 text-center">
+                <input
+                    #photoFileInput
+                    type="file"
+                    class="hidden"
+                    accept="image/*,video/*"
+                    multiple
+                    (change)="onModalPhotoSelect($any($event.target).files)" />
+
+                <div class="space-y-2">
+                    <span nz-icon nzType="cloud-upload" nzTheme="outline" class="text-4xl text-gray-400"></span>
+                    <div class="text-gray-600">
+                        <p class="text-lg font-medium">Click to upload photos/videos</p>
+                        <p class="text-sm">or drag and drop files here</p>
+                        <p class="text-xs text-gray-500 mt-1">Maximum 5 files, 10MB for images, 50MB for videos</p>
+                    </div>
+                    <button nz-button nzType="primary" (click)="photoFileInput.click()" [nzLoading]="uploadingPhotos">Choose Files</button>
+                </div>
+            </div>
+
+            <!-- Empty state -->
+            <div class="text-center py-8 text-gray-500" *ngIf="!uploadingPhotos">
+                <span nz-icon nzType="picture" nzTheme="outline" class="text-3xl mb-2 block"></span>
+                <p>Choose files to add to your message</p>
+                <p class="text-sm">All uploaded files will be automatically added</p>
+            </div>
+
+            <!-- Loading state -->
+            <div class="text-center py-8" *ngIf="uploadingPhotos">
+                <nz-spin nzTip="Uploading files..."></nz-spin>
+            </div>
+        </div>
+    </ng-container>
+</nz-modal>

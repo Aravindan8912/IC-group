@@ -1,0 +1,124 @@
+<div class="event-logs-container h-full flex flex-col">
+    <!-- Header - Fixed at top -->
+    <div class="mb-4 flex justify-between items-center flex-shrink-0">
+        <h3 class="text-lg font-semibold mb-0">Event Logs</h3>
+    </div>
+
+    <!-- Table Container - Takes remaining space -->
+    <div class="flex-1 overflow-hidden min-h-0">
+        <nz-table
+            #eventLogsTable
+            [nzData]="logs"
+            nzBordered
+            [nzLoading]="loading"
+            [nzScroll]="{ y: 'calc(100vh - 200px)' }"
+            nzSize="small"
+            class="h-full">
+            <thead>
+                <tr>
+                    <th nzWidth="150px">Date</th>
+                    <th nzWidth="150px">Time</th>
+                    <th>Event Description</th>
+                    <th nzWidth="120px" *ngIf="canCreateUpdateForms">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let log of logs; let i = index" [class.editing-row]="log.editing">
+                    <!-- Date Column -->
+                    <td>
+                        <div
+                            *ngIf="!log.editing"
+                            [class.editable-cell]="canCreateUpdateForms"
+                            (click)="canCreateUpdateForms && editLog(log)"
+                            (keyup.enter)="canCreateUpdateForms && editLog(log)"
+                            [tabindex]="canCreateUpdateForms ? i : -1">
+                            {{ log.date | date: 'MM/dd/yyyy' }}
+                        </div>
+                        <div *ngIf="log.editing">
+                            <nz-date-picker [(ngModel)]="log.date" nzFormat="MM/dd/yyyy" class="w-full"> </nz-date-picker>
+                        </div>
+                    </td>
+
+                    <!-- Time Column -->
+                    <td>
+                        <div
+                            *ngIf="!log.editing"
+                            [class.editable-cell]="canCreateUpdateForms"
+                            (click)="canCreateUpdateForms && editLog(log)"
+                            (keyup.enter)="canCreateUpdateForms && editLog(log)"
+                            [tabindex]="canCreateUpdateForms ? i : -1">
+                            {{ log.time | date: 'shortTime' }}
+                        </div>
+                        <div *ngIf="log.editing">
+                            <nz-time-picker
+                                [(ngModel)]="log.time"
+                                [nzUse12Hours]="true"
+                                nzPlaceHolder="h:mm a"
+                                nzFormat="h:mm a"
+                                [nzDefaultOpenValue]="defaultOpenValue"
+                                class="w-full">
+                            </nz-time-picker>
+                        </div>
+                    </td>
+
+                    <!-- Event Description Column -->
+                    <td>
+                        <div
+                            *ngIf="!log.editing"
+                            [class.editable-cell]="canCreateUpdateForms"
+                            (click)="canCreateUpdateForms && editLog(log)"
+                            (keyup.enter)="canCreateUpdateForms && editLog(log)"
+                            [tabindex]="canCreateUpdateForms ? i : -1">
+                            {{ log.event }}
+                        </div>
+                        <div *ngIf="log.editing">
+                            <textarea
+                                nz-input
+                                [(ngModel)]="log.event"
+                                rows="2"
+                                class="w-full"
+                                placeholder="Enter event description"
+                                (keydown.tab)="onTabKeyPressed($event, log)">
+                            </textarea>
+                        </div>
+                    </td>
+
+                    <!-- Actions Column -->
+                    <td class="text-center" *ngIf="canCreateUpdateForms">
+                        <div *ngIf="!log.editing" class="flex gap-2 justify-center">
+                            <button nz-button nzType="text" nzSize="small" (click)="editLog(log)" nz-tooltip="Edit">
+                                <i nz-icon nzType="edit"></i>
+                            </button>
+                            <button nz-button nzType="text" nzSize="small" nzDanger (click)="deleteLog(log)" nz-tooltip="Delete">
+                                <i nz-icon nzType="delete"></i>
+                            </button>
+                        </div>
+                        <div *ngIf="log.editing" class="flex gap-2 justify-center">
+                            <button nz-button nzType="primary" nzSize="small" (click)="saveLogAndContinue(log)" nz-tooltip="Save">
+                                <i nz-icon nzType="check"></i>
+                            </button>
+                            <button nz-button nzType="default" nzSize="small" (click)="cancelEdit(log)" nz-tooltip="Cancel">
+                                <i nz-icon nzType="close"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </nz-table>
+    </div>
+
+    <!-- Footer - Fixed at bottom -->
+    <div class="mt-4 flex justify-between items-center flex-shrink-0">
+        <button nz-button nzType="default" (click)="refresh()" [nzLoading]="loading">
+            <i nz-icon nzType="reload"></i>
+            Refresh
+        </button>
+        <div class="flex gap-2">
+            <button *ngIf="canCreateUpdateForms" nz-button nzType="primary" (click)="addNewLog()">
+                <i nz-icon nzType="plus"></i>
+                Add Log
+            </button>
+            <button nz-button nzType="default" (click)="closeModal()">Close</button>
+        </div>
+    </div>
+</div>

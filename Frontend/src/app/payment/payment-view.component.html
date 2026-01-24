@@ -1,0 +1,57 @@
+<div class="grid grid-cols-5 gap-2">
+  <div class="pt-1 mr-8 flex flex-col space-y-2" *ngIf="isICGroup">
+    <button nz-button nzType="primary" (click)="editPayment()">Edit Payment</button>
+   </div>
+  <div *ngIf="data" class="col-span-4">
+      <div class="flex gap-3">
+        <div>
+          <span class="text-gray-400 leading-5"><i nz-icon nzType="file-text" nzTheme="outline" class="mr-2"></i>Invoice Number</span>
+          <h4 class="font-semibold mb-4">{{ data.invoice?.invoiceNumber || 'N/A' }}</h4>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div>
+          <span class="text-gray-400 leading-5"><i nz-icon nzType="user" nzTheme="outline" class="mr-2"></i>Client Name</span>
+          <h4 class="font-semibold mb-4">{{ data.account?.name || 'N/A' }}</h4>
+        </div>
+      </div>
+      <div class="flex gap-3" *ngIf="data.invoice?.subscription?.plan?.name">
+        <div>
+          <span class="text-gray-400 leading-5"><i nz-icon nzType="crown" nzTheme="outline" class="mr-2"></i>Subscription Plan</span>
+          <h4 class="font-semibold mb-4">{{ data.invoice?.subscription?.plan?.name }}</h4>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div>
+          <span class="text-gray-400 leading-5"><i nz-icon nzType="dollar-circle" nzTheme="outline" class="mr-2"></i>Amount</span>
+          <h4 class="font-semibold mb-4">${{ data.amount | number:'1.2-2' }}</h4>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div>
+          <span class="text-gray-400 leading-5"><i nz-icon nzType="credit-card" nzTheme="outline" class="mr-2"></i>Payment Method</span>
+          <h4 class="font-semibold mb-4">{{ data.paymentMethod?.name || data.invoice?.paymentMethod?.name || 'N/A' }}</h4>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div>
+          <span class="text-gray-400 leading-5"><i nz-icon nzType="check-circle" nzTheme="outline" class="mr-2"></i>Payment Status</span>
+          <h4 class="font-semibold mb-4">
+            <nz-tag [nzColor]="getStatusColor(data.status)">{{ getStatusDisplay(data.status) | uppercase }}</nz-tag>
+          </h4>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div>
+          <span class="text-gray-400 leading-5"><i nz-icon nzType="calendar" nzTheme="outline" class="mr-2"></i>Created At</span>
+          <h4 class="font-semibold mb-4">{{ data.createdAt | date:'M/d/yyyy' }}</h4>
+        </div>
+      </div>
+      <div class="flex gap-3" *ngIf="isUpdated()">
+        <div>
+          <span class="text-gray-400 leading-5"><i nz-icon nzType="edit" nzTheme="outline" class="mr-2"></i>Updated At</span>
+          <h4 class="font-semibold mb-4">{{ data.updatedAt | date:'M/d/yyyy' }}</h4>
+        </div>
+      </div>
+    </div>
+  </div>

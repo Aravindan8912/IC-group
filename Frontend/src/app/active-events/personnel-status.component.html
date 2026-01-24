@@ -1,0 +1,100 @@
+<div class="space-y-4">
+    <nz-table #personnelTable [nzData]="value" [nzShowPagination]="false" nzSize="small" class="editable-table">
+        <thead>
+            <tr>
+                <th class="text-left text-xs uppercase font-medium w-64">Category</th>
+                <th class="text-right text-xs uppercase font-medium">Absent</th>
+                <th class="text-right text-xs uppercase font-medium">Injured</th>
+                <th class="text-right text-xs uppercase font-medium">Sent to Hospital</th>
+                <th class="text-right text-xs uppercase font-medium">Dead</th>
+                <th class="text-right text-xs uppercase font-medium">Missing</th>
+                <th class="text-right text-xs uppercase font-medium">Released to Parents</th>
+                <th class="text-right text-xs uppercase font-medium">Being Supervised</th>
+                <th *ngIf="canCreateUpdateForms" class="text-center text-xs uppercase font-medium">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let entry of value; let i = index">
+                <td>
+                    <input
+                        [(ngModel)]="entry.name"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-left focus:border-blue-500 focus:outline-none" />
+                </td>
+                <td>
+                    <input
+                        [(ngModel)]="entry.values.absent"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        appNumericInput
+                        [minValue]="0"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-right focus:border-blue-500 focus:outline-none" />
+                </td>
+                <td>
+                    <input
+                        [(ngModel)]="entry.values.injured"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        appNumericInput
+                        [minValue]="0"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-right focus:border-blue-500 focus:outline-none" />
+                </td>
+                <td>
+                    <input
+                        [(ngModel)]="entry.values.sentToHospitalMedical"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        appNumericInput
+                        [minValue]="0"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-right focus:border-blue-500 focus:outline-none" />
+                </td>
+                <td>
+                    <input
+                        [(ngModel)]="entry.values.dead"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        appNumericInput
+                        [minValue]="0"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-right focus:border-blue-500 focus:outline-none" />
+                </td>
+                <td>
+                    <input
+                        [(ngModel)]="entry.values.missing"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        appNumericInput
+                        [minValue]="0"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-right focus:border-blue-500 focus:outline-none" />
+                </td>
+                <td>
+                    <input
+                        [(ngModel)]="entry.values.releasedToParents"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        appNumericInput
+                        [minValue]="0"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-right focus:border-blue-500 focus:outline-none" />
+                </td>
+                <td>
+                    <input
+                        [(ngModel)]="entry.values.beingSupervised"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        appNumericInput
+                        [minValue]="0"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-right focus:border-blue-500 focus:outline-none" />
+                </td>
+                <td *ngIf="canCreateUpdateForms" class="text-center">
+                    <button nz-button nzType="link" nzDanger (click)="removeEntry(i)" nzSize="small">
+                        <i nz-icon nzType="delete" nzTheme="outline"></i>
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+
+    <button *ngIf="canCreateUpdateForms" nz-button nzType="primary" nzGhost (click)="addEntry()" class="mt-4">
+        <span class="text-xs"><i nz-icon nzType="plus" nzTheme="outline"></i>Add Personnel Category</span>
+    </button>
+</div>

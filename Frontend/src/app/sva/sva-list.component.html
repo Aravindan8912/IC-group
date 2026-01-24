@@ -1,0 +1,82 @@
+<div>
+    <app-toolbar
+        [search]="tableSearch.search"
+        [resetVisible]="false"
+        [createVisible]="canEditPage"
+        [letterSearchVisible]="false"
+        [textSearchVisible]="false"
+        [recordTypes]="recordTypes"
+        (searchClicked)="onSearchClicked()"
+        (createClicked)="onCreateClicked()">
+    </app-toolbar>
+</div>
+<div class="overflow-x-auto">
+    <nz-table
+        [nzTotal]="this.tableData.total"
+        [nzFrontPagination]="true"
+        [nzPageSizeOptions]="[25, 50, 75, 100]"
+        [(nzPageIndex)]="this.tableSearch.pageIndex"
+        [(nzPageSize)]="this.tableSearch.pageSize"
+        [nzShowQuickJumper]="true"
+        [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="refresh(false)"
+        (nzPageSizeChange)="refresh()"
+        [nzData]="this.tableData.data"
+        nzSize="small">
+        <thead>
+            <tr>
+                <th class="ant-table-column-title" [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('name', $event)">Survey Name</th>
+                <th class="ant-table-column-title" [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('schoolName', $event)">School</th>
+                <th class="ant-table-column-title" [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('createdByName', $event)">
+                    Created By
+                </th>
+                <th class="ant-table-column-title" [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('status', $event)">Status</th>
+                <th class="ant-table-column-title" [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('createdDate', $event)">
+                    Created On
+                </th>
+                <th *ngIf="canEditPage" class="ant-table-column-title">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of tableData.data" class="align-top">
+                <td>
+                    <div class="font-medium text-blue-600 hover:text-blue-800 cursor-pointer hover:underline" (click)="onViewSurvey(row)">
+                        {{ row.name || 'Unnamed Survey' }}
+                    </div>
+                </td>
+                <td>{{ row.schoolName || 'N/A' }}</td>
+                <td>{{ row.createdByName || 'N/A' }}</td>
+                <td>
+                    <span
+                        class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full"
+                        [ngStyle]="getStatusStyles(row)">
+                        {{ getDisplayStatus(row) }}
+                    </span>
+                </td>
+                <td>{{ row.createdDate | date: 'MMM d, y, h:mm a' }}</td>
+                <td *ngIf="canEditPage" class="flex gap-x-1">
+                    <button *ngIf="row.active" nz-button nzSize="small" nzType="primary" (click)="onEditClicked(row)" nz-tooltip="Edit">
+                        <span nz-icon nzType="edit" nzTheme="outline"></span>
+                    </button>
+                    <!-- Temporarily hidden delete button
+                    <button
+                        *ngIf="row.active && false"
+                        nz-button
+                        nzSize="small"
+                        nzType="primary"
+                        nzDanger
+                        nz-popconfirm
+                        nzPopconfirmTitle="Are you sure you want to delete this survey?"
+                        nzOkText="Yes"
+                        nzOkType="danger"
+                        (nzOnConfirm)="onDeactivateClicked(row)"
+                        nzCancelText="No"
+                        nz-tooltip="Delete">
+                        <span nz-icon nzType="delete" nzTheme="outline"></span>
+                    </button>
+                    -->
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>

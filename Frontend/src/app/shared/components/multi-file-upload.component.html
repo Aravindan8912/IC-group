@@ -1,0 +1,149 @@
+<div class="grid grid-cols-1 gap-4">
+    <!-- Render files and also a empty slot to trigger the modal service to upload -->
+    <div *ngIf="filePaths" class="mb-4">
+        <div class="flex flex-wrap gap-3">
+            <div *ngFor="let path of filePaths" class="relative p-2 border border-solid border-gray-200 rounded-sm">
+                <ng-container *ngIf="allowPreview && isImage(path); else fileIcon">
+                    <div
+                        class="flex flex-col justify-center items-center cursor-pointer"
+                        (click)="downloadFileClick(path)"
+                        (keyup.enter)="downloadFileClick(path)"
+                        tabindex="0">
+                        <img [src]="path" alt="Image" style="width: 86px; height: 86px" />
+                        <span
+                            class="text-xs mt-2 text-center truncate"
+                            style="max-width: 80px"
+                            nz-tooltip
+                            [nzTooltipTitle]="path | filename"
+                            >{{ path | filename }}</span
+                        >
+                    </div>
+                </ng-container>
+                <ng-template #fileIcon>
+                    <div
+                        class="flex flex-col justify-center items-center cursor-pointer"
+                        style="width: 86px; height: 86px"
+                        (click)="downloadFileClick(path)"
+                        (keyup.enter)="downloadFileClick(path)"
+                        tabindex="0">
+                        <span nz-icon [nzType]="getFileIcon(path)" nzTheme="outline" class="text-3xl"></span>
+                        <span
+                            class="text-xs mt-2 text-center truncate"
+                            style="max-width: 80px"
+                            nz-tooltip
+                            [nzTooltipTitle]="path | filename"
+                            >{{ path | filename }}</span
+                        >
+                    </div>
+                </ng-template>
+                <div class="upload-file-actions absolute" style="top: -7px; right: -7px">
+                    <a (click)="onDeleteFile(path)" (keyup.enter)="onDeleteFile(path)" tabindex="0">
+                        <i nz-icon nzType="delete" nzTheme="twotone" nzTwotoneColor="#FF4438"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Empty upload trigger slot -->
+            <div class="relative p-2 border border-dashed border-gray-300 rounded-sm hover:border-blue-500 transition-colors">
+                <div
+                    class="flex flex-col justify-center items-center cursor-pointer"
+                    style="width: 86px; height: 86px"
+                    (click)="uploadFiles()"
+                    (keyup.enter)="uploadFiles()"
+                    tabindex="0">
+                    <span nz-icon nzType="plus" nzTheme="outline" class="text-2xl"></span>
+                    <span class="text-xs mt-1">Add more</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Template -->
+<ng-template #tplUploadFiles>
+    <div class="grid grid-cols-1 gap-4">
+        <!-- Title -->
+        <div class="font-bold">Upload Files</div>
+
+        <!-- Overall Status Alert - Show when upload starts -->
+        <div *ngIf="uploadStatus !== 'not-started'" class="w-full">
+            <nz-alert
+                [nzType]="getAlertType(uploadStatus)"
+                [nzMessage]="getStatusMessage(uploadStatus)"
+                [nzDescription]="getStatusDescription(queueStatus)"
+                nzShowIcon>
+            </nz-alert>
+        </div>
+
+        <!-- Drag & Drop Area - Only show when not uploading -->
+        <div *ngIf="uploadStatus === 'not-started'" class="w-full">
+            <nz-upload
+                nzType="drag"
+                nzAccept=".pdf, .jpeg, .jpg, .png"
+                [(nzFileList)]="fileList"
+                [nzMultiple]="true"
+                [nzLimit]="0"
+                nzName="photos"
+                [nzAction]="uploadUrl"
+                [nzShowUploadList]="false"
+                [nzCustomRequest]="customUpload">
+                <p class="ant-upload-drag-icon">
+                    <span nz-icon nzType="inbox"></span>
+                </p>
+                <p class="ant-upload-text text-sm">Click or drag files to this area to upload</p>
+                <p class="ant-upload-hint text-xs text-gray-500">Supports: .pdf, .jpeg, .jpg, .png</p>
+            </nz-upload>
+        </div>
+
+        <div class="overflow-y-auto" [ngClass]="{ 'h-96': uploadStatus !== 'not-started' && uploadStatus !== 'completed' }">
+            <!-- Progress Table - Show when upload starts -->
+            <div *ngIf="uploadStatus !== 'not-started' && uploadStatus !== 'completed'" class="w-full">
+                <nz-table #uploadTable [nzData]="fileList" nzSize="small" [nzShowPagination]="false">
+                    <thead>
+                        <tr>
+                            <th class="w-1/2">File Name</th>
+                            <th class="w-1/4">Status</th>
+                            <th class="w-1/4">Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let file of uploadTable.data">
+                            <td>{{ file.name }}</td>
+                            <td>
+                                <nz-tag [nzColor]="getStatusColor(progressMap[file.uid])">
+                                    {{ getFileStatus(progressMap[file.uid]) }}
+                                </nz-tag>
+                            </td>
+                            <td>
+                                <nz-progress
+                                    *ngIf="progressMap[file.uid] !== undefined"
+                                    [nzPercent]="progressMap[file.uid]"
+                                    nzSize="small"
+                                    [nzStatus]="getProgressStatus(progressMap[file.uid])"
+                                    [nzShowInfo]="false">
+                                </nz-progress>
+                                <span class="ml-2 text-xs">{{ progressMap[file.uid] || 0 }}%</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </nz-table>
+            </div>
+
+            <!-- Results Table - Show when upload is done -->
+            <div *ngIf="uploadStatus === 'completed'" class="w-full">
+                <nz-table nzSize="small" [nzTemplateMode]="true" [nzShowPagination]="false">
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let file of fileList">
+                            <td>{{ file.name }}</td>
+                        </tr>
+                    </tbody>
+                </nz-table>
+            </div>
+        </div>
+    </div>
+</ng-template>

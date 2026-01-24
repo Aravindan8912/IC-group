@@ -1,0 +1,9 @@
+<div *ngIf="canShow" class="flex justify-between mark-as-complete mb-2">
+    <div class="flex flex-nowrap items-center space-x-2">
+        <ng-content></ng-content>
+        <button nz-button nzType="primary" nzSize="small" (click)="toggleComplete()">
+            {{ isComplete ? 'Mark as Incomplete' : 'Mark as Complete' }}
+        </button>
+    </div>
+    <ng-content select="[buttons]"></ng-content>
+</div>

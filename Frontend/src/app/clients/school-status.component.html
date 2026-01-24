@@ -1,0 +1,90 @@
+<div class="flex justify-end pb-3 mb-3 border-0 border-b border-solid border-gray-100">
+    <button nz-button nzType="primary" nzGhost (click)="onExportClicked()">Export</button>
+</div>
+<div class="overflow-x-auto">
+    <nz-table
+        [nzTotal]="this.tableData.total"
+        [nzFrontPagination]="false"
+        [nzPageSizeOptions]="[25, 50, 75, 100]"
+        [(nzPageIndex)]="this.tableSearch.pageIndex"
+        [(nzPageSize)]="this.tableSearch.pageSize"
+        [nzShowQuickJumper]="true"
+        [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="refresh(false)"
+        (nzPageSizeChange)="refresh()"
+        [nzData]="this.tableData.data"
+        nzSize="small">
+        <thead>
+            <tr>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('at.name', $event)">Type</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('name', $event)">School Name</th>
+                <th class="ant-table-column-title">School Info</th>
+                <th class="ant-table-column-title">School Photos</th>
+                <th class="ant-table-column-title">Position Titles</th>
+                <th class="ant-table-column-title">Staff</th>
+                <th class="ant-table-column-title">Staff Photos</th>
+                <th class="ant-table-column-title">Schedules</th>
+                <th class="ant-table-column-title">Emergency #s</th>
+                <th class="ant-table-column-title">Signals Nomenclature</th>
+                <th class="ant-table-column-title">SERT Nomenclature</th>
+                <th class="ant-table-column-title">Maps</th>
+                <th class="ant-table-column-title">Locations</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of tableData.data" class="align-top">
+                <td>{{ row.accountType.name }}</td>
+                <td>
+                    <a (click)="onViewClicked(row)" (keyup.enter)="onViewClicked(row)" tabindex="0">{{ row.name }}</a>
+                </td>
+                <td>
+                    <nz-tag [appYesNoTag]="row.onboardingStatus.schoolInfo">{{
+                        row.onboardingStatus.schoolInfo ? 'Completed' : 'Pending'
+                    }}</nz-tag>
+                </td>
+                <td>
+                    <nz-tag [appYesNoTag]="row.onboardingStatus.schoolInfo">{{
+                        row.onboardingStatus.schoolInfo ? 'Completed' : 'Pending'
+                    }}</nz-tag>
+                </td>
+                <td>
+                    <nz-tag [appYesNoTag]="row.onboardingStatus.roles">{{ row.onboardingStatus.roles ? 'Completed' : 'Pending' }}</nz-tag>
+                </td>
+                <td>
+                    <nz-tag [appYesNoTag]="row.onboardingStatus.staff">{{ row.onboardingStatus.staff ? 'Completed' : 'Pending' }}</nz-tag>
+                </td>
+                <td>
+                    <nz-tag [appYesNoTag]="row.onboardingStatus.staffPhotos">{{
+                        row.onboardingStatus.staffPhotos ? 'Completed' : 'Pending'
+                    }}</nz-tag>
+                </td>
+                <td>
+                    <nz-tag [appYesNoTag]="row.onboardingStatus.schedules">{{
+                        row.onboardingStatus.schedules ? 'Completed' : 'Pending'
+                    }}</nz-tag>
+                </td>
+                <td>
+                    <nz-tag [appYesNoTag]="row.onboardingStatus.emergencyNumbers">{{
+                        row.onboardingStatus.emergencyNumbers ? 'Completed' : 'Pending'
+                    }}</nz-tag>
+                </td>
+                <td>
+                    <nz-tag [appYesNoTag]="row.onboardingStatus.signals">{{
+                        row.onboardingStatus.signals ? 'Completed' : 'Pending'
+                    }}</nz-tag>
+                </td>
+                <td>
+                    <nz-tag [appYesNoTag]="row.onboardingStatus.sert">{{ row.onboardingStatus.sert ? 'Completed' : 'Pending' }}</nz-tag>
+                </td>
+                <td>
+                    <nz-tag [appYesNoTag]="row.onboardingStatus.maps">{{ row.onboardingStatus.maps ? 'Completed' : 'Pending' }}</nz-tag>
+                </td>
+                <td>
+                    <nz-tag [appYesNoTag]="row.onboardingStatus.locations">{{
+                        row.onboardingStatus.locations ? 'Completed' : 'Pending'
+                    }}</nz-tag>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>

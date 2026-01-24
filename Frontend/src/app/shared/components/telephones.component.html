@@ -1,0 +1,42 @@
+<div class="grid grid-cols-{{ gridCols }} gap-2" [formGroup]="telephonesForm">
+    <ng-container *ngFor="let row of formArray.controls; let i = index" [formGroupName]="i">
+        <nz-form-item class="relative group mb-0">
+            <nz-form-control nzHasFeedback>
+                <nz-input-group>
+                    <input
+                        nz-input
+                        formControlName="telephoneNumber"
+                        (blur)="onTouched()"
+                        placeholder="(xxx) xxx-xxxx"
+                        mask="(000) 000-0000"
+                        [specialCharacters]="[' ', '(', ')', '-']"
+                        [showMaskTyped]="true"
+                        shownMaskExpression="(___) ___-____"
+                        style="width: 140px" />
+                    <span class="label">Ext.</span>
+                    <input
+                        nz-input
+                        formControlName="extension"
+                        (blur)="onTouched()"
+                        placeholder="xxxx"
+                        mask="999999"
+                        [showMaskTyped]="true"
+                        shownMaskExpression="______"
+                        style="width: 50px" />
+                </nz-input-group>
+                <i
+                    nz-icon
+                    nzType="delete"
+                    class="absolute -right-1.5 -top-1.5 z-10 cursor-pointer invisible group-hover:visible"
+                    [nzTheme]="'twotone'"
+                    [nzTwotoneColor]="'#ef4444'"
+                    (click)="removeTelephone(i)"
+                    (keyup.enter)="removeTelephone(i)"
+                    tabindex="0"></i>
+            </nz-form-control>
+        </nz-form-item>
+    </ng-container>
+    <button nz-button nzType="primary" type="button" (click)="addTelephone()" style="width: 30px" class="p-0">
+        <i nz-icon nzType="plus"></i>
+    </button>
+</div>

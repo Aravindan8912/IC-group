@@ -1,0 +1,28 @@
+<div [formGroup]="telephoneForm">
+    <nz-form-control>
+        <nz-input-group>
+            <div class="flex">
+                <input
+                    nz-input
+                    formControlName="telephoneNumber"
+                    (blur)="onTouched()"
+                    placeholder="(xxx) xxx-xxxx"
+                    mask="(000) 000-0000"
+                    [specialCharacters]="[' ', '(', ')', '-']"
+                    [showMaskTyped]="true"
+                    shownMaskExpression="(___) ___-____"
+                    style="border: none; box-shadow: none; width: 140px" />
+                <span class="label" style="padding: 0 4px; line-height: 32px">Ext.</span>
+                <input
+                    nz-input
+                    formControlName="extension"
+                    (blur)="onTouched()"
+                    placeholder="xxxx"
+                    mask="999999"
+                    [showMaskTyped]="true"
+                    shownMaskExpression="______"
+                    style="border: none; box-shadow: none; width: 60px" />
+            </div>
+        </nz-input-group>
+    </nz-form-control>
+</div>

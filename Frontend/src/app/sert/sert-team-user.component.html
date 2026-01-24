@@ -1,0 +1,25 @@
+<div
+    class="border border-solid border-gray-300 p-2 mb-1 cursor-pointer"
+    [ngClass]="{ 'bg-gray-100': !sertUser.active, 'bg-white': sertUser.active }">
+    <div class="flex justify-between">
+        <span class="font-bold text-xs" (click)="toggleActive(sertUser)" (keyup.enter)="toggleActive(sertUser)" tabindex="0">{{
+            roleName
+        }}</span>
+        <span nz-icon nzType="more" nzTheme="outline" class="mt-1"></span>
+    </div>
+    <nz-divider class="my-2"></nz-divider>
+    <div *ngIf="sertUser.userId; else tplNoUser" cdkDrag class="relative text-xs">
+        <div (click)="openUserDetails(sertUser)" (keyup.enter)="openUserDetails(sertUser)" tabindex="0">{{ userName }}</div>
+        <i
+            nz-icon
+            nzType="delete"
+            nzTheme="outline"
+            class="cursor-pointer text-gray-600 absolute top-0 right-0 mt-1 mr-1"
+            nzTheme="twotone"
+            nzTwotoneColor="#FF4438"
+            (click)="removeUserClick(sertUser)"
+            (keyup.enter)="removeUserClick(sertUser)"
+            tabindex="0"></i>
+    </div>
+    <ng-template #tplNoUser><span class="text-xs">TBD</span> </ng-template>
+</div>

@@ -1,0 +1,20 @@
+<div class="bg-white rounded shadow p-6 mb-10" style="width: 350px">
+    <div class="text-center mb-6">
+        <img src="assets/logo-square.png" alt="ICGroup" class="text-center" style="width: 60px" />
+    </div>
+    <div class="mb-4 text-center text-sm">
+        <h2 class="mb-2 text-center text-xl font-extrabold">Access Restricted</h2>
+        <a [routerLink]="['/auth/signin']"> go back to sign in </a>
+    </div>
+    <nz-empty [nzNotFoundImage]="imageTpl" [nzNotFoundContent]="contentTpl" [nzNotFoundFooter]="footerTpl">
+        <ng-template #imageTpl>
+            <span nz-icon nzType="import" nzTheme="outline" style="font-size: 3rem"></span>
+        </ng-template>
+        <ng-template #contentTpl>
+            <p class="text-gray-500 mb-6 -mt-6">
+                You are not associated with any school to access this content. Please contact the administrator for assistance.
+            </p>
+        </ng-template>
+        <ng-template #footerTpl> </ng-template>
+    </nz-empty>
+</div>

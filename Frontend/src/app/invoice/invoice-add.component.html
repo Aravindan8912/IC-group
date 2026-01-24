@@ -1,0 +1,119 @@
+<form nz-form nzLayout="vertical" [formGroup]="form">
+    <h2>Add Manual Invoice</h2>
+        <div class="max-w-md">
+            <!-- ACCOUNT -->
+            <div>
+                <nz-form-item>
+                    <nz-form-label>
+                        <i nz-icon nzType="user" nzTheme="outline" class="mr-2"></i>Client Name
+                    </nz-form-label>
+                    <nz-form-control>
+                        <nz-select formControlName="accountId" nzPlaceHolder="Select Account" nzShowSearch nzAllowClear style="width:100%">
+                            <nz-option *ngFor="let i of accounts" [nzValue]="i.id" [nzLabel]="i.name"></nz-option>
+                        </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+            <!-- SUBSCRIPTION PLAN -->
+            <div>
+                <nz-form-item>
+                    <nz-form-label>
+                        <i nz-icon nzType="apartment" nzTheme="outline" class="mr-2"></i>Subscription Plan
+                    </nz-form-label>
+                    <nz-form-control>
+                        <nz-select formControlName="planId" nzPlaceHolder="Select Plan" nzShowSearch nzAllowClear style="width:100%">
+                            <nz-option *ngFor="let plan of plans" [nzValue]="plan.id" [nzLabel]="plan.name"></nz-option>
+                        </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+            <!-- PAYMENT METHOD -->
+            <div>
+                <nz-form-item>
+                    <nz-form-label>
+                        <i nz-icon nzType="credit-card" nzTheme="outline" class="mr-2"></i>Payment Method
+                    </nz-form-label>
+                    <nz-form-control>
+                        <nz-select formControlName="paymentMethodId" nzPlaceHolder="Select Payment Method" nzShowSearch nzAllowClear style="width:100%">
+                            <nz-option *ngFor="let pm of paymentMethods" [nzValue]="pm.id" [nzLabel]="pm.name"></nz-option>
+                        </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+
+
+             <!-- AEVSDVDUE DATE -->
+            
+
+          
+            <!-- DUE DATE -->
+            <div>
+                <nz-form-item>
+                    <nz-form-label>
+                        <i nz-icon nzType="calendar" nzTheme="outline" class="mr-2"></i>Due Date
+                    </nz-form-label>
+                    <nz-form-control >
+                        <nz-date-picker formControlName="dueDate" nzFormat="MM-dd-yyyy" style="width:100%"></nz-date-picker>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+            <!-- ISSUED DATE -->
+            <div>
+                <nz-form-item>
+                    <nz-form-label>
+                        <i nz-icon nzType="calendar" nzTheme="outline" class="mr-2"></i>Issued Date
+                    </nz-form-label>
+                    <nz-form-control>
+                        <nz-date-picker formControlName="issuedDate" nzFormat="MM-dd-yyyy" style="width:100%"></nz-date-picker>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+
+            <!-- AMOUNT -->
+            <div>
+                <nz-form-item>
+                    <nz-form-label>
+                        <i nz-icon nzType="dollar" nzTheme="outline" class="mr-2"></i>Amount
+                    </nz-form-label>
+                    <nz-form-control>
+                        <nz-input-group nzPrefix="$" style="width:100%">
+                            <input nz-input type="number" step="0.01" formControlName="amount" placeholder="0.00" style="width:100%" />
+                        </nz-input-group>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+
+            <!-- NUMBER OF SCHOOLS -->
+            <div>
+                <nz-form-item>
+                    <nz-form-label>
+                        <i nz-icon nzType="home" nzTheme="outline" class="mr-2"></i>Number of Schools
+                    </nz-form-label>
+                    <nz-form-control>
+                        <nz-input-group style="width:100%">
+                            <input nz-input type="number" formControlName="noOfSchool" placeholder="Enter number of schools" min="0" style="width:100%" />
+                        </nz-input-group>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+            
+            <!-- STATUS -->
+            <div>
+                <nz-form-item>
+                        <nz-form-label>
+                        <i nz-icon nzType="check-circle" nzTheme="outline" class="mr-2"></i>Status
+                    </nz-form-label>
+                    <nz-form-control>
+                        <nz-select formControlName="status" nzPlaceHolder="Select Status" nzShowSearch nzAllowClear style="width:100%">
+                            <nz-option nzValue="Draft" nzLabel="Draft"></nz-option>
+                        </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+            <!-- Buttons -->
+            <div class="flex gap-2 items-center justify-start mt-2">
+                <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+                <button nz-button nzType="primary" [disabled]="form.invalid" (click)="save()">Create Invoice</button>
+            </div>
+        </div>
+</form>

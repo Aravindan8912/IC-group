@@ -1,0 +1,64 @@
+<div>
+    <app-toolbar
+        [search]="tableSearch.search"
+        [resetVisible]="true"
+        [createVisible]="true"
+        (searchClicked)="onSearchClicked()"
+        (resetClicked)="onResetClicked()"
+        (createClicked)="onCreateClicked()"></app-toolbar>
+</div>
+<div class="overflow-x-auto">
+    <nz-table
+        [nzTotal]="this.tableData.total"
+        [nzFrontPagination]="false"
+        [nzPageSizeOptions]="[25, 50, 75, 100]"
+        [(nzPageIndex)]="this.tableSearch.pageIndex"
+        [(nzPageSize)]="this.tableSearch.pageSize"
+        [nzShowQuickJumper]="true"
+        [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="refresh(false)"
+        (nzPageSizeChange)="refresh()"
+        [nzData]="this.tableData.data"
+        nzSize="small">
+        <thead>
+            <tr>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('u.name', $event)">Name</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('u.userName', $event)">User Name</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('r.name', $event)">Role</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('createdDate', $event)">Created On</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('deletedDate', $event)">Status</th>
+                <th class="ant-table-column-title">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of tableData.data">
+                <td>{{ row.user.name }}</td>
+                <td>{{ row.user.userName }}</td>
+                <td>
+                    <nz-tag [appRoleTag]="row.roleId">{{ row.role.name }}</nz-tag>
+                </td>
+                <td>{{ row.createdDate | dfnsFormatPure: 'P' }}</td>
+                <td>
+                    <nz-tag [appRecordStatusTag]="row.deletedDate">{{ row.deletedDate ? 'Inactive' : 'Active' }}</nz-tag>
+                </td>
+                <td>
+                    <button *ngIf="!row.deletedDate" nz-button nzSize="small" nzType="primary" (click)="onEditClicked(row)">Edit</button>
+                    <button
+                        *ngIf="row.deletedDate"
+                        nz-button
+                        nzSize="small"
+                        nzType="primary"
+                        nzGhost
+                        nz-popconfirm
+                        nzPopconfirmTitle="Are you sure you want to activate this user?"
+                        nzOkText="Yes"
+                        nzOkType="primary"
+                        (nzOnConfirm)="onActivateClicked(row)"
+                        nzCancelText="No">
+                        Activate
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>

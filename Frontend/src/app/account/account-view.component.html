@@ -1,0 +1,6 @@
+<app-mark-as-complete *ngIf="isICGroup" [accountId]="accountId" [key]="'schoolInfo'"
+    ><h3 class="font-bold">School Information</h3></app-mark-as-complete
+>
+<app-account-view-info [accountId]="accountId"></app-account-view-info>
+<nz-divider *ngIf="isICGroup" class="my-4"></nz-divider>
+<a *ngIf="isICGroup" nz-button nzType="primary" [routerLink]="['../', 'edit']">Edit</a>

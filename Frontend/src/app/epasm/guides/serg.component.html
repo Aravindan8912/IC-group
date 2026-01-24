@@ -1,0 +1,182 @@
+<div class="viewer-container flex flex-col gap-6 pl-3">
+    <!-- Premade Guides Section -->
+    <app-premade-guide-section [accountId]="accountId" [guideType]="guideType" [title]="'Completed School Emergency Reference Guides'">
+    </app-premade-guide-section>
+
+    <div>
+        <div class="mb-5">
+            <h3 class="font-bold mb-0">Previously saved from ICG - School Emergency Reference Guides</h3>
+            <span class="text-sm text-gray-400">
+                These guides are what users have previously saved from ICG. They can be edited and can be downloaded
+            </span>
+        </div>
+        <div class="lg:flex lg:justify-between mb-2 space-y-2 lg:space-y-0 lg:space-x-2">
+            <div class="flex items-center space-x-2">
+                <div class="flex">
+                    <nz-input-group nzAddOnBefore="Saved Guide">
+                        <nz-select
+                            [(ngModel)]="selectedGuideId"
+                            [nzPlaceHolder]="allGuides.length === 0 ? 'No guides available - Click Create to start' : 'Select a version'"
+                            [nzDisabled]="allGuides.length === 0"
+                            class="w-[100px] md:w-full lg:w-[360px] -ml-1 rounded-tl-none rounded-bl-none"
+                            (ngModelChange)="onGuideVersionChange($event)">
+                            <nz-option *ngFor="let guide of allGuides" [nzValue]="guide.id" [nzLabel]="guide.name"> </nz-option>
+                        </nz-select>
+                    </nz-input-group>
+                    <button
+                        nz-button
+                        nzType="primary"
+                        (click)="editGuideName()"
+                        [disabled]="!selectedGuideId"
+                        class="-ml-2 rounded-tl-none rounded-bl-none rounded-tr-none rounded-br-none">
+                        <span nz-icon nzType="edit" nzTheme="outline"></span>
+                    </button>
+                    <button
+                        nz-button
+                        nzType="primary"
+                        nzDanger
+                        (click)="deleteGuide()"
+                        [disabled]="!selectedGuideId"
+                        class="-ml-[1px] rounded-tl-none rounded-bl-none rounded-tr-none rounded-br-none">
+                        <span nz-icon nzType="delete" nzTheme="outline"></span>
+                    </button>
+                </div>
+                <button nz-button nzType="primary" nzGhost (click)="createGuide()">
+                    <span nz-icon nzType="plus" nzTheme="outline"></span>
+                    Add
+                </button>
+            </div>
+            <div class="flex space-x-2" *ngIf="dataLoaded && navigator">
+                <button nz-button nzType="default" (click)="onHomeClick()" [disabled]="!hasSelectedSection()">
+                    <span nz-icon nzType="home" nzTheme="outline"></span>
+                </button>
+                <button nz-button nzType="primary" (click)="onPreviousClick()" [disabled]="isPreviousDisabled()">
+                    <span nz-icon nzType="left" nzTheme="outline"></span>
+                    Back
+                </button>
+                <button nz-button nzType="primary" (click)="onNextClick()" [disabled]="isNextDisabled()">
+                    {{ getNextButtonText() }}
+                    <span nz-icon nzType="right" nzTheme="outline"></span>
+                </button>
+            </div>
+        </div>
+        <div class="flex justify-start lg:justify-end mb-2 space-x-2">
+            <button nz-button nzType="default" (click)="downloadGuide()" [nzLoading]="isDownloading">
+                <span nz-icon nzType="download" nzTheme="outline"></span>
+                PDF
+            </button>
+            <button nz-button nzType="default" nz-tooltip nzTooltipTitle="GET YOUR FLIPCHART PRINTED PROFESSIONALLY">
+                <span nz-icon nzType="printer" nzTheme="outline"></span>
+                Print
+            </button>
+        </div>
+    </div>
+
+    <!-- Show when no guides exist -->
+    <div *ngIf="allGuides.length === 0" class="border border-solid border-gray-200 text-center p-8 flex-1 flex flex-col justify-center">
+        <div class="mb-4">
+            <span nz-icon nzType="file-add" nzTheme="outline" class="text-4xl text-gray-400"></span>
+        </div>
+        <h3 class="font-bold text-lg mb-2">No Emergency Reference Guides Found</h3>
+        <p class="text-gray-600 mb-4">Get started by creating your first School Emergency Reference Guide.</p>
+        <div>
+            <button nz-button nzType="primary" nzSize="large" (click)="createGuide()">
+                <span nz-icon nzType="plus" nzTheme="outline"></span>
+                Create New Guide
+            </button>
+        </div>
+    </div>
+
+    <!-- Show when guides exist -->
+    <div *ngIf="allGuides.length > 0">
+        <h3 class="font-bold">Create your School's Emergency Reference Guide</h3>
+        <ul>
+            <li>Drag and drop on of optional sections to the available section of the flip chart on the right.</li>
+            <li>Then click Next to review each section or click on sections on the right to customize its content.</li>
+        </ul>
+    </div>
+    <!-- Show section viewer when a section is selected -->
+    <div *ngIf="dataLoaded && hasSelectedSection() && navigator && guide">
+        <ng-container *ngIf="navigator.currentSection as currentSection" [ngSwitch]="getCurrentViewerType()">
+            <app-cover-page-viewer
+                *ngSwitchCase="editorTypes.CoverPage"
+                [guide]="guide"
+                [section]="currentSection"
+                [guideConfiguration]="getGuideConfiguration(currentSection)"
+                (sectionChange)="onSectionUpdate($event)">
+            </app-cover-page-viewer>
+
+            <app-content-page-viewer
+                *ngSwitchCase="editorTypes.ContentPage"
+                [guide]="guide"
+                [section]="currentSection"
+                [guideConfiguration]="getGuideConfiguration(currentSection)"
+                (sectionChange)="onSectionUpdate($event)">
+            </app-content-page-viewer>
+
+            <app-map-page-viewer
+                *ngSwitchCase="editorTypes.MapPage"
+                [guide]="guide"
+                [section]="currentSection"
+                [guideConfiguration]="getGuideConfiguration(currentSection)"
+                (sectionChange)="onSectionUpdate($event)">
+            </app-map-page-viewer>
+
+            <app-emergency-numbers-viewer
+                *ngSwitchCase="editorTypes.EmergencyNumbersPage"
+                [guide]="guide"
+                [section]="currentSection"
+                [guideConfiguration]="getGuideConfiguration(currentSection)"
+                (sectionChange)="onSectionUpdate($event)">
+            </app-emergency-numbers-viewer>
+
+            <app-emergency-signals-viewer
+                *ngSwitchCase="editorTypes.EmergencySignals"
+                [guide]="guide"
+                [section]="currentSection"
+                [guideConfiguration]="getGuideConfiguration(currentSection)"
+                (sectionChange)="onSectionUpdate($event)">
+            </app-emergency-signals-viewer>
+
+            <app-sert-chart-viewer
+                *ngSwitchCase="editorTypes.SertChart"
+                [guide]="guide"
+                [section]="currentSection"
+                [guideConfiguration]="getGuideConfiguration(currentSection)"
+                (sectionChange)="onSectionUpdate($event)">
+            </app-sert-chart-viewer>
+
+            <div *ngSwitchDefault class="text-center p-4">
+                <p>No viewer available for this section type.</p>
+            </div>
+        </ng-container>
+    </div>
+
+    <!-- Show guide viewer when no section is selected -->
+    <app-guide-viewer
+        *ngIf="dataLoaded && !hasSelectedSection() && guide && guideTemplate"
+        [guide]="guide"
+        [sectionTemplates]="sectionTemplates"
+        [sectionTemplateMap]="sectionTemplateMap"
+        [guideTemplate]="guideTemplate"
+        (sectionClick)="onSectionClick($event)"
+        (sectionListUpdated)="onSectionListUpdated($event)">
+    </app-guide-viewer>
+</div>
+
+<!-- Modal template for editing guide name -->
+<ng-template #tplEditGuideName>
+    <form nz-form nzLayout="vertical">
+        <nz-form-item>
+            <nz-form-label nzRequired>Guide Name</nz-form-label>
+            <nz-form-control>
+                <input
+                    nz-input
+                    [(ngModel)]="editingGuideName"
+                    [ngModelOptions]="{ standalone: true }"
+                    placeholder="Enter guide name"
+                    maxlength="255" />
+            </nz-form-control>
+        </nz-form-item>
+    </form>
+</ng-template>

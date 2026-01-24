@@ -1,0 +1,66 @@
+<div class="space-y-4">
+    <nz-table #damageTable [nzData]="value" [nzShowPagination]="false" nzSize="small" class="editable-table">
+        <thead>
+            <tr>
+                <th class="text-center text-xs uppercase font-medium">Check all that apply</th>
+                <th class="text-left text-xs uppercase font-medium">Damage/Problem</th>
+                <th class="text-left text-xs uppercase font-medium">Location(s)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Predefined damage types -->
+            <tr *ngFor="let damage of predefinedEntries; let i = index">
+                <td class="text-center">
+                    <label
+                        nz-checkbox
+                        for="{{ damage.damageType }}"
+                        [(ngModel)]="damage.checked"
+                        (ngModelChange)="onValueChange()"
+                        [nzDisabled]="!canCreateUpdateForms">
+                    </label>
+                </td>
+                <td>
+                    <span class="text-sm px-1 py-0.5">{{ getDisplayLabel(damage) }}</span>
+                </td>
+                <td>
+                    <input
+                        [(ngModel)]="damage.location"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-left focus:border-blue-500 focus:outline-none" />
+                </td>
+            </tr>
+
+            <!-- Other types -->
+            <tr *ngFor="let other of otherEntries; let i = index">
+                <td class="text-center">
+                    <label nz-checkbox for="other-{{ i }}" [(ngModel)]="other.checked" (ngModelChange)="onValueChange()"> </label>
+                </td>
+                <td>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm px-1 py-0.5">Other:</span>
+                        <input
+                            [(ngModel)]="other.customDamageType"
+                            (ngModelChange)="onValueChange()"
+                            [disabled]="!canCreateUpdateForms"
+                            class="flex-1 border border-solid border-gray-300 px-2 py-1 text-sm text-left focus:border-blue-500 focus:outline-none" />
+                        <button *ngIf="canCreateUpdateForms" nz-button nzType="link" nzDanger (click)="removeOtherType(i)" nzSize="small">
+                            <i nz-icon nzType="delete" nzTheme="outline"></i>
+                        </button>
+                    </div>
+                </td>
+                <td>
+                    <input
+                        [(ngModel)]="other.location"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-left focus:border-blue-500 focus:outline-none" />
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+
+    <button *ngIf="canCreateUpdateForms" nz-button nzType="primary" nzGhost (click)="addOtherType()" class="mt-4">
+        <span class="text-xs"><i nz-icon nzType="plus" nzTheme="outline"></i>Add Other Type</span>
+    </button>
+</div>

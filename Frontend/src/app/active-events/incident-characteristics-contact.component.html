@@ -1,0 +1,46 @@
+<div class="space-y-4">
+    <nz-table #contactTable [nzData]="value" [nzShowPagination]="false" nzSize="small" class="editable-table">
+        <thead>
+            <tr>
+                <th class="text-left text-xs uppercase font-medium">Areas at Risk</th>
+                <th class="text-left text-xs uppercase font-medium">Names of Contacts</th>
+                <th class="text-left text-xs uppercase font-medium">Phone Numbers</th>
+                <th *ngIf="canCreateUpdateForms" class="text-center text-xs uppercase font-medium">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let contact of value; let i = index">
+                <td>
+                    <input
+                        [(ngModel)]="contact.areaAtRisk"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-left focus:border-blue-500 focus:outline-none" />
+                </td>
+                <td>
+                    <input
+                        [(ngModel)]="contact.contactName"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-left focus:border-blue-500 focus:outline-none" />
+                </td>
+                <td>
+                    <input
+                        [(ngModel)]="contact.phoneNumber"
+                        (ngModelChange)="onValueChange()"
+                        [disabled]="!canCreateUpdateForms"
+                        class="w-full border border-solid border-gray-300 px-2 py-1 text-sm text-left focus:border-blue-500 focus:outline-none" />
+                </td>
+                <td *ngIf="canCreateUpdateForms" class="text-center">
+                    <button nz-button nzType="link" nzDanger (click)="removeContact(i)" nzSize="small">
+                        <i nz-icon nzType="delete" nzTheme="outline"></i>
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+
+    <button *ngIf="canCreateUpdateForms" nz-button nzType="primary" nzGhost (click)="addContact()" class="mt-4">
+        <span class="text-xs"><i nz-icon nzType="plus" nzTheme="outline"></i>Add Contact</span>
+    </button>
+</div>

@@ -1,0 +1,9 @@
+<div class="md:grid md:grid-cols-2 lg:grid-cols-3 gap-2" [formGroup]="addressesForm">
+    <ng-container *ngFor="let row of formArray.controls; let i = index">
+        <nz-form-item class="relative group mb-0">
+            <nz-form-control nzHasFeedback>
+                <app-address [formControlName]="i" (blur)="onTouched()" [states]="states"></app-address>
+            </nz-form-control>
+        </nz-form-item>
+    </ng-container>
+</div>

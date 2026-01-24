@@ -1,0 +1,644 @@
+<div class="sva-survey-container">
+    <nz-spin [nzSpinning]="loading">
+        <div *ngIf="survey && sections.length > 0" class="space-y-6">
+            <nz-card class="rounded-lg overflow-hidden" [nzBodyStyle]="{ padding: '12px 16px' }">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                    <div class="flex-1">
+                        <h2 class="text-lg sm:text-xl font-bold text-gray-800 mb-0">{{ survey.name || 'Survey' }}</h2>
+                    </div>
+                    <div class="flex gap-2 sm:ml-4">
+                        <button
+                            nz-button
+                            nzType="primary"
+                            (click)="submitSurvey()"
+                            [disabled]="
+                                !canSubmitSurvey() || (getOverallSurveyStatus() === 'COMPLETED' && !hasUnsavedChangesAfterSubmission())
+                            "
+                            [nzLoading]="saving"
+                            class="rounded-full px-4 sm:px-6 w-full sm:w-auto"
+                            [ngStyle]="
+                                getOverallSurveyStatus() === 'COMPLETED' && !hasUnsavedChangesAfterSubmission()
+                                    ? {
+                                          'background-color': '#22c55e',
+                                          'border-color': '#22c55e',
+                                          color: '#ffffff'
+                                      }
+                                    : {}
+                            ">
+                            {{ getSubmitButtonText() }}
+                        </button>
+                    </div>
+                </div>
+            </nz-card>
+
+            <nz-card class="rounded-lg overflow-hidden">
+                <nz-tabset [nzSelectedIndex]="tabSelectedIndex" (nzSelectedIndexChange)="goToSection($event)">
+                    <nz-tab
+                        *ngFor="let section of sections; let i = index; trackBy: trackBySectionIndex"
+                        [nzTitle]="section.name"
+                        [nzDisabled]="false">
+                    </nz-tab>
+                </nz-tabset>
+
+                <div class="mt-2 pb-4 bg-blue-50 p-4 rounded-lg">
+                    <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                                <h3 class="text-lg sm:text-xl font-semibold text-blue-900 leading-none">{{ getCurrentSection().name }}</h3>
+                                <span
+                                    class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium rounded-full"
+                                    [ngStyle]="{
+                                        'background-color':
+                                            (getCurrentSection().status || '').toUpperCase() === 'COMPLETED'
+                                                ? '#d1fae5'
+                                                : (getCurrentSection().status || '').toUpperCase() === 'IN_PROGRESS'
+                                                ? '#fed7aa'
+                                                : '#fef3c7',
+                                        color:
+                                            (getCurrentSection().status || '').toUpperCase() === 'COMPLETED'
+                                                ? '#047857'
+                                                : (getCurrentSection().status || '').toUpperCase() === 'IN_PROGRESS'
+                                                ? '#c2410c'
+                                                : '#92400e',
+                                        'border-radius': '999px',
+                                        padding: '0.25rem 0.5rem',
+                                        border: 'none',
+                                        'font-weight': '500',
+                                        'letter-spacing': '0.01em',
+                                        'font-size': '0.75rem'
+                                    }">
+                                    {{ formatStatus(getCurrentSection().status) }}
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 sm:gap-4 mt-2">
+                                <span class="text-xs sm:text-sm text-blue-700" [class.opacity-50]="loadingScores">
+                                    Score: {{ getCurrentSection().score }}
+                                </span>
+                                <span class="text-xs sm:text-sm text-blue-700" [class.opacity-50]="loadingScores">
+                                    Grade: {{ getCurrentSection().grade || 'N/A' }}
+                                </span>
+                                <span class="text-xs sm:text-sm text-gray-600">
+                                    Saved: {{ getSavedQuestionsCount(getCurrentSection()) }}/{{ getCurrentSection().total }}
+                                </span>
+                                <span *ngIf="loadingScores" class="text-xs text-blue-600">
+                                    <nz-spin nzSimple [nzSize]="'small'"></nz-spin>
+                                    Updating...
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 flex-shrink-0">
+                            <button
+                                nz-button
+                                nzType="default"
+                                [disabled]="currentSectionIndex === 0"
+                                (click)="previousSection()"
+                                class="flex-1 sm:flex-none">
+                                Previous
+                            </button>
+                            <button
+                                nz-button
+                                nzType="primary"
+                                [disabled]="currentSectionIndex === sections.length - 1"
+                                (click)="nextSection()"
+                                class="flex-1 sm:flex-none">
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="mt-6 questions-scroll-container"
+                    style="max-height: 500px; min-height: 500px; overflow-y: auto; padding-right: 8px; background: #ffffff">
+                    <div *ngIf="sectionLoading" class="flex flex-col items-center justify-center" style="min-height: 500px">
+                        <div>
+                            <nz-spin nzSimple [nzSize]="'large'"></nz-spin>
+                        </div>
+                        <div class="mt-3 text-center text-green-800 text-base font-medium">Survey Question Loading</div>
+                    </div>
+                    <div class="space-y-4" *ngIf="!sectionLoading">
+                        <div *ngIf="getCurrentSection().questions.length === 0" class="text-center text-gray-500 py-8">
+                            No questions available for this section.
+                        </div>
+
+                        <ng-container
+                            *ngFor="let question of getCurrentSection().questions; let questionIndex = index; trackBy: trackByQuestionId">
+                            <div *ngIf="shouldShowSubsection(getCurrentSection(), questionIndex)" class="mt-2 mb-2">
+                                <div class="text-base font-semibold text-gray-800">
+                                    {{ question.subsection || 'General' }}
+                                </div>
+                            </div>
+
+                            <div
+                                [id]="'question-' + question.id"
+                                class="border border-gray-200 rounded-lg p-3 sm:p-4 mb-4 transition-all duration-500">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-3">
+                                    <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                                        <span
+                                            class="bg-blue-100 text-gray-800 px-2 sm:px-3 py-1 rounded text-xs sm:text-sm font-medium flex-shrink-0">
+                                            {{ getQuestionNumber(getCurrentSection(), questionIndex) }}
+                                        </span>
+                                        <h4 class="text-sm sm:text-base font-medium text-gray-800 break-words">{{ question.name }}</h4>
+                                    </div>
+
+                                    <div *ngIf="question.type === 'radio'" class="flex flex-wrap gap-2 flex-shrink-0">
+                                        <button
+                                            *ngFor="let option of getOptionsForDisplay(question); trackBy: trackByOptionKey"
+                                            nz-button
+                                            [nzType]="question.answer === option.key ? 'primary' : 'default'"
+                                            (click)="
+                                                onAnswerChange(question.id, option.key); $event.preventDefault(); $event.stopPropagation()
+                                            "
+                                            type="button"
+                                            class="option-button">
+                                            {{ option.label }}
+                                        </button>
+                                    </div>
+
+                                    <nz-checkbox-group
+                                        *ngIf="question.type === 'checkbox'"
+                                        [(ngModel)]="question.answer"
+                                        (ngModelChange)="onAnswerChange(question.id, $event)"
+                                        class="flex flex-wrap gap-2 flex-shrink-0">
+                                        <label
+                                            *ngFor="let option of getOptionsForDisplay(question); trackBy: trackByOptionKey"
+                                            nz-checkbox
+                                            [nzValue]="option.key">
+                                            {{ option.label }}
+                                        </label>
+                                    </nz-checkbox-group>
+
+                                    <nz-input-group *ngIf="question.type === 'text'" class="w-full sm:flex-1">
+                                        <input
+                                            nz-input
+                                            [(ngModel)]="question.answer"
+                                            (ngModelChange)="onAnswerChange(question.id, $event)"
+                                            placeholder="Enter your answer..."
+                                            class="w-full" />
+                                    </nz-input-group>
+
+                                    <textarea
+                                        *ngIf="question.type === 'textarea'"
+                                        [(ngModel)]="question.answer"
+                                        (ngModelChange)="onAnswerChange(question.id, $event)"
+                                        placeholder="Enter your detailed answer..."
+                                        rows="4"
+                                        class="w-full sm:flex-1 p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </textarea>
+                                </div>
+
+                                <div *ngIf="question.answer" class="ml-0 sm:ml-12 mt-3">
+                                    <div class="flex flex-wrap gap-2 mb-3 items-center">
+                                        <button nz-button nzType="default" nzSize="small" (click)="toggleCommentInput(question.id)">
+                                            <span nz-icon nzType="message" nzTheme="outline"></span>
+                                            Add Comment
+                                        </button>
+
+                                        <button nz-button nzType="default" nzSize="small" (click)="togglePhotoUpload(question.id)">
+                                            <span nz-icon nzType="camera" nzTheme="outline"></span>
+                                            Add Photos
+                                        </button>
+                                        <span *ngIf="getSavedPhotoCount(question) > 0" class="text-black rounded-full px-2 py-0.5 text-xs">
+                                            Saved Photos :
+                                            {{ getSavedPhotoCount(question) }}
+                                        </span>
+                                    </div>
+
+                                    <div
+                                        *ngIf="question.showCommentInput || (question.comment && question.comment.trim())"
+                                        class="border border-gray-200 rounded-lg p-4 mb-3">
+                                        <div class="mb-3">
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Comment</label>
+                                            <input
+                                                nz-input
+                                                type="text"
+                                                [(ngModel)]="question.comment"
+                                                (ngModelChange)="onCommentChange(question.id)"
+                                                placeholder="Enter your commands"
+                                                class="w-full" />
+                                        </div>
+                                    </div>
+
+                                    <!-- Display Saved Photos on Question Page (Read-only) -->
+                                    <div
+                                        *ngIf="
+                                            (question.descriptionPhotos && question.descriptionPhotos.length > 0) ||
+                                            (question.photos && question.photos.length > 0)
+                                        "
+                                        class="mb-3">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <div class="text-sm font-medium text-gray-700">Uploaded Photos:</div>
+                                            <button
+                                                nz-button
+                                                nzType="default"
+                                                nzSize="small"
+                                                (click)="togglePhotoUpload(question.id)"
+                                                class="text-xs">
+                                                <span nz-icon nzType="edit" nzTheme="outline"></span>
+                                                Edit Description and Photo
+                                            </button>
+                                        </div>
+                                        <div class="space-y-3">
+                                            <!-- New structure: descriptionPhotos -->
+                                            <div
+                                                *ngFor="
+                                                    let descPhoto of question.descriptionPhotos;
+                                                    let i = index;
+                                                    trackBy: trackByDescriptionPhotoId
+                                                "
+                                                class="flex flex-col sm:flex-row gap-3 items-start sm:items-start">
+                                                <div class="relative flex-shrink-0 w-full sm:w-auto" style="max-width: 120px">
+                                                    <div class="border border-gray-300 rounded-lg overflow-hidden">
+                                                        <img
+                                                            [src]="getPhotoUrl(descPhoto.photoUrl)"
+                                                            alt="Saved photo"
+                                                            loading="lazy"
+                                                            class="w-full h-32 object-cover" />
+                                                    </div>
+                                                </div>
+                                                <div class="flex-1 w-full">
+                                                    <div class="text-sm text-gray-700 p-3 border-2 border-gray-300 rounded-lg bg-gray-50 h-32 overflow-y-auto">
+                                                        {{ descPhoto.description || question.photoDescriptions?.[descPhoto.photoUrl] || 'No description' }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- Legacy structure: photos array (fallback) -->
+                                            <div *ngIf="!question.descriptionPhotos || question.descriptionPhotos.length === 0">
+                                                <div
+                                                    *ngFor="let photo of question.photos; let i = index; trackBy: trackByString"
+                                                    class="flex flex-col sm:flex-row gap-3 items-start sm:items-start">
+                                                    <div class="relative flex-shrink-0 w-full sm:w-auto" style="max-width: 120px">
+                                                        <div class="border border-gray-300 rounded-lg overflow-hidden">
+                                                            <img
+                                                                [src]="getPhotoUrl(photo)"
+                                                                alt="Saved photo"
+                                                                loading="lazy"
+                                                                class="w-full h-32 object-cover" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex-1 w-full">
+                                                        <div class="text-sm text-gray-700 p-3 border-2 border-gray-300 rounded-lg bg-gray-50 h-32 overflow-y-auto">
+                                                            {{ question.photoDescriptions?.[photo] || 'No description' }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Photo Upload Modal -->
+                                     <nz-modal
+                                         [(nzVisible)]="question.showPhotoUpload"
+                                         nzTitle="Add Photos and descriptions"
+                                         (nzOnCancel)="cancelPhotoUpload(question.id)"
+                                        [nzFooter]="null"
+                                        [nzWidth]="'90vw'"
+                                        [nzStyle]="{ maxWidth: '800px' }">
+                                        <div *nzModalContent style="position: relative;">
+                                            <input
+                                                type="file"
+                                                #photoInputModal
+                                                multiple
+                                                accept="image/*"
+                                                (change)="onPhotoSelected(question.id, $event)"
+                                                style="display: none" />
+
+                                            <div class="mb-4">
+                                                <div class="flex items-center justify-between mb-3">
+                                                    <button
+                                                        nz-button
+                                                        nzType="default"
+                                                        nzSize="default"
+                                                        (click)="photoInputModal.click()"
+                                                        [disabled]="question.uploadingPhotos">
+                                                        <span nz-icon nzType="upload" nzTheme="outline"></span>
+                                                        Upload Photos
+                                                    </button>
+                                                    <span *ngIf="getPhotoCount(question) > 0" class="text-sm text-gray-600 font-medium">
+                                                        Total Photos Attached: {{ getPhotoCount(question) }}
+                                                        <span *ngIf="getSavedPhotoCount(question) > 0" class="text-gray-500">
+                                                            ({{ getSavedPhotoCount(question) }} saved
+                                                            <span *ngIf="question.selectedPhotos && question.selectedPhotos.length > 0">
+                                                                , {{ question.selectedPhotos.length }} selected
+                                                            </span>)
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                                <div
+                                                    *ngIf="question.uploadingPhotos"
+                                                    class="flex items-center gap-2 text-sm text-blue-600 mb-2">
+                                                    <nz-spin nzSimple [nzSize]="'small'"></nz-spin>
+                                                    <span>Uploading photos...</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Saved Photos with Descriptions -->
+                                            <div
+                                                *ngIf="
+                                                    (question.descriptionPhotos && question.descriptionPhotos.length > 0) ||
+                                                    (question.photos && question.photos.length > 0)
+                                                "
+                                                class="space-y-3 mb-4"
+                                                [class.opacity-50]="question.uploadingPhotos">
+                                                <!-- Saved Photos (New Structure: descriptionPhotos) -->
+                                                <div *ngFor="let descPhoto of question.descriptionPhotos; let i = index" class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                                                    <div class="relative flex-shrink-0 w-full sm:w-auto" style="max-width: 120px">
+                                                        <div class="border border-gray-300 rounded-lg overflow-hidden">
+                                                            <img
+                                                                [src]="getPhotoUrl(descPhoto.photoUrl)"
+                                                                alt="Saved photo"
+                                                                class="w-full h-24 object-cover" />
+                                                            <div class="absolute bottom-1 left-1">
+                                                                <button
+                                                                    type="button"
+                                                                    nz-button
+                                                                    nzType="default"
+                                                                    nzDanger
+                                                                    nzSize="small"
+                                                                    nzShape="circle"
+                                                                    (click)="deleteExistingPhoto(question.id, i)"
+                                                                    [disabled]="question.uploadingPhotos"
+                                                                    class="opacity-90 hover:opacity-100 bg-white">
+                                                                    <span nz-icon nzType="delete" nzTheme="outline"></span>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex-1 w-full">
+                                                        <textarea
+                                                            [ngModel]="
+                                                                descPhoto.description || question.photoDescriptions?.[descPhoto.photoUrl] || ''
+                                                            "
+                                                            (ngModelChange)="onPhotoDescriptionChange(question.id, descPhoto.photoUrl, $event)"
+                                                            placeholder="Enter Description"
+                                                            rows="3"
+                                                            [disabled]="!!question.uploadingPhotos"
+                                                            [class.border-red-500]="question.savedPhotoValidationErrors && question.savedPhotoValidationErrors[descPhoto.photoUrl]"
+                                                            [class.border-gray-300]="!question.savedPhotoValidationErrors || !question.savedPhotoValidationErrors[descPhoto.photoUrl]"
+                                                            class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                            required></textarea>
+                                                        <div *ngIf="question.savedPhotoValidationErrors && question.savedPhotoValidationErrors[descPhoto.photoUrl]" class="text-red-500 text-xs mt-1">
+                                                            {{ question.savedPhotoValidationErrors[descPhoto.photoUrl] }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- Saved Photos (Legacy Structure - Fallback) -->
+                                                <ng-container
+                                                    *ngIf="!question.descriptionPhotos || question.descriptionPhotos.length === 0">
+                                                    <div *ngFor="let photo of question.photos; let i = index" class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                                                        <div class="relative flex-shrink-0 w-full sm:w-auto" style="max-width: 120px">
+                                                            <div class="border border-gray-300 rounded-lg overflow-hidden">
+                                                                <img
+                                                                    [src]="getPhotoUrl(photo)"
+                                                                    alt="Saved photo"
+                                                                    class="w-full h-24 object-cover" />
+                                                                <div class="absolute bottom-1 left-1">
+                                                                    <button
+                                                                        type="button"
+                                                                        nz-button
+                                                                        nzType="default"
+                                                                        nzDanger
+                                                                        nzSize="small"
+                                                                        nzShape="circle"
+                                                                        (click)="deleteExistingPhoto(question.id, i)"
+                                                                        [disabled]="question.uploadingPhotos"
+                                                                        class="opacity-90 hover:opacity-100 bg-white">
+                                                                        <span nz-icon nzType="delete" nzTheme="outline"></span>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="flex-1 w-full">
+                                                            <textarea
+                                                                [ngModel]="question.photoDescriptions?.[photo] || ''"
+                                                                (ngModelChange)="onPhotoDescriptionChange(question.id, photo, $event)"
+                                                                placeholder="Enter Description"
+                                                                rows="3"
+                                                                [disabled]="!!question.uploadingPhotos"
+                                                                [class.border-red-500]="question.savedPhotoValidationErrors && question.savedPhotoValidationErrors[photo]"
+                                                                [class.border-gray-300]="!question.savedPhotoValidationErrors || !question.savedPhotoValidationErrors[photo]"
+                                                                class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                                required></textarea>
+                                                            <div *ngIf="question.savedPhotoValidationErrors && question.savedPhotoValidationErrors[photo]" class="text-red-500 text-xs mt-1">
+                                                                {{ question.savedPhotoValidationErrors[photo] }}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </ng-container>
+                                            </div>
+
+                                            <!-- New Selected Photos with Descriptions -->
+                                            <div
+                                                *ngIf="question.selectedPhotos && question.selectedPhotos.length > 0"
+                                                class="space-y-3 mb-4"
+                                                [class.opacity-50]="question.uploadingPhotos">
+                                                <div *ngFor="let photo of question.selectedPhotos; let i = index" class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                                                    <div class="relative flex-shrink-0 w-full sm:w-auto" style="max-width: 120px">
+                                                        <div class="border border-gray-300 rounded-lg overflow-hidden">
+                                                            <img
+                                                                [src]="getPhotoPreviewUrl(photo.file)"
+                                                                alt="Preview"
+                                                                class="w-full h-24 object-cover" />
+                                                            <div class="absolute bottom-1 left-1">
+                                                                <button
+                                                                    nz-button
+                                                                    nzType="default"
+                                                                    nzDanger
+                                                                    nzSize="small"
+                                                                    nzShape="circle"
+                                                                    (click)="removeSelectedPhoto(question.id, i)"
+                                                                    [disabled]="question.uploadingPhotos"
+                                                                    class="opacity-90 hover:opacity-100 bg-white">
+                                                                    <span nz-icon nzType="delete" nzTheme="outline"></span>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex-1 w-full">
+                                                        <textarea
+                                                            [value]="photo.description"
+                                                            (input)="updateSelectedPhotoDescription(question.id, i, $any($event.target).value)"
+                                                            placeholder="Enter Description"
+                                                            rows="3"
+                                                            [disabled]="question.uploadingPhotos"
+                                                            [class.border-red-500]="question.photoValidationErrors && question.photoValidationErrors[i]"
+                                                            [class.border-gray-300]="!question.photoValidationErrors || !question.photoValidationErrors[i]"
+                                                            class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                                            maxlength="500"
+                                                            required></textarea>
+                                                        <div *ngIf="question.photoValidationErrors && question.photoValidationErrors[i]" class="text-red-500 text-xs mt-1">
+                                                            {{ question.photoValidationErrors[i] }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div
+                                                *ngIf="question.uploadingPhotos"
+                                                style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10000; background-color: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; pointer-events: all;">
+                                                <div style="background-color: white; padding: 32px 40px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); min-width: 280px; max-width: 320px; text-align: center;">
+                                                    <div class="flex flex-col items-center" style="gap: 20px;">
+                                                        <div style="margin-bottom: 4px;">
+                                                            <nz-spin [nzSize]="'large'"></nz-spin>
+                                                        </div>
+                                                        <div class="flex flex-col items-center" style="gap: 8px;">
+                                                            <span class="text-base text-blue-600 font-medium" style="line-height: 1.5;">Saving photos and descriptions...</span>
+                                                            <span class="text-xs text-gray-500" style="line-height: 1.4;">Please wait, this may take a moment</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex flex-col sm:flex-row sm:justify-end gap-2 mt-4 pt-4 border-t">
+                                                 <button
+                                                     nz-button
+                                                     nzType="default"
+                                                     (click)="cancelPhotoUpload(question.id)"
+                                                     [disabled]="question.uploadingPhotos"
+                                                     class="w-full sm:w-auto">
+                                                     Cancel
+                                                 </button>
+                                                <button
+                                                    nz-button
+                                                    nzType="default"
+                                                    (click)="photoInputModal.click()"
+                                                    [disabled]="question.uploadingPhotos"
+                                                    class="w-full sm:w-auto">
+                                                    <span nz-icon nzType="upload" nzTheme="outline"></span>
+                                                    Add Photos
+                                                </button>
+                                                <button
+                                                    nz-button
+                                                    nzType="primary"
+                                                    (click)="savePhotosAndDescriptions(question.id)"
+                                                    [nzLoading]="question.uploadingPhotos"
+                                                    [disabled]="
+                                                        question.uploadingPhotos ||
+                                                        (
+                                                            (!question.selectedPhotos || question.selectedPhotos.length === 0) &&
+                                                            (!question.descriptionPhotos || question.descriptionPhotos.length === 0) &&
+                                                            (!question.photos || question.photos.length === 0)
+                                                        )
+                                                    "
+                                                    class="w-full sm:w-auto">
+                                                    Save and Done
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </nz-modal>
+                                </div>
+
+                                <div *ngIf="question.subQuestions?.length" class="mt-4 space-y-3">
+                                    <div
+                                        *ngFor="let subQuestion of question.subQuestions; let subIndex = index"
+                                        [id]="'question-' + subQuestion.id"
+                                        class="p-0">
+                                        <div class="flex flex-col gap-3 mb-4 ml-0 sm:ml-8 md:ml-14">
+                                            <div class="flex items-center gap-3">
+                                                <h4 class="text-base font-medium text-gray-800">{{ subQuestion.name }}</h4>
+                                            </div>
+
+                                            <div *ngIf="subQuestion.type === 'radio'" class="flex flex-wrap gap-2">
+                                                <button
+                                                    *ngFor="let option of getOptionsForDisplay(subQuestion)"
+                                                    nz-button
+                                                    [nzType]="subQuestion.answer === option.key ? 'primary' : 'default'"
+                                                    (click)="
+                                                        onAnswerChange(subQuestion.id, option.key);
+                                                        $event.preventDefault();
+                                                        $event.stopPropagation()
+                                                    "
+                                                    type="button"
+                                                    class="option-button">
+                                                    {{ option.label }}
+                                                </button>
+                                            </div>
+
+                                            <nz-checkbox-group
+                                                *ngIf="subQuestion.type === 'checkbox'"
+                                                [(ngModel)]="subQuestion.answer"
+                                                (ngModelChange)="onAnswerChange(subQuestion.id, $event)"
+                                                class="flex flex-wrap gap-2">
+                                                <label
+                                                    *ngFor="let option of getOptionsForDisplay(subQuestion)"
+                                                    nz-checkbox
+                                                    [nzValue]="option.key">
+                                                    {{ option.label }}
+                                                </label>
+                                            </nz-checkbox-group>
+
+                                            <nz-input-group *ngIf="subQuestion.type === 'text'" class="w-full">
+                                                <input
+                                                    nz-input
+                                                    [(ngModel)]="subQuestion.answer"
+                                                    (ngModelChange)="onAnswerChange(subQuestion.id, $event)"
+                                                    placeholder="Enter your answer..."
+                                                    class="w-full" />
+                                            </nz-input-group>
+
+                                            <textarea
+                                                *ngIf="subQuestion.type === 'textarea'"
+                                                [(ngModel)]="subQuestion.answer"
+                                                (ngModelChange)="onAnswerChange(subQuestion.id, $event)"
+                                                placeholder="Enter your detailed answer..."
+                                                rows="4"
+                                                class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                            </textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </ng-container>
+                    </div>
+                </div>
+
+                <div
+                    class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 pt-4 sm:pt-6 pb-4 sm:pb-0 px-4 sm:px-0 -mx-4 sm:mx-0 border-t border-gray-200 bg-white">
+                    <div class="text-xs sm:text-sm text-gray-500 text-center sm:text-left order-2 sm:order-1 w-full sm:w-auto">
+                        Section {{ currentSectionIndex + 1 }} of {{ sections.length }}
+                    </div>
+                    <style>
+                        @media (max-width: 639px) {
+                            .section-nav-mobile {
+                                display: inline !important;
+                            }
+                            .section-nav-desktop {
+                                display: none !important;
+                            }
+                        }
+                        @media (min-width: 640px) {
+                            .section-nav-mobile {
+                                display: none !important;
+                            }
+                            .section-nav-desktop {
+                                display: inline !important;
+                            }
+                        }
+                    </style>
+                    <div class="flex gap-2 w-full sm:w-auto order-1 sm:order-2">
+                        <button
+                            nz-button
+                            nzType="default"
+                            [disabled]="currentSectionIndex === 0"
+                            (click)="previousSection()"
+                            class="flex-1 sm:flex-initial">
+                            <span nz-icon nzType="left" class="mr-1"></span>
+                            <span class="section-nav-mobile">Previous</span>
+                            <span class="section-nav-desktop">Previous Section</span>
+                        </button>
+                        <button
+                            nz-button
+                            nzType="primary"
+                            [disabled]="currentSectionIndex === sections.length - 1"
+                            (click)="nextSection()"
+                            class="flex-1 sm:flex-initial">
+                            <span class="section-nav-mobile mr-1">Next</span>
+                            <span class="section-nav-desktop mr-1">Next Section</span>
+                            <span nz-icon nzType="right"></span>
+                        </button>
+                    </div>
+                </div>
+            </nz-card>
+        </div>
+    </nz-spin>
+</div>

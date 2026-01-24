@@ -1,0 +1,25 @@
+<div class="section-viewer content-page-viewer">
+    <h3 class="p-3 pl-6 text-xl text-white" [style.background-color]="guideConfiguration?.color">{{ section.name }}</h3>
+
+    <div class="mt-12 grid grid-cols-1 gap-6">
+        <!-- Front Content -->
+        <ng-container *ngTemplateOutlet="sectionTemplate; context: { section: contentPage.front, sectionName: 'Front' }"></ng-container>
+
+        <!-- Back Content -->
+        <ng-container *ngTemplateOutlet="sectionTemplate; context: { section: contentPage.back, sectionName: 'Back' }"></ng-container>
+    </div>
+</div>
+
+<!-- Section Template with Header and Content -->
+<ng-template #sectionTemplate let-section="section" let-sectionName="sectionName">
+    <div>
+        <div class="flex justify-between mb-4">
+            <h4 class="text-lg font-semibold">{{ sectionName }}</h4>
+            <button nz-button nzType="primary" nzGhost nzSize="small" (click)="editSection(sectionName)">Edit</button>
+        </div>
+        <div class="border border-solid border-gray-200 p-6">
+            <h5 class="text-lg font-bold mb-2">{{ section.title }}</h5>
+            <div class="prose columns-2" [innerHTML]="section.safeContent"></div>
+        </div>
+    </div>
+</ng-template>

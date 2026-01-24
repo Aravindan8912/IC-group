@@ -1,0 +1,9 @@
+<nz-tabset nzType="card" nzLinkRouter [nzLinkExact]="false">
+    <nz-tab><a *nzTabLink nz-tab-link [routerLink]="['view']">Client Information</a></nz-tab>
+    <nz-tab><a *nzTabLink nz-tab-link [routerLink]="['schools']">Schools</a></nz-tab>
+    <nz-tab><a *nzTabLink nz-tab-link [routerLink]="['school-status']">Status</a></nz-tab>
+    <nz-tab><a *nzTabLink nz-tab-link [routerLink]="['calendar']">Calendar</a></nz-tab>
+    <nz-tab><a *nzTabLink nz-tab-link [routerLink]="['record-of-training']">Record of Training</a></nz-tab>
+    <nz-tab><a *nzTabLink nz-tab-link [routerLink]="['reports']">Reports</a></nz-tab>
+</nz-tabset>
+<router-outlet></router-outlet>

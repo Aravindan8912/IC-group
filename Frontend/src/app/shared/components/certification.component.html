@@ -1,0 +1,120 @@
+<div *ngFor="let c of certifications" class="relative group">
+    <div class="mb-3">
+        <h3 class="text-sm font-semibold mb-0 flex">
+            <div class="mr-1 flex space-x-2">
+                <i nz-icon nzType="safety" nzTheme="outline" class="mr-2"></i>{{ getCertificationName(c.certificateTypeId) }}
+            </div>
+            <!-- Icons container -->
+            <div class="flex items-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <!-- Delete Icon -->
+                <i
+                    nz-icon
+                    nzType="delete"
+                    nzTheme="outline"
+                    class="cursor-pointer text-gray-600"
+                    nzTheme="twotone"
+                    nzTwotoneColor="#FF4438"
+                    (click)="deleteFile(c)"
+                    (keyup.enter)="deleteFile(c)"
+                    tabindex="0"></i>
+            </div>
+        </h3>
+        <div class="ml-1">
+            <a *ngIf="hasFile(c)" class="ml-5" (click)="download(c)" (keyup.enter)="download(c)" tabindex="1">
+                {{ c.certificateName }}
+            </a>
+            <div *ngIf="!hasFile(c)" class="ml-5">
+                <span class="text-gray-500">No certificate File</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="py-4" *ngIf="!hasLimitExcceded">
+    <div
+        class="relative p-2 w-24 h-24 flex justify-center items-center border border-dashed rounded-sm cursor-pointer"
+        style="background-color: #fafafa; border-color: #dadada"
+        (click)="uploadCertificate()"
+        (keypress.enter)="uploadCertificate()"
+        tabindex="0">
+        <i class="upload-icon" nz-icon [nzType]="'plus'"></i>Upload
+    </div>
+</div>
+<ng-template #tplCertificateForm>
+    <form nz-form nzLayout="vertical" #certificateForm="ngForm">
+        <nz-form-item>
+            <nz-form-label>Certification Name</nz-form-label>
+            <nz-form-control>
+                <input nz-input [(ngModel)]="certification.certificateName" name="certificate_name" required />
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>Certification Type</nz-form-label>
+            <nz-form-control>
+                <nz-select
+                    [(ngModel)]="certification.certificateTypeId"
+                    name="certificate_type_id"
+                    (ngModelChange)="onCertificationTypeChanged($event)">
+                    <nz-option *ngFor="let ct of certificationTypes" [nzValue]="ct.id" [nzLabel]="ct.name"></nz-option>
+                    <nz-option-group nzLabel="More Options">
+                        <nz-option [nzValue]="-1" nzLabel="Add New"></nz-option>
+                    </nz-option-group>
+                </nz-select>
+            </nz-form-control>
+        </nz-form-item>
+        <div class="grid grid-cols-2">
+            <nz-form-item>
+                <nz-form-label>Completed Date</nz-form-label>
+                <nz-form-control>
+                    <nz-date-picker
+                        [(ngModel)]="certification.dateCompleted"
+                        nzFormat="P"
+                        [nzShowTime]="false"
+                        name="dateCompleted"></nz-date-picker>
+                </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+                <nz-form-label>Expires On (Optional)</nz-form-label>
+                <nz-form-control>
+                    <nz-date-picker
+                        [(ngModel)]="certification.expiresOn"
+                        nzFormat="P"
+                        [nzShowTime]="false"
+                        name="expiresOn"></nz-date-picker>
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+        <div class="grid grid-cols-1">
+            <nz-upload
+                nzType="drag"
+                class="grow"
+                [nzLimit]="1"
+                [nzAccept]="accept"
+                [nzAction]="uploadUrl"
+                [nzName]="fieldName"
+                [nzShowUploadList]="false"
+                (nzChange)="handleUploadChange($event)">
+                <p class="ant-upload-drag-icon">
+                    <i class="upload-icon" nz-icon [nzType]="'plus'"></i>
+                </p>
+                <p class="ant-upload-text">Click or drag file to this area to upload</p>
+                <p class="ant-upload-hint">Supports file types pdf, png, jpg & jpeg</p>
+            </nz-upload>
+        </div>
+    </form>
+</ng-template>
+<ng-template #tplCertificationTypeForm>
+    <form nz-form nzLayout="vertical" #certificationTypeForm="ngForm">
+        <nz-form-item>
+            <nz-form-label>Certification Type Name</nz-form-label>
+            <nz-form-control>
+                <input nz-input [(ngModel)]="certificationType.name" name="name" required />
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label>Description</nz-form-label>
+            <nz-form-control>
+                <textarea nz-input [(ngModel)]="certificationType.description" name="description" [rows]="4" [cols]="40"></textarea>
+            </nz-form-control>
+        </nz-form-item>
+    </form>
+</ng-template>

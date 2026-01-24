@@ -1,0 +1,187 @@
+<div class="grid grid-cols-{{ gridCols }} gap-1" [formGroup]="participantsForm">
+    <ng-container *ngFor="let row of formArray.controls; let i = index" [formGroupName]="i">
+        <nz-form-item
+            class="overflow-x-auto lg:overflow-x-visible relative group mb-0"
+            style="padding: 2px; border: 1px solid #d9d9d9; border-radius: 2px">
+            <nz-form-control>
+                <nz-input-group class="flex space-x-2">
+                    <div style="width: 22px" class="flex items-center pl-1">
+                        <span
+                            *ngIf="!isParticipantLinked(i) && !isParticipantCreate(i)"
+                            nz-icon
+                            nzType="link"
+                            nzTheme="outline"
+                            style="cursor: pointer"
+                            (click)="searchParticipant(i, tplLinkParticipant)"
+                            (keyup.enter)="searchParticipant(i, tplLinkParticipant)"
+                            tabindex="1"></span>
+                        <span *ngIf="isParticipantCreate(i)" nz-icon nzType="user-add" nzTheme="outline"></span>
+                    </div>
+                    <div style="width: 300px">
+                        <nz-form-control class="relative">
+                            <input
+                                nz-input
+                                formControlName="name"
+                                (blur)="onTouched()"
+                                placeholder="Name"
+                                (ngModelChange)="onNameChange(i, $event)"
+                                (input)="onInput($event)"
+                                [nzAutocomplete]="auto"
+                                style="border: none; box-shadow: none; padding-right: 32px" />
+                            <nz-autocomplete #auto>
+                                <nz-auto-option *ngFor="let au of accountUsers" [nzValue]="au.user.name">
+                                    {{ au.user.name }} <br />
+                                    <span class="text-gray-500">{{ au.account.name }}</span>
+                                </nz-auto-option>
+                            </nz-autocomplete>
+                            <!-- Manual feedback icons -->
+                            <i
+                                *ngIf="hasFieldError(i, 'name')"
+                                nz-icon
+                                nzType="close-circle"
+                                nzTheme="fill"
+                                class="absolute right-2 text-red-500 text-sm pointer-events-none z-20"
+                                style="top: 50%; transform: translateY(-50%)"></i>
+                            <i
+                                *ngIf="!hasFieldError(i, 'name') && formArray.get([i, 'name'])?.value"
+                                nz-icon
+                                nzType="check-circle"
+                                nzTheme="fill"
+                                class="absolute right-2 text-green-500 text-sm pointer-events-none z-20"
+                                style="top: 50%; transform: translateY(-50%)"></i>
+                        </nz-form-control>
+                        <div *ngIf="hasFieldError(i, 'name')" class="text-xs text-red-500 mt-1 pl-[11px]">
+                            {{ getFieldErrorMessage(i, 'name') }}
+                        </div>
+                    </div>
+                    <nz-form-control style="width: 450px">
+                        <input
+                            nz-input
+                            formControlName="organization"
+                            placeholder="Organization"
+                            [disabled]="true"
+                            style="border: none; box-shadow: none" />
+                    </nz-form-control>
+                    <nz-form-control style="width: 300px">
+                        <input
+                            nz-input
+                            formControlName="position"
+                            placeholder="Position"
+                            [disabled]="true"
+                            style="border: none; box-shadow: none" />
+                    </nz-form-control>
+                    <div style="width: 300px">
+                        <nz-form-control class="relative">
+                            <app-telephone formControlName="telephone" (blur)="onTouched()"> </app-telephone>
+                            <!-- Manual feedback icons -->
+                            <i
+                                *ngIf="hasFieldError(i, 'telephone')"
+                                nz-icon
+                                nzType="close-circle"
+                                nzTheme="fill"
+                                class="absolute right-2 text-red-500 text-sm pointer-events-none z-20"
+                                style="top: 50%; transform: translateY(-50%)"></i>
+                            <i
+                                *ngIf="!hasFieldError(i, 'telephone') && formArray.get([i, 'telephone'])?.value"
+                                nz-icon
+                                nzType="check-circle"
+                                nzTheme="fill"
+                                class="absolute right-2 text-green-500 text-sm pointer-events-none z-20"
+                                style="top: 50%; transform: translateY(-50%)"></i>
+                        </nz-form-control>
+                        <div *ngIf="hasFieldError(i, 'telephone')" class="text-xs text-red-500 mt-1 pl-[11px]">
+                            {{ getFieldErrorMessage(i, 'telephone') }}
+                        </div>
+                    </div>
+                </nz-input-group>
+            </nz-form-control>
+            <i
+                nz-icon
+                nzType="delete"
+                class="absolute -right-1.5 -top-1.5 z-30 cursor-pointer invisible group-hover:visible"
+                [nzTheme]="'twotone'"
+                [nzTwotoneColor]="'#ef4444'"
+                (click)="removeParticipant(i)"
+                (keyup.enter)="removeParticipant(i)"
+                tabindex="0"></i>
+        </nz-form-item>
+    </ng-container>
+    <div class="my-1 text-xs text-gray-500">
+        Click the <span nz-icon nzType="link" nzTheme="outline"></span> icon to search and link this name to a user in the application
+    </div>
+    <div class="flex space-x-2">
+        <button nz-button nzType="primary" (click)="addParticipant()" style="width: 30px" class="p-0">
+            <i nz-icon nzType="plus"></i>
+        </button>
+        <button nz-button nzType="primary" nzGhost (click)="importParticipants()">
+            <span nz-icon nzType="import" nzTheme="outline"></span>Import
+        </button>
+    </div>
+</div>
+<ng-template #tplLinkParticipant>
+    <div>
+        <input nz-input [(ngModel)]="linkParticipantName" (blur)="onTouched()" placeholder="Name" (input)="onInput($event)" />
+    </div>
+    <div class="mt-1 px-3 py-2 mb-2 text-xs rounded bg-blue-50 border-l-4 border-blue-500">
+        <ng-container *ngIf="accountUsers && accountUsers.length > 0; else noUsersHint">
+            <div class="mb-2">
+                <span class="font-bold">Existing Staff Found:</span> Click the <span nz-icon nzType="link" nzTheme="outline"></span> icon
+                next to existing staff to link them to this participant.
+            </div>
+            <div>
+                <span class="font-bold">Create New Staff:</span> Or click the <span nz-icon nzType="link" nzTheme="outline"></span> icon
+                next to a school/district below to create a new staff member for that organization.
+            </div>
+        </ng-container>
+        <ng-template #noUsersHint>
+            <span class="font-bold">No Existing Staff Found:</span> Click the <span nz-icon nzType="link" nzTheme="outline"></span> icon
+            next to a school/district below to create a new staff member for that organization.
+        </ng-template>
+    </div>
+    <nz-list nzItemLayout="horizontal" class="h-64 overflow-y-auto">
+        <ng-container *ngIf="accountUsers && accountUsers.length > 0; else noUsers">
+            <nz-list-item *ngFor="let au of accountUsers">
+                <nz-list-item-meta>
+                    <nz-list-item-meta-avatar>
+                        <a (click)="linkParticipant(au)" (keyup.enter)="linkParticipant(au)" tabindex="2"
+                            ><span nz-icon nzType="link" nzTheme="outline"></span>
+                        </a>
+                    </nz-list-item-meta-avatar>
+                    <nz-list-item-meta-title
+                        ><span class="text-primary font-bold">{{ au.user.name }}</span></nz-list-item-meta-title
+                    >
+                    <nz-list-item-meta-description>
+                        <span>{{ au.account.name }}</span> <br />
+                        <span class="text-xs text-gray-500">{{ au.user.telephones }}</span>
+                    </nz-list-item-meta-description>
+                </nz-list-item-meta>
+            </nz-list-item>
+            <nz-list-item *ngFor="let account of accounts">
+                <nz-list-item-meta>
+                    <nz-list-item-meta-avatar>
+                        <a (click)="createAccountUser(account)" (keyup.enter)="createAccountUser(account)" tabindex="2"
+                            ><span nz-icon nzType="link" nzTheme="outline"></span>
+                        </a>
+                    </nz-list-item-meta-avatar>
+                    <nz-list-item-meta-title
+                        ><span class="text-primary font-bold">{{ account.name }}</span></nz-list-item-meta-title
+                    >
+                </nz-list-item-meta>
+            </nz-list-item>
+        </ng-container>
+        <ng-template #noUsers>
+            <nz-list-item *ngFor="let account of accounts">
+                <nz-list-item-meta>
+                    <nz-list-item-meta-avatar>
+                        <a (click)="createAccountUser(account)" (keyup.enter)="createAccountUser(account)" tabindex="2"
+                            ><span nz-icon nzType="link" nzTheme="outline"></span>
+                        </a>
+                    </nz-list-item-meta-avatar>
+                    <nz-list-item-meta-title
+                        ><span class="text-primary font-bold">{{ account.name }}</span></nz-list-item-meta-title
+                    >
+                </nz-list-item-meta>
+            </nz-list-item>
+        </ng-template>
+    </nz-list>
+</ng-template>

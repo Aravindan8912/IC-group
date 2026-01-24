@@ -1,0 +1,25 @@
+<div class="section-viewer emergency-signals-viewer overflow-x-auto">
+    <h3 class="p-3 pl-6 text-xl text-white" [style.background-color]="guideConfiguration?.color">{{ section.name }}</h3>
+    <nz-spin [nzSpinning]="loading">
+        <div class="mt-12" [style.maxHeight]="'650px'" [style.overflow]="'auto'">
+            <nz-table nzTemplateMode nzSize="small" [nzShowPagination]="false">
+                <thead>
+                    <tr>
+                        <th class="ant-table-column-title">Name</th>
+                        <th class="ant-table-column-title">Customized Name</th>
+                        <th class="ant-table-column-title">Description</th>
+                        <th class="ant-table-column-title">Communication Type/Signal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let row of signals" class="align-top">
+                        <td>{{ row.originalName }}</td>
+                        <td>{{ row.name }}</td>
+                        <td>{{ row.description }}</td>
+                        <td>{{ row.communicationType }}</td>
+                    </tr>
+                </tbody>
+            </nz-table>
+        </div>
+    </nz-spin>
+</div>

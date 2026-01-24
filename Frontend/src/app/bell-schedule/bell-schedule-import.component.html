@@ -1,0 +1,31 @@
+<div>
+    <nz-steps [nzCurrent]="currentStep" nzSize="small">
+        <nz-step nzTitle="Select File"></nz-step>
+        <nz-step nzTitle="Validating File"></nz-step>
+        <nz-step nzTitle="Imported File"></nz-step>
+    </nz-steps>
+</div>
+<div *ngIf="currentStep <= 0" class="mt-6 mb-3">
+    <div class="flex justify-center items-center border border-solid border-gray-200 py-12">
+        <nz-empty [nzNotFoundImage]="imageTpl" [nzNotFoundContent]="contentTpl" [nzNotFoundFooter]="footerTpl">
+            <ng-template #imageTpl>
+                <span nz-icon nzType="import" nzTheme="outline" style="font-size: 3rem"></span>
+            </ng-template>
+            <ng-template #contentTpl>
+                <h1 class="font-bold">Import Schedule</h1>
+                <p class="text-gray-500 mb-12">
+                    Prepare your file with the schedule information for the school. You can download the bulk import template below and
+                    update your data.
+                </p>
+                <nz-upload nzType="drag" nzAccept=".xlsx" [nzBeforeUpload]="beforeUpload">
+                    <p class="ant-upload-drag-icon">
+                        <span nz-icon nzType="inbox"></span>
+                    </p>
+                    <p class="ant-upload-text">Click or drag file to this area to upload</p>
+                    <p class="ant-upload-hint">To get the bulk import template, please click on this <a>link</a>.</p>
+                </nz-upload>
+            </ng-template>
+            <ng-template #footerTpl> </ng-template>
+        </nz-empty>
+    </div>
+</div>

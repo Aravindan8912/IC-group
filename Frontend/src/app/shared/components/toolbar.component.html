@@ -1,0 +1,47 @@
+<!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
+<div class="md:flex md:justify-between">
+    <div class="toolbar md:flex md:flex-wrap gap-2">
+        <nz-input-group *ngIf="textSearchVisible" nzSearch [nzAddOnBefore]="prefixField" [nzAddOnAfter]="suffixIconButton">
+            <input
+                #inputSearch
+                type="text"
+                nz-input
+                placeholder="input search text"
+                [(ngModel)]="search.value"
+                (keydown.Enter)="searchEnterPressed()"
+                appInitialFocus />
+        </nz-input-group>
+        <ng-template #prefixField>
+            <nz-select style="max-width: 150px" [(ngModel)]="search.field" [nzSelectOnTab]="true">
+                <nz-option *ngFor="let field of fieldList" [nzValue]="field" nzLabel="{{ 'By ' + search.fieldList[field] }}"></nz-option>
+            </nz-select>
+        </ng-template>
+        <ng-template #suffixIconButton>
+            <button nz-button nzType="primary" nzSearch (click)="searchEnterPressed()"><span nz-icon nzType="search"></span></button>
+        </ng-template>
+        <ng-content></ng-content>
+        <nz-radio-group *ngIf="recordTypeVisible" nzButtonStyle="solid" [(ngModel)]="search.records" (ngModelChange)="recordTypeChanged()">
+            <label *ngFor="let recordType of recordTypes" nz-radio-button [nzValue]="recordType.value">{{
+                recordType.label | titlecase
+            }}</label>
+        </nz-radio-group>
+        <button *ngIf="searchVisible" nz-button nzType="primary" (click)="onSearchClicked()">Search</button>
+        <button *ngIf="resetVisible" nz-button nzType="default" (click)="onResetClicked()">Reset</button>
+        <!-- <button *ngIf="moreVisible" nz-button nzType="default" (click)="openDrawer()"><span nz-icon nzType="more"></span></button> -->
+    </div>
+    <div class="md:flex md:flex-wrap space-x-2 space-y-2 md:space-y-0">
+        <ng-content select="button, nz-button-group, nz-dropdown-menu"></ng-content>
+        <button *ngIf="createVisible" nz-button nzType="primary" (click)="onCreateClicked()">{{ createText }}</button>
+    </div>
+</div>
+<div class="pt-2 pb-4 flex flex-nowrap">
+    <nz-radio-group
+        *ngIf="letterSearchVisible"
+        nzButtonStyle="solid"
+        nzSize="small"
+        [(ngModel)]="selectedLetter"
+        (ngModelChange)="onLetterClicked($event)">
+        <label nz-radio-button nzValue="">All</label>
+        <label *ngFor="let letter of letters" nz-radio-button [nzValue]="letter">{{ letter }}</label>
+    </nz-radio-group>
+</div>

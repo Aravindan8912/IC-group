@@ -1,0 +1,79 @@
+<div>
+    <!-- Help Text -->
+    <div class="mb-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm">
+        <div class="font-medium text-blue-800 mb-1">How to invite participants:</div>
+        <ul class="text-blue-700 space-y-1">
+            <li><strong>Search existing users:</strong> Use the search box below to find and invite registered users</li>
+            <li>
+                <strong>Invite by email:</strong> Enter multiple email addresses in the text area (one per line or comma-separated) to send
+                invitations
+            </li>
+        </ul>
+    </div>
+
+    <!-- Search Existing Users -->
+    <div class="mb-4">
+        <label for="searchExistingUsers" class="block text-sm font-medium text-gray-700 mb-2">Search Existing Users</label>
+        <nz-input-group [nzSuffix]="suffixIconSearch">
+            <input
+                type="text"
+                nz-input
+                placeholder="Search users..."
+                [(ngModel)]="searchValue"
+                (ngModelChange)="onSearchValueChange($event)" />
+        </nz-input-group>
+        <ng-template #suffixIconSearch>
+            <i nz-icon nzType="search"></i>
+        </ng-template>
+    </div>
+
+    <!-- Search Results -->
+    <div *ngIf="searchResults.length > 0" class="mb-4 border rounded-md max-h-64 overflow-auto">
+        <div class="p-2 bg-gray-50 font-medium sticky top-0">Search Results</div>
+        <ul class="user-search-results p-2">
+            <li
+                *ngFor="let au of searchResults"
+                class="flex items-center justify-between p-2 cursor-pointer hover:bg-gray-50 rounded"
+                (click)="addUserToEvent(au.user, $event)"
+                (keyup.enter)="addUserToEvent(au.user, $event)"
+                tabindex="0">
+                <span>{{ au.user.name }}</span>
+                <i nz-icon nzType="plus-circle" class="text-blue-500"></i>
+            </li>
+        </ul>
+    </div>
+
+    <div *ngIf="searchValue && !searchResults.length" class="text-center p-4 text-gray-500">
+        No users found. Try a different search term.
+    </div>
+
+    <!-- Email Invitation Section -->
+    <form [formGroup]="inviteForm">
+        <div class="mb-4">
+            <label for="emailInvitation" class="block text-sm font-medium text-gray-700 mb-2">Invite by Email</label>
+            <textarea
+                id="emailInvitation"
+                nz-input
+                formControlName="emailAddresses"
+                placeholder="Enter email addresses (one per line or comma-separated)&#10;example@domain.com&#10;another@example.com"
+                rows="4"
+                class="w-full"
+                [class.border-red-500]="emailValidationError"></textarea>
+            <div *ngIf="emailValidationError" class="text-red-500 text-sm mt-1">
+                {{ emailValidationError }}
+            </div>
+            <div class="text-gray-500 text-xs mt-1">Separate multiple email addresses with commas or new lines</div>
+        </div>
+
+        <!-- Invite Button -->
+        <div class="mb-4" *ngIf="emailAddressesControl.value && emailAddressesControl.value.trim()">
+            <button nz-button nzType="primary" [nzLoading]="isInviting" (click)="inviteByEmails()" [disabled]="!!emailValidationError">
+                <i nz-icon nzType="mail"></i>
+                Send Invitations ({{ getValidEmailCount() }} recipients)
+            </button>
+        </div>
+    </form>
+</div>
+<div class="flex justify-end mt-4">
+    <button nz-button nzType="primary" nzGhost (click)="closeModal()">Close</button>
+</div>

@@ -1,0 +1,43 @@
+<div
+    class="relative border border-gray-300 rounded-md overflow-hidden bg-gray-100 flex items-center justify-center"
+    [style.width]="width"
+    [style.height]="height">
+    <!-- Loading spinner -->
+    <div *ngIf="mapLoading && showLoadingSpinner" class="flex items-center justify-center w-full h-full flex-col gap-4">
+        <nz-spin nzSize="large">
+            <div class="text-gray-600 text-sm">Loading map...</div>
+        </nz-spin>
+    </div>
+
+    <!-- Map preview -->
+    <div *ngIf="!mapLoading && mapPreviewUrl && !mapError" class="w-full h-full flex items-center justify-center">
+        <img
+            [src]="mapPreviewUrl"
+            [alt]="selectedMap?.name || 'Map preview'"
+            class="object-contain max-w-full max-h-full rounded"
+            [style.width]="width"
+            [style.height]="height" />
+    </div>
+
+    <!-- Error state -->
+    <div *ngIf="!mapLoading && mapError" class="flex items-center justify-center w-full h-full">
+        <div class="flex flex-col items-center text-center gap-3">
+            <span nz-icon nzType="exclamation-circle" class="text-3xl text-red-500"></span>
+            <div>
+                <div class="text-base font-medium text-gray-800">Failed to load map</div>
+                <div class="text-sm text-gray-500">Please try selecting a different map</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- No map selected -->
+    <div *ngIf="!mapLoading && !mapPreviewUrl && !mapError && !mapId" class="flex items-center justify-center w-full h-full">
+        <div class="flex flex-col items-center text-center gap-3">
+            <span nz-icon nzType="picture" class="text-3xl text-gray-300"></span>
+            <div>
+                <div class="text-base font-medium text-gray-800">No map selected</div>
+                <div class="text-sm text-gray-500">Select a map to preview</div>
+            </div>
+        </div>
+    </div>
+</div>

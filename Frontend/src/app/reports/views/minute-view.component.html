@@ -1,0 +1,33 @@
+<dt #printContent>
+    <div>
+        <dl>School</dl>
+        <dd>{{ nzModalData.minute.account.name }}</dd>
+    </div>
+    <div>
+        <dl>Meeting Date</dl>
+        <dd>{{ nzModalData.minute.meetingDate | dfnsFormatPure: 'P' }}</dd>
+    </div>
+    <div>
+        <dl>Attendees</dl>
+        <dd>
+            <div class="grid grid-cols-4 pb-1">
+                <div class="font-bold mb-2">Name</div>
+                <div class="font-bold mb-2">Telephone</div>
+            </div>
+            <div
+                class="grid grid-cols-4 pb-1 border-solid border-0 border-b border-b-gray-200"
+                *ngFor="let p of nzModalData.minute.attendees">
+                <div>{{ p.user.name }}</div>
+                <div [innerHTML]="p.user.telephones.join(', ') | formatPhoneNumber"></div>
+            </div>
+        </dd>
+    </div>
+    <div>
+        <dl>Comments</dl>
+        <dd>{{ nzModalData.minute.comments }}</dd>
+    </div>
+</dt>
+<div id="footer" class="flex justify-end space-x-2">
+    <button nz-button nzType="primary" (click)="print()">Print</button>
+    <button nz-button nzType="primary" nzGhost (click)="close()">Close</button>
+</div>

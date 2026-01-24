@@ -1,0 +1,59 @@
+<nz-alert *ngIf="errorMessage" class="mb-3" nzType="error" [nzMessage]="errorMessage" nzShowIcon> </nz-alert>
+<div class="bg-white rounded shadow p-6 mb-10" style="width: 350px">
+    <div class="text-center mb-3">
+        <img src="assets/logo-square.png" alt="ICGroup" class="text-center" style="width: 60px" />
+    </div>
+    <div class="mb-4 text-center text-sm">
+        <h2 class="mb-2 text-center text-xl font-extrabold">Sign In</h2>
+    </div>
+    <form nz-form [formGroup]="loginForm">
+        <nz-form-item>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplError">
+                <nz-input-group [nzPrefix]="prefixTemplate">
+                    <input type="email" nz-input formControlName="userName" placeholder="Email Address" userName appInitialFocus />
+                    <ng-template #prefixTemplate>
+                        <i nz-icon nzType="mail" nzTheme="outline" style="color: rgba(0, 0, 0, 0.25)"></i>
+                    </ng-template>
+                </nz-input-group>
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplError">
+                <nz-input-group [nzSuffix]="suffixTemplate" [nzPrefix]="prefixPTemplate">
+                    <input
+                        [type]="passwordVisible ? 'text' : 'password'"
+                        nz-input
+                        placeholder="Password"
+                        formControlName="password"
+                        minlength="8" />
+                    <ng-template #prefixPTemplate>
+                        <i nz-icon nzType="lock" nzTheme="outline" style="color: rgba(0, 0, 0, 0.25)"></i>
+                    </ng-template>
+                    <ng-template #suffixTemplate>
+                        <i
+                            nz-icon
+                            [nzType]="passwordVisible ? 'eye-invisible' : 'eye'"
+                            class="cursor-pointer"
+                            style="color: rgba(0, 0, 0, 0.25)"
+                            (click)="passwordVisible = !passwordVisible"
+                            (keyup.ener)="passwordVisible = !passwordVisible"
+                            tabindex="0"></i>
+                    </ng-template>
+                </nz-input-group>
+            </nz-form-control>
+        </nz-form-item>
+        <ng-template #tplError let-control>
+            <ng-container *ngIf="control.errors?.required">Please enter valid value</ng-container>
+            <ng-container *ngIf="control.errors?.invalidEmail">Email not in correct format</ng-container>
+            <ng-container *ngIf="control.errors?.invalidPassword">Password not in correct format</ng-container>
+        </ng-template>
+        <nz-form-item>
+            <div class="w-full">
+                <a class="float-right" (click)="goToForgotPassword()" (keyup.enter)="goToForgotPassword()" tabindex="1">Forgot Password</a>
+            </div>
+        </nz-form-item>
+        <nz-form-item class="mb-2">
+            <button class="w-full" nz-button [nzLoading]="loginButtonLoading" [nzType]="'primary'" (click)="submitForm()">Sign In</button>
+        </nz-form-item>
+    </form>
+</div>

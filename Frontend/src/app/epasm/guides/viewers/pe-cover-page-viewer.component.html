@@ -1,0 +1,69 @@
+<div class="section-viewer cover-page-viewer">
+    <h3 class="p-3 pl-6 text-xl text-white" [style.background-color]="guideConfiguration?.color">{{ section.name }}</h3>
+
+    <div class="mt-12 grid grid-cols-1 gap-6">
+        <!-- Cover Page Information -->
+        <div>
+            <div class="flex justify-between mb-4">
+                <h4 class="text-lg font-semibold">Cover Page Details</h4>
+                <button nz-button nzType="primary" nzGhost nzSize="small" (click)="editCoverPage()">Edit</button>
+            </div>
+            <div class="border border-solid border-gray-200 p-6">
+                <!-- Title -->
+                <div class="mb-4">
+                    <h5 class="text-md font-semibold mb-2">Title</h5>
+                    <p class="text-gray-700" *ngIf="coverPage.title; else noTitle">{{ coverPage.title }}</p>
+                    <ng-template #noTitle>
+                        <p class="text-gray-400 italic">No title set</p>
+                    </ng-template>
+                </div>
+
+                <!-- Name and Address Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <h5 class="text-md font-semibold mb-2">School/Organization Name</h5>
+                        <p class="text-gray-700" *ngIf="coverPage.name; else noName">{{ coverPage.name }}</p>
+                        <ng-template #noName>
+                            <p class="text-gray-400 italic">No name set</p>
+                        </ng-template>
+                    </div>
+                    <div>
+                        <h5 class="text-md font-semibold mb-2">Address</h5>
+                        <p class="text-gray-700 whitespace-pre-line" *ngIf="coverPage.address; else noAddress">{{ coverPage.address }}</p>
+                        <ng-template #noAddress>
+                            <p class="text-gray-400 italic">No address set</p>
+                        </ng-template>
+                    </div>
+                </div>
+
+                <!-- Images Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <h5 class="text-md font-semibold mb-2">Logo</h5>
+                        <div
+                            class="border border-gray-200 rounded inline-flex items-center justify-center bg-white overflow-hidden"
+                            [ngClass]="{ 'border-0': coverPage.emblem, 'border-dashed': !coverPage.emblem }"
+                            style="width: 104px; height: 50px">
+                            <img
+                                *ngIf="coverPage.emblem"
+                                [src]="coverPage.emblem"
+                                alt="School logo"
+                                style="max-width: 100%; max-height: 100%; object-fit: contain" />
+                            <i *ngIf="!coverPage.emblem" nz-icon nzType="picture" class="text-gray-400 text-2xl"></i>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1">104×50px (2:1 ratio)</div>
+                    </div>
+                    <!-- Show color1 and color2 for preview -->
+                    <div>
+                        <h5 class="text-md font-semibold mb-2">Color 1</h5>
+                        <div class="w-16 h-16 rounded border border-gray-200" [style.background-color]="coverPage.color1"></div>
+                    </div>
+                    <div>
+                        <h5 class="text-md font-semibold mb-2">Color 2</h5>
+                        <div class="w-16 h-16 rounded border border-gray-200" [style.background-color]="coverPage.color2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

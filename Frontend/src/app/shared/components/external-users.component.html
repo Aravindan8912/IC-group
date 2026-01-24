@@ -1,0 +1,73 @@
+<ng-container [formGroup]="membersForm">
+    <div class="overflow-x-auto lg:overflow-visible" style="width: 600px">
+        <nz-table nzSize="small" nzBordered [nzTemplateMode]="true" [nzFooter]="tplFooter" class="external-users">
+            <thead>
+                <tr>
+                    <th class="ant-table-column-title" nzWidth="250px">Name</th>
+                    <th class="ant-table-column-title" nzWidth="300px">Organization</th>
+                    <th nzWidth="20px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngFor="let row of formArray.controls; let i = index" [formGroupName]="i">
+                    <tr>
+                        <td style="padding: 0 !important">
+                            <input
+                                nz-input
+                                nzSize="small"
+                                formControlName="name"
+                                (blur)="onTouched()"
+                                placeholder="Enter Name"
+                                [nzAutocomplete]="autoName"
+                                class="border-0 px-2 py-1 focus:shadow-none focus:bg-yellow-100" />
+                            <nz-autocomplete #autoName>
+                                <nz-auto-option *ngFor="let option of getFilteredNameOptions(row.get('name')?.value)" [nzValue]="option">{{
+                                    option
+                                }}</nz-auto-option>
+                            </nz-autocomplete>
+                        </td>
+                        <td style="padding: 0 !important">
+                            <input
+                                nz-input
+                                nzSize="small"
+                                formControlName="organization"
+                                (blur)="onTouched()"
+                                placeholder="Enter Organization"
+                                [nzAutocomplete]="autoOrg"
+                                class="border-0 px-2 py-1 focus:shadow-none focus:bg-yellow-100" />
+                            <nz-autocomplete #autoOrg>
+                                <nz-auto-option
+                                    *ngFor="let option of getFilteredOrganizationOptions(row.get('organization')?.value)"
+                                    [nzValue]="option"
+                                    >{{ option }}</nz-auto-option
+                                >
+                            </nz-autocomplete>
+                        </td>
+                        <td>
+                            <i
+                                nz-icon
+                                nzType="delete"
+                                class="cursor-pointer"
+                                [nzTheme]="'twotone'"
+                                [nzTwotoneColor]="'#ef4444'"
+                                (click)="removeMember(i)"
+                                (keyup.enter)="removeMember(i)"
+                                tabindex="0"></i>
+                        </td>
+                    </tr>
+                </ng-container>
+            </tbody>
+        </nz-table>
+    </div>
+    <ng-template #tplFooter>
+        <i
+            nz-icon
+            nzType="plus-square"
+            class="cursor-pointer"
+            [nzTheme]="'twotone'"
+            [nzTwotoneColor]="'#1890ff'"
+            (click)="addMember()"
+            (keyup.enter)="addMember()"
+            tabindex="1"></i>
+    </ng-template>
+</ng-container>

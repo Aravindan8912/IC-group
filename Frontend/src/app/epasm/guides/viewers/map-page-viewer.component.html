@@ -1,0 +1,54 @@
+<div class="section-viewer map-page-viewer">
+    <h3 class="p-3 pl-6 text-xl text-white" [style.background-color]="guideConfiguration?.color">{{ section.name }}</h3>
+
+    <div *ngIf="loading" class="h-[200px] flex justify-center items-center">
+        <nz-spin nzTip="Loading maps..."></nz-spin>
+    </div>
+
+    <div *ngIf="!loading && maps.length === 0" class="h-[200px] flex justify-center items-center">
+        <p>No maps available</p>
+    </div>
+
+    <div *ngIf="!loading && maps.length > 0" class="flex flex-col items-center my-5">
+        <nz-carousel
+            #mapCarousel
+            [nzDots]="true"
+            [nzEffect]="'scrollx'"
+            [nzDotPosition]="'bottom'"
+            (nzBeforeChange)="changeMap($event)"
+            class="w-full h-[500px]">
+            <div nz-carousel-content *ngFor="let map of maps; let i = index" class="flex justify-center items-center h-full">
+                <div class="flex flex-col items-center justify-center h-full w-full p-5">
+                    <div class="text-center mb-4">
+                        <h4 class="text-lg font-bold mb-1">{{ map.name }}</h4>
+                        <p *ngIf="map.mapType" class="text-gray-600 m-0">{{ map.mapType.name }}</p>
+                    </div>
+
+                    <div class="flex justify-center items-center flex-1 max-h-[380px] overflow-hidden">
+                        <ng-container *ngIf="map.file && isImageFile(map.file)">
+                            <div
+                                class="flex flex-col items-center justify-center p-5 border border-dashed border-gray-300 rounded bg-gray-50">
+                                <p class="mb-4">Image file available: {{ map.file.split('/').pop() }}</p>
+                                <button nz-button nzType="primary" (click)="onDownloadFile(map.file)">Download Map</button>
+                            </div>
+                        </ng-container>
+
+                        <ng-container *ngIf="map.file && isPdfFile(map.file)">
+                            <div
+                                class="flex flex-col items-center justify-center p-5 border border-dashed border-gray-300 rounded bg-gray-50">
+                                <p class="mb-4">PDF file available: {{ map.file.split('/').pop() }}</p>
+                                <button nz-button nzType="primary" (click)="onDownloadFile(map.file)">Download Map</button>
+                            </div>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </nz-carousel>
+
+        <div *ngIf="maps.length > 1" class="flex justify-center items-center mt-5 gap-5">
+            <button nz-button nzType="default" (click)="prevMap()"><i nz-icon nzType="left"></i> Previous</button>
+            <span class="mx-2">{{ currentMapIndex + 1 }} of {{ maps.length }}</span>
+            <button nz-button nzType="default" (click)="nextMap()">Next <i nz-icon nzType="right"></i></button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,11 @@
+<div class="flex flex-wrap gap-4">
+    <label
+        *ngFor="let option of options"
+        nz-checkbox
+        [(ngModel)]="option.checked"
+        for="{{ option.label }}"
+        (ngModelChange)="onValueChange()"
+        [nzDisabled]="disabled">
+        {{ option.label }}
+    </label>
+</div>

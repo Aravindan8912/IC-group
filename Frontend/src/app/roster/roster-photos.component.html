@@ -1,0 +1,144 @@
+<div class="flex flex-col md:flex-row md:justify-between mb-3">
+    <app-mark-as-complete [accountId]="accountId" [key]="'staffPhotos'"><h3 class="font-bold">Staff Photos</h3></app-mark-as-complete>
+    <div class="flex space-x-2">
+        <button nz-button nzType="primary" nzGhost (click)="autoLinkRecords()">Auto link records</button>
+        <button nz-button nzType="primary" (click)="uploadPhoto()">Upload Photos</button>
+    </div>
+</div>
+<div class="flex flex-wrap gap-2">
+    <div
+        *ngFor="let userPhoto of tableData.data; let i = index"
+        class="flex flex-nowrap border border-solid border-gray-200 p-2 relative group"
+        [ngClass]="{ 'border-red-200': !userPhoto.accountUser }">
+        <div style="width: 80px" class="flex flex-col justify-between mr-2">
+            <ng-container *ngIf="userPhoto.accountUser; else tplLinkRecord">
+                <span class="font-bold text-right">{{ userPhoto.accountUser.user.name }}</span>
+            </ng-container>
+            <ng-template #tplLinkRecord>
+                <span class="text-right text-red-400">{{ userPhoto.name }}</span>
+            </ng-template>
+            <a (click)="linkRecord(userPhoto)" (keyup.enter)="linkRecord(userPhoto)" tabindex="{{ i }}" class="text-right"
+                >Link Staff Record</a
+            >
+        </div>
+        <img [src]="userPhoto.file" [alt]="userPhoto.accountUser?.user?.name || userPhoto.name" width="100px" height="100px" />
+        <div class="absolute -right-1 -top-1 flex items-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <!-- Delete Icon -->
+            <i
+                nz-icon
+                nzType="delete"
+                nzTheme="outline"
+                class="cursor-pointer text-gray-600"
+                nzTheme="twotone"
+                nzTwotoneColor="#FF4438"
+                (click)="deletePhoto(userPhoto)"
+                (keyup.enter)="deletePhoto(userPhoto)"
+                tabindex="i"></i>
+        </div>
+    </div>
+</div>
+<ng-template #tplLinkStaffRecord>
+    <div class="flex flex-col gap-2">
+        <div class="font-bold">Link photo to Staff member</div>
+        <nz-select [(ngModel)]="selectedAU" [compareWith]="compareAU" nzShowSearch="true">
+            <nz-option *ngFor="let au of tableDataAU.data" [nzValue]="au" [nzLabel]="au.user.name"></nz-option>
+        </nz-select>
+    </div>
+</ng-template>
+
+<!-- Upload Template -->
+<ng-template #tplUploadPhotos>
+    <div class="grid grid-cols-1 gap-4">
+        <!-- Title -->
+        <div class="font-bold">Upload photos of staff members</div>
+
+        <!-- Overall Status Alert - Show when upload starts -->
+        <div *ngIf="uploadStatus !== 'not-started'" class="w-full">
+            <nz-alert
+                [nzType]="getAlertType(uploadStatus)"
+                [nzMessage]="getStatusMessage(uploadStatus)"
+                [nzDescription]="getStatusDescription(queueStatus)"
+                nzShowIcon>
+            </nz-alert>
+        </div>
+
+        <!-- Drag & Drop Area - Only show when not uploading -->
+        <div *ngIf="uploadStatus === 'not-started'" class="w-full">
+            <nz-upload
+                nzType="drag"
+                nzAccept=".zip, .jpeg, .jpg, .png"
+                [(nzFileList)]="fileList"
+                [nzMultiple]="true"
+                [nzLimit]="0"
+                nzName="photos"
+                [nzAction]="uploadUrl"
+                [nzShowUploadList]="false"
+                [nzCustomRequest]="customUpload">
+                <p class="ant-upload-drag-icon">
+                    <span nz-icon nzType="inbox"></span>
+                </p>
+                <p class="ant-upload-text text-sm">Click or drag files to this area to upload</p>
+                <p class="ant-upload-hint text-xs text-gray-500">Supports: .zip, .jpeg, .jpg, .png</p>
+            </nz-upload>
+        </div>
+
+        <div class="overflow-y-auto" [ngClass]="{ 'h-96': uploadStatus !== 'not-started' && uploadStatus !== 'completed' }">
+            <!-- Progress Table - Show when upload starts -->
+            <div *ngIf="uploadStatus !== 'not-started' && uploadStatus !== 'completed'" class="w-full">
+                <nz-table #uploadTable [nzData]="fileList" nzSize="small" [nzShowPagination]="false">
+                    <thead>
+                        <tr>
+                            <th class="w-1/2">File Name</th>
+                            <th class="w-1/4">Status</th>
+                            <th class="w-1/4">Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let file of uploadTable.data">
+                            <td>{{ file.name }}</td>
+                            <td>
+                                <nz-tag [nzColor]="getStatusColor(progressMap[file.uid])">
+                                    {{ getFileStatus(progressMap[file.uid]) }}
+                                </nz-tag>
+                            </td>
+                            <td>
+                                <nz-progress
+                                    *ngIf="progressMap[file.uid] !== undefined"
+                                    [nzPercent]="progressMap[file.uid]"
+                                    nzSize="small"
+                                    [nzStatus]="getProgressStatus(progressMap[file.uid])"
+                                    [nzShowInfo]="false">
+                                </nz-progress>
+                                <span class="ml-2 text-xs">{{ progressMap[file.uid] || 0 }}%</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </nz-table>
+            </div>
+
+            <!-- Results Table - Show when upload is done -->
+            <div *ngIf="uploadStatus === 'completed'" class="w-full">
+                <nz-table #resultsTable [nzData]="uploadedPhotos" nzSize="small" [nzShowPagination]="false">
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Staff Linked To</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let up of resultsTable.data">
+                            <td>{{ up.originalName }}</td>
+                            <td [ngClass]="{ 'text-red-500': !up.user }">
+                                {{ up.user ? up.user.name : 'Not able to link' }}
+                            </td>
+                            <td [ngClass]="{ 'text-green-500': up.user, 'text-red-500': !up.user }">
+                                {{ up.user ? 'Linked successfully' : 'Unable to match file name' }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </nz-table>
+            </div>
+        </div>
+    </div>
+</ng-template>

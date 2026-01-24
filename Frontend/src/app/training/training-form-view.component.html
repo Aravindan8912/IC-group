@@ -1,0 +1,135 @@
+<div *ngIf="training" class="overflow-y-auto">
+    <div class="grid grid-cols-1 gap-4 mb-6">
+        <div class="rounded bg-gray-50 p-4">
+            <h3 class="text-lg font-medium mb-4">Training Information</h3>
+            <div class="md:grid md:grid-cols-2 space-y-4 md:space-y-0 gap-x-6 gap-y-4">
+                <div *ngIf="account?.parentAccount">
+                    <div class="text-sm text-gray-500">Client</div>
+                    <div>{{ account?.parentAccount?.name }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">{{ account?.parentAccount ? 'School' : 'Client' }}</div>
+                    <div>{{ account?.name }}</div>
+                </div>
+                <div *ngIf="!account?.parentAccount"></div>
+                <div>
+                    <div class="text-sm text-gray-500">Name of Training</div>
+                    <div>{{ training.nameOfTraining }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">Certification Type</div>
+                    <div>{{ training.certificationType?.name || 'Not Assigned' }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">Completed Date</div>
+                    <div>{{ training.completedDate | dfnsFormatPure: 'P' }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">Duration</div>
+                    <div>{{ training.duration | durationFormat }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">Start Time</div>
+                    <div>{{ training.startTime | dfnsFormatPure: 'p' }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">End Time</div>
+                    <div>{{ training.endTime | dfnsFormatPure: 'p' }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">Created By</div>
+                    <div>{{ training.createdByUser?.name }} ({{ training.createdDate | dfnsFormatPure: 'P p' }})</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">Last Updated By</div>
+                    <div>{{ training.updatedByUser?.name }} ({{ training.updatedDate | dfnsFormatPure: 'P p' }})</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Presented By -->
+        <div class="rounded bg-gray-50 p-4">
+            <h3 class="text-lg font-medium mb-2">Presented By</h3>
+            <div *ngIf="training.presentedBy && training.presentedBy.length > 0; else noPresenters" class="max-h-60 overflow-y-auto pr-2">
+                <div class="grid grid-cols-2 pb-1">
+                    <div class="font-bold mb-2">Name</div>
+                    <div class="font-bold mb-2">Organization</div>
+                </div>
+                <div
+                    *ngFor="let presenter of training.presentedBy"
+                    class="grid grid-cols-2 pb-1 border-solid border-0 border-b border-b-gray-200">
+                    <div>{{ presenter.name }}</div>
+                    <div>{{ presenter.organization }}</div>
+                </div>
+            </div>
+            <ng-template #noPresenters>
+                <div class="text-gray-500">No presenters recorded</div>
+            </ng-template>
+        </div>
+
+        <!-- Participants -->
+        <div class="rounded bg-gray-50 p-4">
+            <h3 class="text-lg font-medium mb-2">Participants</h3>
+            <div
+                *ngIf="training.participants && training.participants.length > 0; else noParticipants"
+                class="max-h-60 overflow-y-auto overflow-x-auto lg:overflow-x-visible pr-2">
+                <table class="w-full border-collapse min-w-max">
+                    <tr>
+                        <th class="font-bold mb-2 w-[200px] lg:w-auto text-left">Name</th>
+                        <th class="font-bold mb-2 w-[450px] lg:w-auto text-left">Organization</th>
+                        <th class="font-bold mb-2 w-[200px] lg:w-auto text-left">Position</th>
+                        <th class="font-bold mb-2 w-[200px] lg:w-auto text-left">Telephone</th>
+                    </tr>
+                    <tr class="pb-1.5 border-solid border-0 border-b border-b-gray-200" *ngFor="let participant of training.participants">
+                        <td class="w-[200px] lg:w-auto">
+                            <ng-container *ngIf="showLink(participant); else noUserIdTable">
+                                <a [routerLink]="getParticipantLink(participant)">{{ participant.name }}</a>
+                            </ng-container>
+                            <ng-template #noUserIdTable>
+                                {{ participant.name }}
+                            </ng-template>
+                        </td>
+                        <td class="w-[450px] lg:w-auto">{{ participant.organization }}</td>
+                        <td class="w-[200px] lg:w-auto">{{ participant.position }}</td>
+                        <td class="w-[200px] lg:w-auto" [innerHTML]="participant.telephone | formatPhoneNumber"></td>
+                    </tr>
+                </table>
+            </div>
+            <ng-template #noParticipants>
+                <div class="text-gray-500">No participants recorded</div>
+            </ng-template>
+        </div>
+
+        <!-- Description and Comments -->
+        <div *ngIf="training.description || training.comments" class="grid grid-cols-1 gap-4">
+            <div *ngIf="training.description" class="rounded bg-gray-50 p-4">
+                <h3 class="text-lg font-medium mb-2">Training Description</h3>
+                <div class="whitespace-pre-line max-h-40 overflow-y-auto pr-2">{{ training.description }}</div>
+            </div>
+
+            <div *ngIf="training.comments" class="rounded bg-gray-50 p-4">
+                <h3 class="text-lg font-medium mb-2">Comments</h3>
+                <div class="whitespace-pre-line max-h-40 overflow-y-auto pr-2">{{ training.comments }}</div>
+            </div>
+        </div>
+
+        <!-- Attachments -->
+        <div *ngIf="training.attachments && training.attachments.length > 0" class="rounded bg-gray-50 p-4">
+            <h3 class="text-lg font-medium mb-2">Attachments</h3>
+            <div class="flex flex-col gap-2 max-h-40 overflow-y-auto pr-2">
+                <div *ngFor="let attachment of training.attachments" class="flex items-center gap-2">
+                    <span>{{ attachment | filename }}</span>
+                    <button nz-button nzType="primary" nzSize="small" (click)="onDownloadFile(attachment)">
+                        <span nz-icon nzType="download" nzTheme="outline"></span>
+                        Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="flex justify-end gap-2">
+    <button nz-button nzType="default" (click)="close()">Close</button>
+    <button nz-button nzType="primary" (click)="edit()">Edit</button>
+</div>

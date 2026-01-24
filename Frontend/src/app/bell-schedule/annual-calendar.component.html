@@ -1,0 +1,75 @@
+<div class="flex justify-between mb-3">
+    <app-mark-as-complete [accountId]="accountId" [key]="'schedules'"><h3 class="font-bold">Calendar</h3></app-mark-as-complete>
+    <div class="flex space-x-2">
+        <button nz-button nzType="primary" (click)="import()">Import</button>
+    </div>
+</div>
+<div *ngIf="accountCalendar; else tplEmpty">
+    <nz-table nzTemplateMode nzSize="small">
+        <thead>
+            <tr>
+                <th class="ant-table-column-title" nzWidth="40%">Name</th>
+                <th class="ant-table-column-title" nzWidth="40%">Value</th>
+                <th class="ant-table-column-title" nzWidth="20%">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of accountCalendar.calendar.dates; let i = index" class="align-top">
+                <td>
+                    <span class="mt-1 inline-block">{{ row.category | calendarCategory | titlecaseSpace }}</span>
+                </td>
+                <td>
+                    <ng-container *ngIf="editingRow !== i; else valueEditTpl">
+                        {{ row.value }}
+                    </ng-container>
+                    <ng-template #valueEditTpl>
+                        <input nz-input [(ngModel)]="tempEditData.value" class="w-full" nzSize="small" />
+                    </ng-template>
+                </td>
+                <td>
+                    <ng-container *ngIf="editingRow !== i; else saveCancel">
+                        <button nz-button nzType="primary" (click)="editRow(i)" nzSize="small">
+                            <span nz-icon nzType="edit" nzTheme="outline"></span> Edit
+                        </button>
+                    </ng-container>
+                    <ng-template #saveCancel>
+                        <div class="flex space-x-2">
+                            <button nz-button nzType="primary" (click)="saveRow()" nzSize="small">
+                                <span nz-icon nzType="save" nzTheme="outline"></span> Save
+                            </button>
+                            <button nz-button nzType="default" (click)="cancelEdit()" nzSize="small">
+                                <span nz-icon nzType="close" nzTheme="outline"></span> Cancel
+                            </button>
+                        </div>
+                    </ng-template>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>
+<ng-template #tplEmpty>
+    <div class="flex justify-center items-center border border-solid border-gray-200 py-12">
+        <nz-empty [nzNotFoundContent]="contentTpl" [nzNotFoundImage]="imageTpl" [nzNotFoundFooter]="footerTpl">
+            <ng-template #imageTpl>
+                <span nz-icon nzType="schedule" nzTheme="outline" style="font-size: 3rem"></span>
+            </ng-template>
+            <ng-template #contentTpl>
+                <h1 class="font-semibold">Set Up {{ isClient ? 'Client' : 'School' }} Calendar</h1>
+                <div class="grid grid-cols-12">
+                    <div class="col-span-2"></div>
+                    <div class="col-span-8 text-gray-500">
+                        <p>
+                            You have not set up any calendar yet. Start by importing the calendar data. You can either use a template for a
+                            quick setup or create it manually.
+                        </p>
+                        <p>If you choose to create it manually, you will need to add each calendar dates.</p>
+                    </div>
+                    <div class="col-span-2"></div>
+                </div>
+            </ng-template>
+            <ng-template #footerTpl>
+                <button nz-button nzType="primary" (click)="import()">Import</button>
+            </ng-template>
+        </nz-empty>
+    </div>
+</ng-template>

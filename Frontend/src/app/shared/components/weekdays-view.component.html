@@ -1,0 +1,14 @@
+<div class="flex" *ngIf="weekdayMask !== Weekday.None">
+    <div
+        *ngFor="let dayValue of weekdayValues; let f = first; let l = last"
+        class="grow py-1 px-4 border border-gray-300 border-solid text-center"
+        [ngClass]="{
+            'border-r-0': !l,
+            'border-r': l,
+            'bg-blue-400': isDaySelected(dayValue),
+            'border-blue-400': isDaySelected(dayValue),
+            'text-white': isDaySelected(dayValue)
+        }">
+        {{ dayValue | dayAbbreviation }}
+    </div>
+</div>

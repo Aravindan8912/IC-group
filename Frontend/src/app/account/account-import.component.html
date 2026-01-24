@@ -1,0 +1,119 @@
+<div>
+    <nz-steps [nzCurrent]="currentStep" nzSize="small">
+        <nz-step nzTitle="Select File"></nz-step>
+        <nz-step nzTitle="Validating File"></nz-step>
+        <nz-step nzTitle="Imported File"></nz-step>
+    </nz-steps>
+</div>
+<div *ngIf="currentStep <= 0" class="mt-6 mb-3">
+    <div class="flex justify-center items-center border border-solid border-gray-200 py-12">
+        <nz-empty [nzNotFoundImage]="imageTpl" [nzNotFoundContent]="contentTpl" [nzNotFoundFooter]="footerTpl">
+            <ng-template #imageTpl>
+                <span nz-icon nzType="import" nzTheme="outline" style="font-size: 3rem"></span>
+            </ng-template>
+            <ng-template #contentTpl>
+                <h1 class="font-bold">Import School Information</h1>
+                <p class="text-gray-500 mb-12">
+                    Prepare your file with the school information. Make sure the file has a header row with the names of the fields, and
+                    each row has the data for one school. <br />You can download the bulk import template below and update your data.
+                </p>
+                <nz-upload nzType="drag" nzAccept=".xlsx" [nzBeforeUpload]="beforeUpload">
+                    <p class="ant-upload-drag-icon">
+                        <span nz-icon nzType="inbox"></span>
+                    </p>
+                    <p class="ant-upload-text">Click or drag file to this area to upload</p>
+                    <p class="ant-upload-hint">To get the bulk import template, please click on this <a>link</a>.</p>
+                </nz-upload>
+            </ng-template>
+            <ng-template #footerTpl> </ng-template>
+        </nz-empty>
+    </div>
+</div>
+<div *ngIf="currentStep === 1" class="mt-6 mb-3 flex flex-col">
+    <div>
+        <nz-radio-group [(ngModel)]="validationFilter" nzButtonStyle="solid">
+            <label nz-radio-button nzValue="All" for="All">All</label>
+            <label nz-radio-button nzValue="Valid" for="Valid">Valid</label>
+            <label nz-radio-button nzValue="Invalid" for="Invalid">Invalid</label>
+        </nz-radio-group>
+    </div>
+    <div class="mt-3 overflow-x-auto">
+        <nz-table #ValidatedData nzBordered nzSize="small" [nzTemplateMode]="true">
+            <thead>
+                <tr>
+                    <th
+                        [nzChecked]="allValidateChecked"
+                        [nzDisabled]="isAllValidateDisabled"
+                        (nzCheckedChange)="onValidateAllChecked($event)"
+                        style="width: 40px"></th>
+                    <th class="ant-table-column-title" style="width: 200px">Name</th>
+                    <th class="ant-table-column-title" style="width: 200px">Address</th>
+                    <th class="ant-table-column-title" style="width: 200px">Principal</th>
+                    <th class="ant-table-column-title">Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let d of getValidatedFilteredData()" class="align-top">
+                    <td
+                        [nzChecked]="d.selectStatus === 'selected'"
+                        [nzDisabled]="d.validationStatus === 'Invalid'"
+                        (nzCheckedChange)="onValidateItemChecked(d, $event)"></td>
+                    <td>{{ d.name }}</td>
+                    <td>{{ d.address }}</td>
+                    <td>{{ d.principal }}</td>
+                    <td class="text-xs">
+                        <span innerHTML="{{ d.validationMessages | capitalize | lineBreak }}"></span>
+                    </td>
+                </tr>
+            </tbody>
+        </nz-table>
+    </div>
+</div>
+<div *ngIf="currentStep > 1" class="mt-6 mb-3 flex flex-col">
+    <div>
+        <nz-radio-group [(ngModel)]="importFilter" nzButtonStyle="solid">
+            <label nz-radio-button nzValue="All" for="All">All</label>
+            <label nz-radio-button nzValue="Imported" for="Imported">Imported</label>
+            <label nz-radio-button nzValue="Rejected" for="Rejected">Rejected</label>
+        </nz-radio-group>
+    </div>
+    <div class="mt-3 overflow-x-auto">
+        <nz-table #ValidatedData nzBordered nzSize="small" [nzTemplateMode]="true">
+            <thead>
+                <tr>
+                    <th class="ant-table-column-title" style="width: 200px">Name</th>
+                    <th class="ant-table-column-title" style="width: 200px">Address</th>
+                    <th class="ant-table-column-title" style="width: 200px">Principal</th>
+                    <th class="ant-table-column-title" style="width: 100px">Status</th>
+                    <th class="ant-table-column-title">Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let d of getImportedFilteredData()" class="align-top">
+                    <td>{{ d.name }}</td>
+                    <td>{{ d.address }}</td>
+                    <td>{{ d.principal }}</td>
+                    <td>{{ d.importStatus }}</td>
+                    <td class="text-xs">
+                        <span innerHTML="{{ d.validationMessages | capitalize | lineBreak }}"></span>
+                    </td>
+                </tr>
+            </tbody>
+        </nz-table>
+    </div>
+</div>
+<div class="flex justify-between pt-4" [ngClass]="{ 'border-0 border-t border-solid border-gray-200': currentStep > 0 }">
+    <div>
+        <button *ngIf="currentStep > 0" nz-button nzType="primary" (click)="prev()" nzGhost>
+            <span nz-icon nzType="step-backward" nzTheme="outline"></span>Prev
+        </button>
+    </div>
+    <div class="space-x-2">
+        <button *ngIf="currentStep === 1" [disabled]="!hasAnyItemChecked" nz-button nzType="primary" (click)="next()">
+            <span nz-icon nzType="step-forward" nzTheme="outline"></span>Next
+        </button>
+        <button *ngIf="currentStep > 1" nz-button nzType="primary" (click)="closeClicked()">
+            <span nz-icon nzType="step-forward" nzTheme="outline"></span>Close
+        </button>
+    </div>
+</div>

@@ -1,0 +1,125 @@
+<div [formGroup]="scoreForm" class="p-4">
+    <div class="space-y-3">
+        <div formGroupName="generalPreparedness" class="flex items-center gap-2">
+            <span class="w-40">General Preparedness</span>
+            <input
+                type="text"
+                formControlName="score"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+            <span class="mx-2">Out of</span>
+            <input
+                type="text"
+                formControlName="outOf"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+        </div>
+
+        <div formGroupName="generalResponse" class="flex items-center gap-2">
+            <span class="w-40">General Response</span>
+            <input
+                type="text"
+                formControlName="score"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+            <span class="mx-2">Out of</span>
+            <input
+                type="text"
+                formControlName="outOf"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+        </div>
+
+        <div formGroupName="specificResponse" class="flex items-center gap-2">
+            <span class="w-40">Specific Response</span>
+            <input
+                type="text"
+                formControlName="score"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+            <span class="mx-2">Out of</span>
+            <input
+                type="text"
+                formControlName="outOf"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+        </div>
+
+        <div formGroupName="additionalScenario1" class="flex items-center gap-2">
+            <span class="w-40">Additional Scenario #1</span>
+            <input
+                type="text"
+                formControlName="score"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+            <span class="mx-2">Out of</span>
+            <input
+                type="text"
+                formControlName="outOf"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+        </div>
+
+        <div formGroupName="additionalScenario2" class="flex items-center gap-2">
+            <span class="w-40">Additional Scenario #2</span>
+            <input
+                type="text"
+                formControlName="score"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+            <span class="mx-2">Out of</span>
+            <input
+                type="text"
+                formControlName="outOf"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+        </div>
+
+        <div formGroupName="additionalScenario3" class="flex items-center gap-2">
+            <span class="w-40">Additional Scenario #3</span>
+            <input
+                type="text"
+                formControlName="score"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+            <span class="mx-2">Out of</span>
+            <input
+                type="text"
+                formControlName="outOf"
+                (input)="onDecimalInput($event)"
+                (keypress)="onDecimalKeyPress($event)"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right" />
+        </div>
+    </div>
+
+    <div class="mt-6">
+        <div class="border-t-2 border-gray-800 w-full mb-3"></div>
+        <div formGroupName="totalScore" class="flex items-center gap-2">
+            <span class="w-40 font-semibold">TOTAL SCORE</span>
+            <input
+                type="text"
+                formControlName="score"
+                [disabled]="true"
+                tabindex="-1"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right font-bold bg-gray-100" />
+            <span class="mx-2">Out of</span>
+            <input
+                type="text"
+                formControlName="outOf"
+                [disabled]="true"
+                tabindex="-1"
+                class="w-16 border-0 border-b border-gray-400 rounded-none bg-transparent text-right font-bold bg-gray-100" />
+        </div>
+    </div>
+</div>

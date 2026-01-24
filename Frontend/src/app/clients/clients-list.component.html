@@ -1,0 +1,99 @@
+<div appScrollRestoration="ClientList" [isDataLoaded]="dataLoaded">
+    <app-toolbar
+        [search]="tableSearch.search"
+        [resetVisible]="true"
+        [createVisible]="true"
+        (searchClicked)="onSearchClicked()"
+        (resetClicked)="onResetClicked()"
+        (createClicked)="onCreateClicked()"
+        createText="Add a New Client">
+        <button nz-button nzType="primary" nzGhost (click)="onStatusClicked()">Status</button>
+        <button nz-button nzType="primary" nzGhost (click)="onExceptionReportClicked()">Exception Report</button>
+    </app-toolbar>
+</div>
+<div class="overflow-x-auto">
+    <nz-table
+        [nzTotal]="this.tableData.total"
+        [nzFrontPagination]="false"
+        [nzPageSizeOptions]="[25, 50, 75, 100]"
+        [(nzPageIndex)]="this.tableSearch.pageIndex"
+        [(nzPageSize)]="this.tableSearch.pageSize"
+        [nzShowQuickJumper]="true"
+        [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="refresh(false)"
+        (nzPageSizeChange)="refresh()"
+        [nzData]="this.tableData.data"
+        nzSize="small">
+        <thead>
+            <tr>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('name', $event)">Client Name</th>
+                <th class="ant-table-column-title">Executive Officer</th>
+                <th class="ant-table-column-title">Liaison</th>
+                <th class="ant-table-column-title">Billing Contact</th>
+                <th class="ant-table-column-title">IT Contact</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('deletedDate', $event)">Status</th>
+                <th class="ant-table-column-title">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of tableData.data" class="align-top">
+                <td>
+                    <h4
+                        class="font-bold text-primary cursor-pointer mb-0"
+                        (click)="onViewClicked(row.account)"
+                        (keyup.enter)="onViewClicked(row.account)"
+                        tabindex="0">
+                        {{ row.account.name | uppercase }}
+                    </h4>
+                    {{ row.account.address }} <br />
+                    <div [innerHTML]="row.account.addressTelephones.join(', ') | formatPhoneNumber"></div>
+                    <a href="{{ row.account.addressWeb }}" target="_blank">{{ row.account.addressWeb }}</a>
+                </td>
+                <td>
+                    <b>{{ row.ExecutiveOfficer?.user?.name }}</b> <br />
+                    {{ row.ExecutiveOfficer?.customData?.title }} <br />
+                    <div [innerHTML]="(row.ExecutiveOfficer?.user?.emails || []).join(', ') | formatEmail"></div>
+                    <div [innerHTML]="(row.ExecutiveOfficer?.user?.telephones || []).join(', ') | formatPhoneNumber"></div>
+                </td>
+                <td>
+                    <b>{{ row.Liaison?.user?.name }}</b> <br />
+                    {{ row.Liaison?.customData?.title }} <br />
+                    <div [innerHTML]="(row.Liaison?.user?.emails || []).join(', ') | formatEmail"></div>
+                    <div [innerHTML]="(row.Liaison?.user?.telephones || []).join(', ') | formatPhoneNumber"></div>
+                </td>
+                <td>
+                    <b>{{ row.BillingContact?.user?.name }}</b> <br />
+                    <div [innerHTML]="(row.BillingContact?.user?.emails || []).join(', ') | formatEmail"></div>
+                    <div [innerHTML]="(row.BillingContact?.user?.telephones || []).join(', ') | formatPhoneNumber"></div>
+                </td>
+                <td>
+                    <b>{{ row.ITContact?.user?.name }}</b> <br />
+                    <div [innerHTML]="(row.ITContact?.user?.emails || []).join(', ') | formatEmail"></div>
+                    <div [innerHTML]="(row.ITContact?.user?.telephones || []).join(', ') | formatPhoneNumber"></div>
+                </td>
+                <td>
+                    <nz-tag [appRecordStatusTag]="row.account.deletedDate">{{ row.account.deletedDate ? 'Inactive' : 'Active' }}</nz-tag>
+                </td>
+                <td class="space-x-2">
+                    <button *ngIf="!row.account.deletedDate" nz-button nzSize="small" nzType="primary" (click)="onViewClicked(row.account)">
+                        View
+                    </button>
+                    <button
+                        *ngIf="row.account.deletedDate"
+                        nz-button
+                        nzSize="small"
+                        nzType="primary"
+                        nzGhost
+                        nz-popconfirm
+                        nzPopconfirmTitle="Are you sure you want to activate this client?"
+                        nzOkText="Yes"
+                        nzOkType="primary"
+                        (nzOnConfirm)="onActivateClicked(row.account)"
+                        nzCancelText="No">
+                        Activate
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>

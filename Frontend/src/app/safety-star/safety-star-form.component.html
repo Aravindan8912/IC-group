@@ -1,0 +1,43 @@
+<div nz-form nzLayout="vertical" [formGroup]="safetyStarForm">
+    <nz-form-item>
+        <nz-form-label>Title</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <input nz-input formControlName="title" maxlength="50" [appCharacterCounter]="50" />
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Awarded To</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <nz-select formControlName="awardedToId" [nzShowSearch]="true" nzPlaceHolder="Select Awarded To" [nzSelectOnTab]="true">
+                <nz-option *ngFor="let au of accountUsers" [nzValue]="au.userId" [nzLabel]="au.user.name"></nz-option>
+            </nz-select>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Awarded By</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <input nz-input formControlName="awardedBy" />
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Date Awarded</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <nz-date-picker formControlName="dateAwarded" [nzPlaceHolder]="['MM/dd/yyyy']" nzFormat="MM/dd/yyyy"></nz-date-picker>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label>Comments</nz-form-label>
+        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+            <textarea nz-input formControlName="comments" [nzAutosize]="{ minRows: 5, maxRows: 10 }" [appCharacterCounter]="255"></textarea>
+        </nz-form-control>
+    </nz-form-item>
+</div>
+<div class="flex justify-end gap-2">
+    <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+    <button nz-button nzType="primary" (click)="save()">Save</button>
+</div>
+<ng-template #tplServerError let-control>
+    <ng-container *ngIf="control.errors?.required">Enter valid value</ng-container>
+    <ng-container *ngIf="control.errors?.invalidEmail">Email not in correct format</ng-container>
+    <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+</ng-template>

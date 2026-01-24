@@ -1,0 +1,109 @@
+<form nz-form nzLayout="vertical" [formGroup]="form">
+    <div class="lg:mt-5">
+        <ng-container formGroupName="account">
+            <div class="md:grid md:grid-cols-2 lg:grid-cols-3 gap-2">
+                <div>
+                    <nz-form-item>
+                        <nz-form-label>Type</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-radio-group formControlName="accountTypeId" nzButtonStyle="solid">
+                                <label nz-radio-button [nzValue]="3" for="3">District</label>
+                                <label nz-radio-button [nzValue]="4" for="4">School</label>
+                            </nz-radio-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="home" nzTheme="outline" class="mr-2"></i>School's Name</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <nz-input-group>
+                                <input nz-input formControlName="name" placeholder="Name" appInitialFocus />
+                            </nz-input-group>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label><i nz-icon nzType="info-circle" nzTheme="outline" class="mr-2"></i>Grades</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <div class="flex flex-nowrap gap-2">
+                                <input type="text" nz-input formControlName="gradeFrom" placeholder="From" class="w-24" />
+                                <input type="text" nz-input formControlName="gradeTo" placeholder="To" class="w-24" />
+                            </div>
+                        </nz-form-control>
+                    </nz-form-item>
+                    <nz-form-item>
+                        <nz-form-label>Enrollment</nz-form-label>
+                        <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                            <input type="number" nz-input formControlName="enrollments" placeholder="Number" />
+                        </nz-form-control>
+                    </nz-form-item>
+                </div>
+            </div>
+        </ng-container>
+        <nz-divider class="my-4"></nz-divider>
+        <ng-container
+            *ngTemplateOutlet="
+                userExist('Principal') ? tplUser : tplAddUser;
+                context: { controlName: 'Principal', label: 'Principal', roleId: getRoleId('Principal') }
+            ">
+        </ng-container>
+        <ng-container formGroupName="account">
+            <nz-divider class="my-4"></nz-divider>
+            <nz-form-item>
+                <nz-form-label><i nz-icon nzType="environment" nzTheme="outline" class="mr-2"></i>Address</nz-form-label>
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <app-addresses formControlName="addresses" [states]="states"></app-addresses>
+                </nz-form-control>
+            </nz-form-item>
+        </ng-container>
+        <nz-divider class="my-4"></nz-divider>
+        <ng-container
+            *ngTemplateOutlet="
+                userExist('ITAdmin') ? tplUser : tplAddUser;
+                context: { controlName: 'ITAdmin', label: 'ICG Contact - School Admin', roleId: getRoleId('ITAdmin') }
+            ">
+        </ng-container>
+        <ng-template #tplUser let-controlName="controlName" let-label="label" let-roleId="roleId">
+            <div class="relative">
+                <nz-form-item>
+                    <nz-form-label><i nz-icon nzType="user" nzTheme="outline" class="mr-2"></i>{{ label }}</nz-form-label>
+                    <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                        <app-account-user [formControlName]="controlName" [roleId]="roleId" [addressRequired]="false"></app-account-user>
+                    </nz-form-control>
+                </nz-form-item>
+                <i
+                    nz-icon
+                    nzType="delete"
+                    nzTheme="twotone"
+                    nzTwotoneColor="#FF4438"
+                    class="delete-column-icon absolute top-1 right-0"
+                    (click)="removeUser(controlName)"
+                    (keyup.enter)="removeUser(controlName)"
+                    tabindex="0"></i>
+            </div>
+            <nz-divider class="my-4"></nz-divider>
+        </ng-template>
+        <ng-template #tplAddUser let-controlName="controlName" let-label="label">
+            <div class="border border-solid border-gray-200 rounded-sm p-6">
+                <p class="text-gray-500">
+                    If you have information about an <strong>{{ label }}</strong
+                    >, you can add their details by clicking the button below. This field is optional.
+                </p>
+                <button nz-button nzType="primary" nzGhost (click)="addUser(controlName)" class="text-left">
+                    <span nz-icon nzType="user-add" nzTheme="outline"></span>Add {{ label }}
+                </button>
+            </div>
+            <nz-divider class="my-4"></nz-divider>
+        </ng-template>
+        <nz-divider class="my-4"></nz-divider>
+        <div class="flex space-x-2">
+            <button nz-button nzType="primary" (click)="submitForm()">Save</button>
+            <button nz-button nzType="default" (click)="cancel()">Cancel</button>
+        </div>
+    </div>
+    <ng-template #tplServerError let-control>
+        <ng-container *ngIf="control.errors?.required">Enter valid value</ng-container>
+        <ng-container *ngIf="control.errors?.invalidEmail">Email not in correct format</ng-container>
+        <ng-container *ngIf="control.errors?.invalidPhoneNumber">Enter valid phone number</ng-container>
+        <ng-container *ngIf="control.errors?.invalidAddress">{{ control.errors?.invalidAddress }}</ng-container>
+        <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+    </ng-template>
+</form>

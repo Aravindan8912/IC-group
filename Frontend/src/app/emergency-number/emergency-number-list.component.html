@@ -1,0 +1,79 @@
+<app-mark-as-complete *ngIf="canEditPage" [accountId]="accountId" [key]="'emergencyNumbers'"
+    ><h3 class="font-bold">Emergency #s</h3></app-mark-as-complete
+>
+<div>
+    <app-toolbar
+        [search]="tableSearch.search"
+        [resetVisible]="true"
+        [createVisible]="canEditPage"
+        (searchClicked)="onSearchClicked()"
+        (resetClicked)="onResetClicked()"
+        (createClicked)="onCreateClicked()">
+        <button nz-button nzType="default" [nzLoading]="downloading" (click)="onDownloadClick()">
+            <span nz-icon nzType="download"></span> PDF
+        </button>
+        <button *ngIf="canEditPage" nz-button nzType="primary" nzGhost (click)="import()">Import</button>
+    </app-toolbar>
+</div>
+<div class="overflow-x-auto">
+    <nz-table nzTemplateMode nzSize="small">
+        <thead>
+            <tr>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('sortOrder', $event)">Order</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('serviceName', $event)">Service name</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('category', $event)">Category</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('telephones', $event)">Telephones</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('createdDate', $event)">Created On</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('deletedDate', $event)">Status</th>
+                <th *ngIf="canEditPage" class="ant-table-column-title">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of tableData.data" class="align-top">
+                <td>{{ row.sortOrder }}</td>
+                <td style="min-width: 200px">{{ row.serviceName }}</td>
+                <td>{{ row.category }}</td>
+                <td><div [innerHTML]="row.telephones.join(', ') | formatPhoneNumber"></div></td>
+                <td>{{ row.createdDate | dfnsFormatPure: 'P' }}</td>
+                <td>
+                    <nz-tag [appRecordStatusTag]="row.deletedDate">{{ row.deletedDate ? 'Inactive' : 'Active' }}</nz-tag>
+                </td>
+                <td *ngIf="canEditPage">
+                    <div class="flex gap-1">
+                        <button *ngIf="!row.deletedDate" nz-button nzSize="small" nzType="primary" (click)="onEditClicked(row)">
+                            Edit
+                        </button>
+                        <button
+                            *ngIf="!row.deletedDate"
+                            nz-button
+                            nzSize="small"
+                            nzType="primary"
+                            nzDanger
+                            nz-popconfirm
+                            nzPopconfirmTitle="Are you sure you want to delete this emergency number"
+                            nzOkText="Yes"
+                            nzOkType="danger"
+                            (nzOnConfirm)="onDeactivateClicked(row)"
+                            nzCancelText="No">
+                            Delete
+                        </button>
+                        <button
+                            *ngIf="row.deletedDate"
+                            nz-button
+                            nzSize="small"
+                            nzType="primary"
+                            nzGhost
+                            nz-popconfirm
+                            nzPopconfirmTitle="Are you sure you want to activate this emergency number?"
+                            nzOkText="Yes"
+                            nzOkType="primary"
+                            (nzOnConfirm)="onActivateClicked(row)"
+                            nzCancelText="No">
+                            Activate
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>

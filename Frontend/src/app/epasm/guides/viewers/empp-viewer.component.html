@@ -1,0 +1,190 @@
+<div class="grid grid-cols-2 gap-4 h-[900px] border border-[#dee2e6] rounded bg-white">
+    <!-- Shared template for section display -->
+    <ng-template #sectionTemplate let-section let-index="index" let-additionalClasses="additionalClasses">
+        <div
+            *ngIf="swappable(index)"
+            [class]="'section-box right swappable ' + (additionalClasses || '')"
+            [class.highlight-drop-target]="isDraggingTemplate && isValidDropZone(index)"
+            [class.invalid-drop-zone]="isDraggingTemplate && !isValidDropZone(index)"
+            cdkDropList
+            [id]="'section-' + index"
+            [cdkDropListData]="[section]"
+            [cdkDropListConnectedTo]="['templatesList']"
+            [cdkDropListEnterPredicate]="canDropTemplate.bind(this, index)"
+            (cdkDropListDropped)="dropOnSection($event, index)"
+            (click)="onSectionClick(index)"
+            (keypress)="onSectionClick(index)"
+            [tabindex]="index"
+            [style]="{ 'background-color': '#DADADA', height: '100%' }">
+            <div class="text-xs md:text-sm lg:text-lg text-center section-content cursor-pointer h-full">
+                {{ section.name }}
+            </div>
+        </div>
+        <div
+            *ngIf="!swappable(index)"
+            [class]="'section-box right ' + (additionalClasses || '')"
+            (click)="onSectionClick(index)"
+            (keypress)="onSectionClick(index)"
+            [tabindex]="index"
+            [style]="{ 'background-color': '#9A9A9A', height: '100%' }">
+            <div class="text-xs md:text-sm lg:text-lg text-center section-content cursor-pointer h-full relative">
+                {{ section.name }}
+                <span class="absolute top-[1px] left-[1px] md:top-1 md:left-1">
+                    <span nz-icon nzType="lock" class="text-white"></span>
+                </span>
+            </div>
+        </div>
+    </ng-template>
+
+    <!-- Shared template for poster section display -->
+    <ng-template #posterPageTemplate let-posterPage>
+        <!-- Front Cover -->
+        <div class="flex justify-center items-center h-[36px] border-0 border-b-2 border-solid border-black">
+            <!-- Emblem on the left in a circle -->
+            <div class="mr-2">
+                <div
+                    class="overflow-hidden border-solid border-gray-300 border"
+                    style="width: 80px; height: 32px; display: flex; align-items: center; justify-content: center; background-color: white"
+                    [ngClass]="{ 'border-0': posterPage.emblem }">
+                    <img
+                        *ngIf="posterPage.emblem"
+                        [src]="posterPage.emblem"
+                        alt="School Emblem"
+                        style="max-width: 100%; max-height: 100%; object-fit: contain" />
+                    <span *ngIf="!posterPage.emblem" nz-icon nzType="picture" style="font-size: 32px; color: #ddd"></span>
+                </div>
+            </div>
+            <!-- Title only for the navigation -->
+            <div>
+                <div class="text-xs md:text-sm lg:text-lg font-bold">
+                    <span>{{ posterPage.title }}</span>
+                </div>
+            </div>
+        </div>
+        <div
+            [style]="{ 'background-color': '#9A9A9A', opacity: '0.7' }"
+            class="flex justify-center items-center h-[280px] cursor-pointer"
+            (click)="onSectionClick(0)"
+            (keyup.enter)="onSectionClick(0)"
+            tabindex="0">
+            <div class="text-lg font-bold">Emergency Map</div>
+        </div>
+    </ng-template>
+
+    <!-- Left column - Guide Section Templates -->
+    <div class="relative flex flex-col h-[868px] overflow-hidden">
+        <div class="flex-1 overflow-y-auto scrollable-content">
+            <div
+                cdkDropList
+                id="templatesList"
+                #templatesList="cdkDropList"
+                [cdkDropListData]="sectionTemplates"
+                [cdkDropListConnectedTo]="getDropListIds()"
+                class="h-full overflow-y-auto"
+                (cdkDropListDropped)="drop($event)">
+                <div
+                    class="template-box"
+                    [class.disabled]="isTemplateUsed(template.templateId)"
+                    *ngFor="let template of sectionTemplates"
+                    cdkDrag
+                    [cdkDragDisabled]="isTemplateUsed(template.templateId)"
+                    (cdkDragStarted)="templateDragStarted(template)"
+                    (cdkDragEnded)="templateDragEnded()">
+                    <div class="mr-2.5" *ngIf="isTemplateUsed(template.templateId)">
+                        <span nz-icon nzType="check" nzTheme="outline" class="text-black"></span>
+                    </div>
+                    <div class="template-content">
+                        {{ template.name }}
+                    </div>
+                </div>
+                <div class="p-5 text-center text-gray-500 italic border border-[#ccc] mt-0" *ngIf="sectionTemplates.length === 0">
+                    No section templates available
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right column - Guide Sections -->
+    <div class="relative flex flex-col h-[868px] overflow-hidden">
+        <div class="flex-1 overflow-y-auto scrollable-content">
+            <div class="h-full overflow-y-auto">
+                <ng-container *ngIf="guide?.sections && guide.sections.length > 0">
+                    <!-- Row 1 - Single column for section 0 -->
+                    <div class="w-full h-80 border-2 border-solid border-black" *ngIf="guide.sections[0]">
+                        <ng-container *ngTemplateOutlet="posterPageTemplate; context: { $implicit: guide.sections[0].data }"></ng-container>
+                    </div>
+
+                    <!-- Row 2 - Two columns layout -->
+                    <div class="h-60 grid grid-cols-2 border-2 border-t-0 border-solid border-black">
+                        <!-- Column 1 - Two rows for sections 1 & 2 -->
+                        <div class="flex flex-col h-full">
+                            <!-- Section 1 - 60% height -->
+                            <div
+                                *ngIf="guide.sections[1]"
+                                style="height: 60%"
+                                class="border-0 border-r-2 border-b-2 border-solid border-black">
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        sectionTemplate;
+                                        context: { $implicit: guide.sections[1], index: 1, additionalClasses: 'h-full' }
+                                    "></ng-container>
+                            </div>
+                            <!-- Section 2 - 40% height -->
+                            <div *ngIf="guide.sections[2]" style="height: 40%" class="border-0 border-r-2 border-solid border-black">
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        sectionTemplate;
+                                        context: { $implicit: guide.sections[2], index: 2, additionalClasses: 'h-full' }
+                                    "></ng-container>
+                            </div>
+                        </div>
+
+                        <!-- Column 2 - Three rows for sections 3, 4, 5 -->
+                        <div class="flex flex-col h-full">
+                            <!-- Section 3 -->
+                            <div *ngIf="guide.sections[3]" class="flex-1 border-0 border-b-2 border-solid border-black">
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        sectionTemplate;
+                                        context: { $implicit: guide.sections[3], index: 3, additionalClasses: 'h-full' }
+                                    "></ng-container>
+                            </div>
+                            <!-- Section 4 -->
+                            <div *ngIf="guide.sections[4]" class="flex-1 border-0 border-b-2 border-solid border-black">
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        sectionTemplate;
+                                        context: { $implicit: guide.sections[4], index: 4, additionalClasses: 'h-full' }
+                                    "></ng-container>
+                            </div>
+                            <!-- Section 5 -->
+                            <div *ngIf="guide.sections[5]" class="flex-1">
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        sectionTemplate;
+                                        context: { $implicit: guide.sections[5], index: 5, additionalClasses: 'h-full' }
+                                    "></ng-container>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 3 - Single column for section 6 -->
+                    <div class="w-full h-40 border-2 border-t-0 border-solid border-black" *ngIf="guide.sections[6]">
+                        <ng-container
+                            *ngTemplateOutlet="
+                                sectionTemplate;
+                                context: { $implicit: guide.sections[6], index: 6, additionalClasses: 'w-full' }
+                            "></ng-container>
+                    </div>
+                </ng-container>
+
+                <div class="pt-2 text-sm text-gray-500 border border-[#ccc] mt-0" *ngIf="guide && guide.sections.length > 0">
+                    Poster final size: 20"x26"
+                </div>
+                <div class="p-5 text-center text-gray-500 italic border border-[#ccc] mt-0" *ngIf="!guide || guide.sections?.length === 0">
+                    No guide sections available
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

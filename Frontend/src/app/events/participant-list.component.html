@@ -1,0 +1,109 @@
+<div class="p-2 overflow-y-auto h-full">
+    <!-- Selected Event Users -->
+    <ul class="list-none pl-0" *ngIf="activeParticipants.length > 0; else noParticipants">
+        <li
+            *ngFor="let participant of activeParticipants; trackBy: trackByParticipant"
+            class="flex items-center justify-between mb-1 border-b pb-1">
+            <div class="flex items-start gap-2">
+                <!-- Online status indicator -->
+                <div
+                    class="w-2 h-2 mt-[7px] rounded-full"
+                    [class.bg-green-500]="isParticipantOnline(participant.id)"
+                    [class.bg-gray-400]="!isParticipantOnline(participant.id)"
+                    [title]="isParticipantOnline(participant.id) ? 'Online' : 'Offline'"></div>
+                <div class="flex flex-col">
+                    <div class="text-sm">{{ participant.name }} {{ participant.id === currentParticipantId ? '(You)' : '' }}</div>
+                    <div class="text-xs text-gray-500" *ngIf="participant.userId && participantTitles[participant.userId]">
+                        {{ participantTitles[participant.userId] }}
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <span
+                    *ngIf="participant.userId"
+                    nz-icon
+                    nzType="info-circle"
+                    (click)="openParticipantInfo(participant)"
+                    (keypress.enter)="openParticipantInfo(participant)"
+                    tabindex="0"
+                    class="mt-[7px] cursor-pointer text-gray-500 text-xs"
+                    [title]="'View info for ' + participant.name"></span>
+                <span
+                    *ngIf="
+                        currentUserIsCommanderOrAdmin() && participantIsNotCommander(participant.userId) && participant.isGuest === false;
+                        else noIconTpl
+                    "
+                    nz-icon
+                    nzType="setting"
+                    (click)="openPermissionModal(participant)"
+                    (keypress.enter)="openPermissionModal(participant)"
+                    tabindex="1"
+                    class="mt-[7px] cursor-pointer text-blue-500 text-xs"
+                    [title]="'Update permissions for ' + participant.name">
+                </span>
+                <span
+                    *ngIf="
+                        canAddRemoveParticipants &&
+                            participantIsNotCommander(participant.userId) &&
+                            participantIsNotSelf(participant.userId);
+                        else noIconTpl
+                    "
+                    nz-icon
+                    nzType="close"
+                    (click)="onRemoveParticipant(participant.id)"
+                    (keypress.enter)="onRemoveParticipant(participant.id)"
+                    tabindex="2"
+                    class="mt-[7px] cursor-pointer text-red-500 text-xs"
+                    [title]="'Remove ' + participant.name">
+                </span>
+                <ng-template #noIconTpl>
+                    <span class="w-3"></span>
+                </ng-template>
+            </div>
+        </li>
+    </ul>
+    <ng-template #noParticipants>
+        <div class="text-center text-gray-500">No participants added to this event yet.</div>
+    </ng-template>
+</div>
+
+<!-- Permission Update Modal Template -->
+<ng-template #permissionModal>
+    <div>
+        <form [formGroup]="permissionForm" (ngSubmit)="onUpdatePermissions()">
+            <div class="space-y-4">
+                <!-- Permission Categories -->
+                <div class="space-y-3">
+                    <label class="flex items-start space-x-2">
+                        <input type="checkbox" formControlName="canAddRemoveParticipants" class="mt-[6px] rounded" />
+                        <div class="flex flex-col">
+                            <span>Can add/remove participants</span>
+                            <span class="text-gray-400 text-xs">Allows the user to add or remove participants from the event.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start space-x-2">
+                        <input type="checkbox" formControlName="canCreateUpdateForms" class="mt-[6px] rounded" />
+                        <div class="flex flex-col">
+                            <span>Can create/update forms</span>
+                            <span class="text-gray-400 text-xs">Allows the user to create or update forms for the event.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start space-x-2">
+                        <input type="checkbox" formControlName="canCreateUpdateCharts" class="mt-[6px] rounded" />
+                        <div class="flex flex-col">
+                            <span>Can create/update charts</span>
+                            <span class="text-gray-400 text-xs">Allows the user to create or update organization chart for the event.</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-3 mt-6">
+                <button type="button" nz-button nzType="default" (click)="closePermissionModal()">Cancel</button>
+                <button type="submit" nz-button nzType="primary" [disabled]="permissionForm.invalid">Update Permissions</button>
+            </div>
+        </form>
+    </div>
+</ng-template>

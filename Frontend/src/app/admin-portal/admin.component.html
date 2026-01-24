@@ -1,0 +1,93 @@
+<div class="flex flex-col min-h-screen">
+    <header>
+        <div class="max-w-7xl mx-auto flex gap-x-2 px-3 xl:px-0">
+            <div class="flex-none py-2 pr-2">
+                <img
+                    ngSrc="assets/logo-square.png"
+                    width="150"
+                    height="150"
+                    priority
+                    alt="IC Group"
+                    [routerLink]="['/ic-group']"
+                    class="cursor-pointer"
+                    style="width: 150px"
+                />
+            </div>
+            <div class="grow">
+                <nav *ngIf="windowState$ | async as windowState">
+                    <div class="p-3 pl-6 menu-hamburger" [ngClass]="{ hidden: !windowState.isTablet }">
+                        <span
+                            nz-icon
+                            nzType="menu"
+                            nzTheme="outline"
+                            class="cursor-pointer"
+                            (click)="toggleMenu()"
+                            (keyup.enter)="toggleMenu()"
+                            tabindex="0"></span>
+                    </div>
+                    <div class="flex top-menu">
+                        <ul
+                            nz-menu
+                            [nzMode]="windowState.isTablet ? 'inline' : 'horizontal'"
+                            [ngClass]="{ block: !windowState.isTablet || this.showMenu, hidden: windowState.isTablet && !this.showMenu }">
+                            <li nz-menu-item nzMatchRouter>
+                                <a [routerLink]="['clients']">Clients</a>
+                            </li>
+                            <li nz-menu-item nzMatchRouter>
+                                <a [routerLink]="['team']">IC Group Team</a>
+                            </li>
+                            <li nz-menu-item nzMatchRouter>
+                                <a [routerLink]="['laws-regulations']">Laws & Regulations</a>
+                            </li>
+                            <li nz-menu-item nzMatchRouter>
+                                <a [routerLink]="['resources']">Resources</a>
+                            </li>
+                            <li nz-menu-item nzMatchRouter>
+                                <a [routerLink]="['subscriptions']">Subscriptions</a>
+                            </li>
+                            <li nz-submenu [ngClass]="{ 'float-right': !windowState.isTablet }" [nzTitle]="tplDisplayName">
+                                <ng-template #tplDisplayName>
+                                    <span [ngClass]="{ 'pl-20 text-right': !windowState.isTablet }"
+                                        ><span class="icon-topshelfuser" style="font-size: 16px; font-weight: 700"></span>&nbsp;
+                                        <span class="font-bold">{{ displayName }}</span>
+                                    </span>
+                                </ng-template>
+                                <ul>
+                                    <li nz-menu-item>
+                                        <a [routerLink]="['profile']">Profile</a>
+                                    </li>
+                                    <li nz-menu-item>
+                                        <a [routerLink]="['change-password']">Change Password</a>
+                                    </li>
+                                    <li nz-menu-divider></li>
+                                    <li nz-menu-item>
+                                        <a (click)="signOut()" (keyup.enter)="signOut()" tabindex="0"
+                                            ><span class="icon-topshelflog-out" style="line-height: 20px"></span> Sign Out</a
+                                        >
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <main class="flex-1 overflow-auto px-3 xl:px-0">
+        <div class="max-w-7xl mx-auto py-6">
+            <nz-breadcrumb [nzAutoGenerate]="true"></nz-breadcrumb>
+        </div>
+        <div class="max-w-7xl mx-auto pb-6">
+            <router-outlet></router-outlet>
+        </div>
+    </main>
+    <footer class="flex flex-col items-center px-3 xl:px-0">
+        <p class="mb-1 text-center px-3">
+            Copyright &copy; ICGroup {{ currentYear
+            }}<a class="ml-0 md:ml-2 block md:inline" href="mailto:office@icgroupcorp.com">office&#64;icgroupcorp.com</a>&nbsp;&nbsp;<a
+                href="tel:917-589-6093"
+                >(917) 589-6093</a
+            >
+        </p>
+    </footer>
+</div>

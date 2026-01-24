@@ -1,0 +1,131 @@
+<div class="grid grid-cols-2 gap-4 h-[900px] border border-[#dee2e6] rounded bg-white">
+    <!-- Shared template for cover section display -->
+    <ng-template #coverTemplate let-coverPage>
+        <!-- Front Cover -->
+        <div class="flex items-center">
+            <!-- Emblem on the left with aspect ratio preserved -->
+            <div class="mr-2 flex-shrink-0">
+                <div
+                    class="rounded overflow-hidden border border-dashed border-gray-300"
+                    [ngClass]="{ 'border-0': coverPage.front.emblem }"
+                    style="
+                        height: 60px;
+                        min-width: 60px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        background-color: white;
+                    ">
+                    <img
+                        *ngIf="coverPage.front.emblem"
+                        [src]="coverPage.front.emblem"
+                        alt="School Emblem"
+                        style="max-height: 100%; max-width: 100%; object-fit: contain" />
+                    <span
+                        *ngIf="!coverPage.front.emblem"
+                        nz-icon
+                        nzType="picture"
+                        style="font-size: 32px; color: #ddd; padding: 0 10px"></span>
+                </div>
+            </div>
+            <!-- Title only for the navigation -->
+            <div class="flex-grow">
+                <h5 class="text-base lg:text-xl font-bold mb-0 mt-3" [style.color]="coverPage.front.textColor || 'inherit'">
+                    <span>{{ getCoverTitle(coverPage.front) }}</span>
+                </h5>
+                <p class="text-sm lg:text-base" [style.color]="coverPage.front.textColor || 'inherit'">
+                    {{ coverPage.front.subTitle }}
+                </p>
+            </div>
+        </div>
+    </ng-template>
+
+    <!-- Left column - Guide Section Templates -->
+    <div class="relative flex flex-col h-[868px] overflow-hidden">
+        <div class="flex-1 overflow-y-auto scrollable-content">
+            <div
+                cdkDropList
+                id="templatesList"
+                #templatesList="cdkDropList"
+                [cdkDropListData]="sectionTemplates"
+                [cdkDropListConnectedTo]="getDropListIds()"
+                class="h-full overflow-y-auto"
+                (cdkDropListDropped)="drop($event)">
+                <div
+                    class="template-box"
+                    [class.disabled]="isTemplateUsed(template.templateId)"
+                    *ngFor="let template of sectionTemplates"
+                    cdkDrag
+                    [cdkDragDisabled]="isTemplateUsed(template.templateId)"
+                    (cdkDragStarted)="templateDragStarted()"
+                    (cdkDragEnded)="templateDragEnded()">
+                    <div class="mr-2.5" *ngIf="isTemplateUsed(template.templateId)">
+                        <span nz-icon nzType="check" nzTheme="outline" class="text-black"></span>
+                    </div>
+                    <div class="template-content">
+                        {{ template.name }}
+                    </div>
+                </div>
+                <div class="p-5 text-center text-gray-500 italic border border-[#ccc] mt-0" *ngIf="sectionTemplates.length === 0">
+                    No section templates available
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right column - Guide Sections -->
+    <div class="relative flex flex-col h-[868px] overflow-hidden">
+        <div class="flex-1 overflow-y-auto scrollable-content">
+            <div class="h-full overflow-y-auto">
+                <ng-container *ngFor="let section of guide?.sections; let i = index">
+                    <div
+                        *ngIf="swappable(i)"
+                        class="section-box right swappable"
+                        [class.highlight-drop-target]="isDraggingTemplate"
+                        cdkDropList
+                        [id]="'section-' + i"
+                        [cdkDropListData]="[section]"
+                        [cdkDropListConnectedTo]="['templatesList']"
+                        (cdkDropListDropped)="dropOnSection($event, i)"
+                        (click)="onSectionClick(i)"
+                        (keypress)="onSectionClick(i)"
+                        tabindex="{{ i }}"
+                        [style]="{ 'background-color': getBackGroundColor(i) }">
+                        <div class="section-content cursor-pointer">
+                            <ng-container *ngIf="getEditorType(section) === 1; else otherSection">
+                                <!-- CoverPage section -->
+                                <ng-container *ngTemplateOutlet="coverTemplate; context: { $implicit: section.data }"></ng-container>
+                            </ng-container>
+                            <ng-template #otherSection>
+                                <span>{{ section.name }}</span>
+                            </ng-template>
+                        </div>
+                    </div>
+                    <div
+                        *ngIf="!swappable(i)"
+                        class="section-box right"
+                        (click)="onSectionClick(i)"
+                        (keypress)="onSectionClick(i)"
+                        tabindex="{{ i }}"
+                        [style]="{ 'background-color': getBackGroundColor(i) }">
+                        <div class="section-content cursor-pointer">
+                            <ng-container *ngIf="getEditorType(section) === 1; else otherSectionLocked">
+                                <!-- CoverPage section -->
+                                <ng-container *ngTemplateOutlet="coverTemplate; context: { $implicit: section.data }"></ng-container>
+                            </ng-container>
+                            <ng-template #otherSectionLocked>
+                                <span>{{ section.name }}</span>
+                                <span class="flex items-center">
+                                    <span nz-icon nzType="lock" class="text-white-500"></span>
+                                </span>
+                            </ng-template>
+                        </div>
+                    </div>
+                </ng-container>
+                <div class="p-5 text-center text-gray-500 italic border border-[#ccc] mt-0" *ngIf="!guide || guide.sections?.length === 0">
+                    No guide sections available
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

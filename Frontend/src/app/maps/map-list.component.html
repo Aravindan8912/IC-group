@@ -1,0 +1,192 @@
+<app-mark-as-complete [accountId]="accountId" [key]="'maps'"><h3 class="font-bold">Emergency Maps</h3></app-mark-as-complete>
+<div>
+    <app-toolbar
+        [search]="tableSearch.search"
+        [resetVisible]="true"
+        [createVisible]="false"
+        createText="Add Map"
+        (searchClicked)="onSearchClicked()"
+        (resetClicked)="onResetClicked()">
+        <button *ngIf="canAddMap" nz-button nzType="primary" nzGhost (click)="uploadMaps()">Upload Maps</button>
+        <button *ngIf="canAddMap" nz-button nzType="primary" nz-dropdown [nzDropdownMenu]="mapMenu">
+            <span>Add</span>
+            <span nz-icon nzType="down"></span>
+        </button>
+        <nz-dropdown-menu #mapMenu="nzDropdownMenu">
+            <ul nz-menu>
+                <li nz-menu-item (click)="addEditMap(null, false)" (keyup.enter)="addEditMap(null, false)" tabindex="0">
+                    <span nz-icon nzType="environment"></span>
+                    Add Regular Map
+                </li>
+                <li nz-menu-item (click)="addEditMap(null, true)" (keyup.enter)="addEditMap(null, true)" tabindex="0">
+                    <span nz-icon nzType="safety"></span>
+                    Add Evacuation Map
+                </li>
+            </ul>
+        </nz-dropdown-menu>
+    </app-toolbar>
+</div>
+<div>
+    <!-- Map type groups with maps -->
+    <div *ngFor="let mapType of mapTypes" class="mb-8 overflow-x-auto">
+        <!-- Map Type Subheader - Always displayed even if no maps of this type -->
+        <h4 class="mt-4 mb-2 font-semibold text-gray-700 pl-2 py-2 bg-gray-100 rounded-md">{{ mapType.name }}</h4>
+
+        <!-- Maps table for this type -->
+        <nz-table
+            *ngIf="groupedMaps[mapType.id] && groupedMaps[mapType.id].length > 0"
+            [nzData]="groupedMaps[mapType.id]"
+            [nzFrontPagination]="false"
+            [nzShowPagination]="false"
+            nzSize="small">
+            <thead>
+                <tr>
+                    <th class="ant-table-column-title w-1/2">Name</th>
+                    <th class="ant-table-column-title w-1/4">Link</th>
+                    <th class="ant-table-column-title w-1/4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let d of groupedMaps[mapType.id]">
+                    <td>{{ d.name }}</td>
+                    <td>
+                        <a *ngIf="hasMapLink(d)" href="{{ googleMapLink(d) }}" target="_blank" class="mr-2"
+                            ><span nz-icon nzType="compass" class="mr-1"></span>Map</a
+                        >
+                        <a *ngIf="d.file" (click)="onDownloadFile(d.file)" (keyup.enter)="onDownloadFile(d.file)" tabindex="0">Download</a>
+                    </td>
+                    <td class="flex gap-x-1">
+                        <button *ngIf="!d.deletedDate" nz-button nzSize="small" nzType="primary" (click)="addEditMap(d, null)">Edit</button>
+                        <button
+                            *ngIf="!d.deletedDate"
+                            nz-button
+                            nzSize="small"
+                            nzType="primary"
+                            nzDanger
+                            nz-popconfirm
+                            nzPopconfirmTitle="Are you sure you want to deactivate this map?"
+                            nzOkText="Yes"
+                            nzOkType="danger"
+                            (nzOnConfirm)="deactivateMap(d)"
+                            nzCancelText="No">
+                            Delete
+                        </button>
+                        <button
+                            *ngIf="d.deletedDate"
+                            nz-button
+                            nzSize="small"
+                            nzType="primary"
+                            nz-popconfirm
+                            nzPopconfirmTitle="Are you sure you want to activate this map?"
+                            nzOkText="Yes"
+                            nzOkType="danger"
+                            (nzOnConfirm)="activateMap(d)"
+                            nzCancelText="No">
+                            Activate
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </nz-table>
+
+        <!-- No maps message when there are no maps for this type -->
+        <div *ngIf="!groupedMaps[mapType.id] || groupedMaps[mapType.id].length === 0" class="p-4 text-center text-gray-500">
+            No maps available for this type
+        </div>
+    </div>
+</div>
+
+<!-- Upload Template -->
+<ng-template #tplUploadMaps>
+    <div class="grid grid-cols-1 gap-4">
+        <!-- Title -->
+        <div class="font-bold">Upload emergency maps</div>
+
+        <!-- Overall Status Alert - Show when upload starts -->
+        <div *ngIf="uploadStatus !== 'not-started'" class="w-full">
+            <nz-alert
+                [nzType]="getAlertType(uploadStatus)"
+                [nzMessage]="getStatusMessage(uploadStatus)"
+                [nzDescription]="getStatusDescription(queueStatus)"
+                nzShowIcon>
+            </nz-alert>
+        </div>
+
+        <!-- Drag & Drop Area - Only show when not uploading -->
+        <div *ngIf="uploadStatus === 'not-started'" class="w-full">
+            <nz-upload
+                nzType="drag"
+                nzAccept=".pdf, .jpeg, .jpg, .png"
+                [(nzFileList)]="fileList"
+                [nzMultiple]="true"
+                [nzLimit]="0"
+                nzName="photos"
+                [nzAction]="uploadUrl"
+                [nzShowUploadList]="false"
+                [nzCustomRequest]="customUpload">
+                <p class="ant-upload-drag-icon">
+                    <span nz-icon nzType="inbox"></span>
+                </p>
+                <p class="ant-upload-text text-sm">Click or drag files to this area to upload</p>
+                <p class="ant-upload-hint text-xs text-gray-500">Supports: .pdf, .jpeg, .jpg, .png</p>
+            </nz-upload>
+        </div>
+
+        <div class="overflow-y-auto" [ngClass]="{ 'h-96': uploadStatus !== 'not-started' && uploadStatus !== 'completed' }">
+            <!-- Progress Table - Show when upload starts -->
+            <div *ngIf="uploadStatus !== 'not-started' && uploadStatus !== 'completed'" class="w-full">
+                <nz-table #uploadTable [nzData]="fileList" nzSize="small" [nzShowPagination]="false">
+                    <thead>
+                        <tr>
+                            <th class="w-1/2">File Name</th>
+                            <th class="w-1/4">Status</th>
+                            <th class="w-1/4">Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let file of uploadTable.data">
+                            <td>{{ file.name }}</td>
+                            <td>
+                                <nz-tag [nzColor]="getStatusColor(progressMap[file.uid])">
+                                    {{ getFileStatus(progressMap[file.uid]) }}
+                                </nz-tag>
+                            </td>
+                            <td>
+                                <nz-progress
+                                    *ngIf="progressMap[file.uid] !== undefined"
+                                    [nzPercent]="progressMap[file.uid]"
+                                    nzSize="small"
+                                    [nzStatus]="getProgressStatus(progressMap[file.uid])"
+                                    [nzShowInfo]="false">
+                                </nz-progress>
+                                <span class="ml-2 text-xs">{{ progressMap[file.uid] || 0 }}%</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </nz-table>
+            </div>
+
+            <!-- Results Table - Show when upload is done -->
+            <div *ngIf="uploadStatus === 'completed'" class="w-full">
+                <nz-table nzSize="small" [nzTemplateMode]="true" [nzShowPagination]="false">
+                    <thead>
+                        <tr>
+                            <th>Map Name</th>
+                            <th>Map Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let up of uploadedMaps">
+                            <td>{{ up.name }}</td>
+                            <td>
+                                <nz-select [(ngModel)]="up.mapTypeId" nzSize="small" class="w-64">
+                                    <nz-option *ngFor="let mt of mapTypes" [nzLabel]="mt.name" [nzValue]="mt.id"></nz-option>
+                                </nz-select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </nz-table>
+            </div>
+        </div>
+    </div>
+</ng-template>

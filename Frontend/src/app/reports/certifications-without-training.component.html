@@ -1,0 +1,64 @@
+<div>
+    <div class="toolbar flex flex-wrap">
+        <nz-input-group *ngIf="!isSchoolDistrict" class="input-group-select">
+            <span class="label">School / District</span>
+            <nz-select
+                [(ngModel)]="request.accountId"
+                [ngModelOptions]="{ standalone: true }"
+                nzPlaceHolder="Enter School / District"
+                nzShowSearch
+                nzAllowClear
+                nzServerSearch
+                (nzOnSearch)="onAccountSearch($event)"
+                (ngModelChange)="onAccountChange()"
+                style="width: 200px"
+                [nzSelectOnTab]="true">
+                <nz-option *ngFor="let a of accounts" [nzValue]="a.id" nzLabel="{{ a.name }}"> </nz-option>
+            </nz-select>
+        </nz-input-group>
+        <nz-input-group class="input-group-select">
+            <span class="label">Certification Type</span>
+            <nz-select
+                [(ngModel)]="request.certificateTypeId"
+                [ngModelOptions]="{ standalone: true }"
+                nzPlaceHolder="Enter Certification Type"
+                nzShowSearch
+                nzAllowClear
+                nzServerSearch
+                (nzOnSearch)="onCertificationTypeSearch($event)"
+                (ngModelChange)="onCertificationTypeChange()"
+                style="width: 200px"
+                [nzSelectOnTab]="true">
+                <nz-option *ngFor="let c of certificationTypes" [nzValue]="c.id" nzLabel="{{ c.name }}"> </nz-option>
+            </nz-select>
+        </nz-input-group>
+        <button nz-button nzType="default" (click)="onResetClicked()">Reset</button>
+        <button nz-button nzType="primary" (click)="exportToXlsx()">Export to XLSX</button>
+    </div>
+    <nz-table
+        class="mt-3 mb-6"
+        [nzTotal]="this.tableData.total"
+        [nzShowPagination]="false"
+        [nzData]="this.tableData.data"
+        nzSize="small"
+        [nzScroll]="{ y: '450px' }">
+        <thead>
+            <tr>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('accountName', $event)">School/District</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('name', $event)">Name</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('certificateName', $event)">Certification Name</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('certificationTypeName', $event)">Certification Type</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('dateCompleted', $event)">Completed Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of tableData.data">
+                <td>{{ row.accountName }}</td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.certificateName }}</td>
+                <td>{{ row.certificateTypeName }}</td>
+                <td>{{ row.dateCompleted | dfnsFormatPure: 'P' }}</td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>

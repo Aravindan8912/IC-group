@@ -1,0 +1,213 @@
+<div nz-form nzLayout="vertical" [formGroup]="reportForm" class="p-6 bg-white">
+    <!-- Header Section -->
+    <div class="mb-6 pb-4 border-b border-gray-200">
+        <p class="text-gray-600">Complete this form to provide updated information during an emergency event.</p>
+    </div>
+
+    <!-- Basic Information -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <nz-form-item *ngIf="report" class="col-span-1">
+            <nz-form-label>Name of School</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input
+                    nz-input
+                    [ngModel]="report.account?.name"
+                    [ngModelOptions]="{ standalone: true }"
+                    readonly
+                    class="w-full bg-gray-50" />
+            </nz-form-control>
+        </nz-form-item>
+        <div class="col-span-2"></div>
+        <nz-form-item>
+            <nz-form-label>Reporter Name</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <input nz-input formControlName="reporterName" placeholder="Enter reporter name" class="w-full" />
+            </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+            <nz-form-label>Date</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-date-picker formControlName="reportDate" nzPlaceHolder="Select date" nzFormat="MM/dd/yyyy" class="w-full">
+                </nz-date-picker>
+            </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+            <nz-form-label>Time</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <nz-time-picker
+                    formControlName="reportTime"
+                    [nzUse12Hours]="true"
+                    nzPlaceHolder="h:mm a"
+                    nzFormat="h:mm a"
+                    [nzDefaultOpenValue]="defaultOpenValue"
+                    class="w-full">
+                </nz-time-picker>
+            </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <!-- Personnel Counts -->
+    <div class="mb-4">
+        <div class="flex items-center">
+            <span class="mr-2"># of children remaining at school:</span>
+            <nz-form-item class="mb-0">
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <input
+                        formControlName="childrenRemaining"
+                        appNumericInput
+                        class="w-16 border border-solid border-gray-300 px-2 py-1 text-sm text-right focus:border-blue-500 focus:outline-none" />
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+
+        <div class="flex items-center">
+            <span class="mr-2"># of staff members remaining to care for children:</span>
+            <nz-form-item class="mb-0">
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <input
+                        formControlName="staffRemaining"
+                        appNumericInput
+                        class="w-16 border border-solid border-gray-300 px-2 py-1 text-sm text-right focus:border-blue-500 focus:outline-none" />
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+
+        <div class="flex items-center">
+            <span class="mr-2"># of people missing or not yet accounted for (approximate):</span>
+            <nz-form-item class="mb-0">
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <input
+                        formControlName="peopleMissing"
+                        appNumericInput
+                        class="w-16 border border-solid border-gray-300 px-2 py-1 text-sm text-right focus:border-blue-500 focus:outline-none" />
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+    </div>
+
+    <!-- Evacuation Status -->
+    <div class="mb-4">
+        <div class="flex items-center">
+            <span class="mr-4">Evacuation:</span>
+            <nz-form-item class="mb-0">
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <nz-radio-group formControlName="isEvacuated">
+                        <label nz-radio for="isEvacuated-Yes" [nzValue]="true" class="mr-4">Yes</label>
+                        <label nz-radio for="isEvacuated-No" [nzValue]="false">No</label>
+                    </nz-radio-group>
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+
+        <div class="flex items-center">
+            <span class="mr-2">Where Evacuated to:</span>
+            <nz-form-item class="mb-0 flex-1">
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <input
+                        nz-input
+                        formControlName="evacuationLocation"
+                        class="w-96 border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+    </div>
+
+    <!-- Student Release -->
+    <div class="mb-4">
+        <div class="flex items-center">
+            <span class="mr-4">Student release in progress?</span>
+            <nz-form-item class="mb-0">
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <nz-radio-group formControlName="studentReleaseInProgress">
+                        <label nz-radio for="studentReleaseInProgress-Yes" [nzValue]="true" class="mr-4">Yes</label>
+                        <label nz-radio for="studentReleaseInProgress-No" [nzValue]="false">No</label>
+                    </nz-radio-group>
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+
+        <div class="flex items-center">
+            <span class="mr-2">Student release gate is located at:</span>
+            <nz-form-item class="mb-0 flex-1">
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <input
+                        nz-input
+                        formControlName="studentReleaseGateLocation"
+                        class="w-96 border-b border-t-0 border-l-0 border-r-0 border-gray-300 px-0 py-1 focus:border-blue-500 focus:outline-none rounded-none" />
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+    </div>
+    <!-- Damage to campus -->
+    <div class="mb-4">
+        <nz-form-item class="mb-4">
+            <nz-form-label>Damage to campus:</nz-form-label>
+            <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                <div class="bg-gray-50 p-4 rounded border">
+                    <app-checkbox-group formControlName="damageTypes" [options]="damageTypeOptions"></app-checkbox-group>
+                </div>
+            </nz-form-control>
+        </nz-form-item>
+
+        <!-- Assistance Required -->
+        <div class="mb-6">
+            <nz-form-item class="mb-0">
+                <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                    <nz-radio-group formControlName="noAssistanceRequired">
+                        <div class="mb-2 flex items-center">
+                            <label nz-radio for="noAssistanceRequired-Yes" [nzValue]="false" class="mr-4"> Assistance required: </label>
+                            <div class="flex items-center flex-wrap flex-1">
+                                <app-checkbox-group
+                                    formControlName="assistanceTypes"
+                                    [options]="assistanceTypeOptions"
+                                    [class.opacity-50]="reportForm.get('noAssistanceRequired')?.value === true"
+                                    [class.pointer-events-none]="
+                                        reportForm.get('noAssistanceRequired')?.value === true
+                                    "></app-checkbox-group>
+                                <span class="ml-4 mr-2"># req.</span>
+                                <nz-form-item class="mb-0">
+                                    <nz-form-control nzHasFeedback [nzErrorTip]="tplServerError">
+                                        <input
+                                            formControlName="assistanceNumberRequired"
+                                            appNumericInput
+                                            [disabled]="reportForm.get('noAssistanceRequired')?.value !== false"
+                                            class="w-16 border border-solid border-gray-300 px-2 py-1 text-sm text-right focus:border-blue-500 focus:outline-none" />
+                                    </nz-form-control>
+                                </nz-form-item>
+                            </div>
+                        </div>
+
+                        <div class="mb-2 flex items-center">
+                            <label nz-radio for="noAssistanceRequired-No" [nzValue]="true" class="mr-4"> No assistance required: </label>
+                            <div class="flex-1">
+                                <span>We are fine at this time</span>
+                            </div>
+                        </div>
+                    </nz-radio-group>
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
+            <button nz-button nzType="default" (click)="downloadPdf()" [nzLoading]="downloadingPdf">
+                <i nz-icon nzType="download" nzTheme="outline"></i>
+                Download PDF
+            </button>
+            <button *ngIf="canCreateUpdateForms" nz-button nzType="primary" (click)="onSave()" [nzLoading]="saving">
+                <i nz-icon nzType="save" nzTheme="outline"></i>
+                Save Report
+            </button>
+            <button nz-button nzType="default" (click)="onCancel()">Close</button>
+        </div>
+    </div>
+
+    <!-- Error Template -->
+    <ng-template #tplServerError let-control>
+        <ng-container *ngIf="control.errors?.required">This field is required</ng-container>
+        <ng-container *ngIf="control.errors?.email">Please enter a valid email address</ng-container>
+        <ng-container *ngIf="control.errors?.serverError">{{ control.errors?.serverError }}</ng-container>
+    </ng-template>
+</div>

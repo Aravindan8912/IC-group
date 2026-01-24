@@ -1,0 +1,85 @@
+<div appScrollRestoration="SchoolsList" [isDataLoaded]="dataLoaded">
+    <app-toolbar
+        [search]="tableSearch.search"
+        [resetVisible]="true"
+        [createVisible]="isICGroup"
+        (searchClicked)="onSearchClicked()"
+        (resetClicked)="onResetClicked()"
+        (createClicked)="onCreateClicked()"
+        createText="Onboard New School">
+        <button *ngIf="isICGroup" nz-button nzType="primary" nzGhost (click)="import()">Import School Data</button>
+    </app-toolbar>
+</div>
+<div class="overflow-x-auto">
+    <nz-table
+        [nzTotal]="this.tableData.total"
+        [nzFrontPagination]="false"
+        [nzPageSizeOptions]="[25, 50, 75, 100]"
+        [(nzPageIndex)]="this.tableSearch.pageIndex"
+        [(nzPageSize)]="this.tableSearch.pageSize"
+        [nzShowQuickJumper]="true"
+        [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="refresh(false)"
+        (nzPageSizeChange)="refresh()"
+        [nzData]="this.tableData.data"
+        nzSize="small">
+        <thead>
+            <tr>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('at.name', $event)">Type</th>
+                <th class="ant-table-column-title"></th>
+                <th *ngIf="isICGroup" class="ant-table-column-title">Status</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('name', $event)">School Name</th>
+                <th class="ant-table-column-title">Address</th>
+                <th [nzSortFn]="true" (nzSortOrderChange)="onSortOrderChange('deletedDate', $event)">Status</th>
+                <th class="ant-table-column-title">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of tableData.data" class="align-top">
+                <td>{{ row.accountType.name }}</td>
+                <td>
+                    <div *ngIf="isICGroup" class="flex flex-col lg:flex-row lg:flex-wrap space-y-2 lg:space-y-0 lg:space-x-2 mb-2">
+                        <a nz-button nzType="primary" nzGhost nzSize="small" [routerLink]="['../walkthrough', row.id]">Begin Onboarding </a>
+                        <button nz-button nzType="primary" nzSize="small" (click)="onEditClicked(row)">Edit</button>
+                    </div>
+                    <div>
+                        <button nz-button nzType="default" nzSize="small" (click)="impersonateSchool(row)">School User View</button>
+                    </div>
+                </td>
+                <td *ngIf="isICGroup">
+                    <nz-tag [appOnboardingStatusTag]="row.onboardingStatus.status">{{ row.onboardingStatus.status | uppercase }}</nz-tag>
+                </td>
+                <td>{{ row.name }}</td>
+                <td>
+                    {{ row.address }} <br />
+                    <div [innerHTML]="row.addressTelephones.join(', ') | formatPhoneNumber"></div>
+                    <a href="{{ row.addressWeb }}" target="_blank">{{ row.addressWeb }}</a>
+                </td>
+                <td>
+                    <nz-tag [appRecordStatusTag]="row.deletedDate">{{ row.deletedDate ? 'Inactive' : 'Active' }}</nz-tag>
+                </td>
+                <td>
+                    <div class="flex space-x-2">
+                        <button *ngIf="!row.deletedDate" nz-button nzSize="small" nzType="primary" (click)="onViewClicked(row)">
+                            View
+                        </button>
+                        <button
+                            *ngIf="row.deletedDate"
+                            nz-button
+                            nzSize="small"
+                            nzType="primary"
+                            nzGhost
+                            nz-popconfirm
+                            nzPopconfirmTitle="Are you sure you want to activate this account?"
+                            nzOkText="Yes"
+                            nzOkType="primary"
+                            (nzOnConfirm)="onActivateClicked(row)"
+                            nzCancelText="No">
+                            Activate
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>

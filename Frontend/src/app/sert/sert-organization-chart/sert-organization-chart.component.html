@@ -1,0 +1,107 @@
+<div class="h-full flex flex-row mt-3">
+    <!-- Fixed Roster Section on Left -->
+    <div
+        *ngIf="roster.length > 0"
+        class="flex-shrink-0 border-r"
+        [ngClass]="{ 'w-40 pr-2': !fullWidthScreen, 'w-64 p-4': fullWidthScreen }">
+        <div class="font-bold mb-2 text-sm">Drag member from Roster List</div>
+        <div class="mb-2">
+            <input nz-input [(ngModel)]="rosterSearchValue" placeholder="Search roster..." class="w-full text-xs" style="font-size: 12px" />
+        </div>
+        <div
+            cdkDropList
+            [cdkDropListData]="rosterAvailableIds"
+            [cdkDropListConnectedTo]="uniqueIds.concat('roster')"
+            (cdkDropListDropped)="onDrop($event, null, null)"
+            id="roster"
+            class="max-h-96 overflow-y-auto">
+            <div
+                *ngFor="let rosterId of rosterAvailableIds; let l = last"
+                class="border border-solid border-gray-200 p-1 cursor-pointer text-xs hover:bg-gray-50"
+                [ngClass]="{ 'border-b-0': !l }"
+                cdkDrag>
+                {{ getDisplayName(rosterId) }}
+            </div>
+            <div
+                *ngIf="rosterAvailableIds.length === 0 && rosterSearchValue.trim()"
+                class="p-2 text-center text-gray-500 text-xs border border-solid border-gray-200">
+                No matching users found
+            </div>
+        </div>
+    </div>
+
+    <!-- Scrollable SERT Content on Right -->
+    <div *ngIf="sert" class="flex-1 overflow-y-auto">
+        <div>
+            <div [ngClass]="{ 'w-[150px]': !fullWidthScreen, 'w-44': fullWidthScreen }">
+                <ng-container *ngFor="let su of sert.sertData.independentUsers">
+                    <app-sert-team-user
+                        *ngIf="showActiveOnly ? su.active === true : true"
+                        [sertUser]="su"
+                        [accountId]="accountId"
+                        [roleName]="getSertRoleName(su)"
+                        [userName]="getDisplayName(su.userId)"
+                        (removeUser)="onRemoveUser($event, null)"
+                        (toggleUserActive)="onToggleUserActive($event, null)"
+                        cdkDropList
+                        id="team-0-role-{{ su.roleId }}"
+                        [cdkDropListData]="[su.userId]"
+                        [cdkDropListConnectedTo]="uniqueIds.concat('roster')"
+                        (cdkDropListDropped)="onDrop($event, su, null)"></app-sert-team-user>
+                </ng-container>
+            </div>
+        </div>
+        <div class="my-4 flex space-x-3">
+            <div
+                *ngFor="let gr of sert.sertData.groups; let i = index"
+                class="flex flex-col space-y-2"
+                [ngClass]="{ 'w-[150px]': !fullWidthScreen, 'w-44': fullWidthScreen }">
+                <div class="font-bold text-sm h-10 flex items-end">{{ gr.name | sertGroupName | titlecaseSpace }}</div>
+                <div class="flex flex-col space-y-1">
+                    <ng-container *ngFor="let team of gr.teams">
+                        <div class="mb-3">
+                            <ng-container *ngFor="let su of team.users; let userIndex = index">
+                                <div class="relative">
+                                    <app-sert-team-user
+                                        *ngIf="showActiveOnly ? su.active === true : true"
+                                        [sertUser]="su"
+                                        [accountId]="accountId"
+                                        [roleName]="getSertRoleName(su)"
+                                        [userName]="getDisplayName(su.userId)"
+                                        (removeUser)="onRemoveUser($event, team)"
+                                        (toggleUserActive)="onToggleUserActive($event, team)"
+                                        cdkDropList
+                                        id="team-{{ team.teamId }}-role-{{ su.roleId }}"
+                                        [cdkDropListData]="[su.userId]"
+                                        [cdkDropListConnectedTo]="uniqueIds.concat('roster')"
+                                        (cdkDropListDropped)="onDrop($event, su, team)"></app-sert-team-user>
+                                    <i
+                                        *ngIf="isExpandableTeam(team) && (showActiveOnly ? su.active === true : true)"
+                                        nz-icon
+                                        nzType="delete"
+                                        class="cursor-pointer absolute -left-6 top-2 z-50"
+                                        [nzTheme]="'twotone'"
+                                        [nzTwotoneColor]="'#ef4444'"
+                                        (click)="removeTeamUser(gr, team, userIndex)"
+                                        (keyup.enter)="removeTeamUser(gr, team, userIndex)"
+                                        tabindex="0"></i>
+                                </div>
+                            </ng-container>
+                            <button
+                                class="my-3"
+                                *ngIf="!showActiveOnly && canAddTeamForRole(team.roleId)"
+                                nz-button
+                                nzSize="small"
+                                nzType="primary"
+                                (click)="addTeamForRole(gr, team.roleId)"
+                                nz-tooltip
+                                nzTooltipTitle="Add {{ getRoleName(team.roleId) }}">
+                                + Add
+                            </button>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

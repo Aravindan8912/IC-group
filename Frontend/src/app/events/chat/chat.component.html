@@ -1,0 +1,209 @@
+<div class="flex flex-col h-full bg-gray-50 overflow-hidden chat-container">
+    <!-- Chat Header -->
+    <div class="bg-gray-100 p-2 flex justify-between items-center border-b">
+        <div class="flex items-center">
+            <!-- icon for chat -->
+            <div *ngIf="viewMode === 'tree'" class="mr-2 [w-24px]">
+                <span nz-icon nzType="message" nzTheme="outline" class="mr-2"></span>
+            </div>
+            <!-- Back button for thread view -->
+            <button *ngIf="viewMode === 'thread'" nz-button nzType="text" nzSize="small" (click)="exitThreadView()" class="mr-2">
+                <span nz-icon nzType="arrow-left" nzTheme="outline"></span>
+            </button>
+
+            <div class="flex flex-col">
+                <!-- Tree view header -->
+                <ng-container *ngIf="viewMode === 'tree'">
+                    <span class="font-bold text-sm">Chat Conversations</span>
+                    <span class="text-xs text-gray-600"
+                        >{{ getTreeNodeCount() }} conversation{{ getTreeNodeCount() === 1 ? '' : 's' }}</span
+                    >
+                </ng-container>
+
+                <!-- Thread view header -->
+                <ng-container *ngIf="viewMode === 'thread'">
+                    <span class="font-bold text-sm">Thread View</span>
+                    <span class="text-xs text-gray-600">Conversation thread</span>
+                </ng-container>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Messages Area -->
+    <div class="flex-1 overflow-hidden bg-white flex flex-col relative">
+        <!-- Tree View for all conversations -->
+        <div *ngIf="viewMode === 'tree'" class="flex-1 min-h-0 overflow-auto p-2">
+            <div class="text-center py-8" *ngIf="getTreeNodeCount() === 0">
+                <nz-empty nzNotFoundImage="simple" nzNotFoundContent="No conversations yet. Send a message to start!"></nz-empty>
+            </div>
+
+            <ng-container *ngIf="getTreeNodeCount() > 0">
+                <ng-container
+                    *ngTemplateOutlet="customChatTree; context: { nodes: getHierarchyTreeNodes(), clickHandler: 'tree' }"></ng-container>
+            </ng-container>
+        </div>
+
+        <!-- Thread View for selected conversation -->
+        <div *ngIf="viewMode === 'thread'" class="flex-1 min-h-0 overflow-auto p-2">
+            <div *ngIf="getThreadMessages().length === 0" class="text-center py-8">
+                <nz-empty nzNotFoundImage="simple" nzNotFoundContent="No messages in this thread."></nz-empty>
+            </div>
+
+            <ng-container *ngIf="getThreadMessages().length > 0">
+                <ng-container
+                    *ngTemplateOutlet="customChatTree; context: { nodes: getThreadTreeNodes(), clickHandler: 'thread' }"></ng-container>
+            </ng-container>
+        </div>
+    </div>
+
+    <!-- Message Input Component -->
+    <app-chat-input
+        [eventId]="eventId"
+        [placeholder]="viewMode === 'tree' ? 'Start a new conversation...' : 'Reply to thread...'"
+        [showContextIndicator]="true"
+        [contextText]="viewMode === 'tree' ? 'Click any message to view thread' : 'Replying in thread'"
+        [contextIcon]="viewMode === 'tree' ? '🌳' : '💬'"
+        [contextClass]="viewMode === 'tree' ? 'bg-green-50 text-green-700' : 'bg-blue-50 text-blue-700'"
+        (messageSent)="onChatMessageSent($event)">
+    </app-chat-input>
+</div>
+
+<!-- Image/Video Viewer Modal -->
+<app-media-viewer-modal [(visible)]="imageViewerVisible" [mediaUrl]="currentViewMediaUrl" [signedUrl]="currentViewImage">
+</app-media-viewer-modal>
+
+<!-- Custom Chat Tree Template -->
+<ng-template #customChatTree let-nodes="nodes" let-clickHandler="clickHandler">
+    <div class="space-y-4">
+        <div *ngFor="let parentNode of nodes; trackBy: trackByNodeId">
+            <!-- Parent node -->
+            <ng-container
+                *ngTemplateOutlet="
+                    treeNodeTemplate;
+                    context: {
+                        node: parentNode,
+                        clickHandler: clickHandler,
+                        isParent: true,
+                        hasExpander: clickHandler === 'tree' && parentNode.children && parentNode.children.length > 0
+                    }
+                "></ng-container>
+
+            <!-- Child nodes (replies) -->
+            <div *ngIf="parentNode.isExpanded && parentNode.children && parentNode.children.length > 0" class="ml-8 mt-3 space-y-2">
+                <ng-container
+                    *ngFor="let childNode of parentNode.children; trackBy: trackByNodeId"
+                    [ngTemplateOutlet]="treeNodeTemplate"
+                    [ngTemplateOutletContext]="{
+                        node: childNode,
+                        clickHandler: clickHandler,
+                        isParent: false,
+                        hasExpander: false
+                    }"></ng-container>
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Reusable Tree Node Template -->
+<ng-template #treeNodeTemplate let-node="node" let-clickHandler="clickHandler" let-isParent="isParent" let-hasExpander="hasExpander">
+    <div
+        [attr.data-message-id]="node.id"
+        [class]="
+            'border border-solid rounded p-2 cursor-pointer transition-all duration-200 group ' +
+            (isParent
+                ? 'bg-white hover:shadow-md border-gray-200 hover:border-gray-300 shadow-sm'
+                : 'bg-gray-50 hover:bg-gray-100 border-gray-200')
+        "
+        (click)="handleTreeNodeClick(node, clickHandler)"
+        (keyup.enter)="handleTreeNodeClick(node, clickHandler)"
+        tabindex="0">
+        <div class="flex items-start gap-3">
+            <!-- Expand/Collapse icon -->
+            <div *ngIf="hasExpander" class="flex-shrink-0 -pt-1">
+                <i
+                    nz-icon
+                    [nzType]="node.isExpanded ? 'caret-down' : 'caret-right'"
+                    class="text-gray-400 text-base cursor-pointer hover:text-gray-600 transition-colors"
+                    (click)="toggleNodeExpansion(node); $event.stopPropagation()"
+                    (keyup.enter)="toggleNodeExpansion(node); $event.stopPropagation()"
+                    tabindex="0"></i>
+            </div>
+
+            <!-- Reply indicator for child nodes -->
+            <div *ngIf="!isParent" class="flex-shrink-0 -pt-1">
+                <i nz-icon nzType="arrow-right" nzTheme="outline" class="text-gray-400 text-sm"></i>
+            </div>
+
+            <!-- Message content -->
+            <div class="flex-1 min-w-0">
+                <!-- Header with name and timestamp -->
+                <div class="flex items-center justify-between mb-1">
+                    <div [class]="isParent ? 'text-sm font-semibold text-gray-900' : 'text-sm font-medium text-gray-700'">
+                        {{ node.participantName }}
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="text-xs text-gray-500">
+                            {{ node.sentAt | dfnsFormatPure: 'MMM d, h:mm a' }}
+                        </div>
+                        <!-- Delete button - only show for initiator -->
+                        <button
+                            *ngIf="canDeleteMessage()"
+                            nz-button
+                            nzType="text"
+                            nzSize="small"
+                            nzDanger
+                            class="opacity-0 group-hover:opacity-100 transition-opacity"
+                            nz-popconfirm
+                            nzPopconfirmTitle="Delete this message?"
+                            nzPopconfirmDescription="This action cannot be undone. If this is a parent message, all replies will also be deleted."
+                            nzOkText="Delete"
+                            nzCancelText="Cancel"
+                            nzOkType="danger"
+                            (nzOnConfirm)="performDelete(node.id)"
+                            (click)="$event.stopPropagation()"
+                            (keyup.enter)="$event.stopPropagation()"
+                            nz-tooltip="Delete message"
+                            tabindex="0">
+                            <span nz-icon nzType="delete" nzTheme="outline" class="text-xs"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Message text -->
+                <div
+                    *ngIf="node.hasTitle"
+                    [class]="
+                        'text-sm leading-relaxed ' +
+                        (isParent ? 'text-gray-800' : 'text-gray-600') +
+                        (clickHandler === 'tree' ? ' line-clamp-3' : ' whitespace-pre-wrap break-words')
+                    "
+                    [innerHTML]="formatMessageContent(node.title) | pinImage"></div>
+
+                <!-- Photo/Video attachments -->
+                <div *ngIf="node.hasPhotos && node.photoUrls?.length > 0" class="mt-2 grid grid-cols-3 gap-2 max-w-sm">
+                    <div
+                        *ngFor="let photoUrl of node.photoUrls; trackBy: trackByPhotoUrl"
+                        class="relative cursor-pointer rounded overflow-hidden border-2 border-gray-200 hover:border-gray-300 transition-colors aspect-square"
+                        (click)="viewImage(photoUrl); $event.stopPropagation()"
+                        (keyup.enter)="viewImage(photoUrl); $event.stopPropagation()"
+                        tabindex="0">
+                        <!-- Video thumbnail -->
+                        <div
+                            *ngIf="isVideoFile(photoUrl)"
+                            class="w-full h-full bg-gray-200 flex items-center justify-center hover:bg-gray-300 transition-colors">
+                            <i nz-icon nzType="play-circle" class="text-4xl text-gray-600"></i>
+                        </div>
+
+                        <!-- Image thumbnail -->
+                        <img
+                            *ngIf="!isVideoFile(photoUrl)"
+                            [src]="getSignedUrl(photoUrl)"
+                            [alt]="'Chat photo'"
+                            class="w-full h-full object-cover hover:scale-105 transition-transform duration-200"
+                            loading="lazy" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

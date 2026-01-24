@@ -1,0 +1,203 @@
+<div class="w-full">
+    <nz-tabset (nzSelectedIndexChange)="onTabChange($event)">
+        <!-- Pin Details Tab -->
+        <nz-tab nzTitle="Pin Details">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- First Column: Pin Type and Comments -->
+                <div class="space-y-4">
+                    <!-- Pin Type Selection -->
+                    <div>
+                        <label for="pinType" class="text-sm font-medium text-gray-700 mb-2 block">Pin Type:</label>
+                        <div class="flex flex-wrap gap-2 p-3 bg-gray-50 rounded border">
+                            <div
+                                *ngFor="let pinConfig of allPinTypes"
+                                class="relative flex items-center justify-center w-12 h-12 rounded cursor-pointer border-2 transition-all hover:scale-105 hover:shadow-md"
+                                [class.border-blue-500]="type === pinConfig.type"
+                                [class.bg-blue-50]="type === pinConfig.type"
+                                [class.shadow-md]="type === pinConfig.type"
+                                [class.border-gray-300]="type !== pinConfig.type"
+                                [class.bg-white]="type !== pinConfig.type"
+                                (click)="selectPinType(pinConfig.type)"
+                                (keypress.enter)="selectPinType(pinConfig.type)"
+                                tabindex="0"
+                                nz-tooltip
+                                [nzTooltipTitle]="pinConfig.label + (type === pinConfig.type ? ' (Current)' : '')"
+                                nzTooltipPlacement="top">
+                                <img [src]="pinConfig.svgPath" [alt]="pinConfig.label" class="w-8 h-8" />
+                                <!-- Selected indicator -->
+                                <div
+                                    *ngIf="type === pinConfig.type"
+                                    class="absolute -top-1 -right-1 w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
+                                    <i nz-icon nzType="check" class="text-white text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comments Section -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="comments" class="text-sm font-medium text-gray-700">Comments:</label>
+                            <button *ngIf="!isEditing" nz-button nzSize="small" nzType="link" (click)="startEditing()">
+                                <i nz-icon nzType="edit"></i> Edit
+                            </button>
+                        </div>
+
+                        <div *ngIf="!isEditing" class="border rounded p-3 bg-gray-50 min-h-[120px] whitespace-pre-wrap">
+                            {{ comments || 'No comments' }}
+                        </div>
+
+                        <textarea
+                            *ngIf="isEditing"
+                            nz-input
+                            [(ngModel)]="comments"
+                            placeholder="Enter pin comments..."
+                            rows="5"
+                            class="w-full">
+                        </textarea>
+
+                        <div *ngIf="isEditing && hasChanges" class="text-xs text-blue-600 mt-2">
+                            <i nz-icon nzType="info-circle"></i> Changes will be saved when you close this dialog
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Second Column: Photo Upload and Preview -->
+                <div class="space-y-4">
+                    <!-- Photo Upload Section -->
+                    <div *ngIf="isEditing">
+                        <label for="photoUpload" class="text-sm font-medium text-gray-700 mb-2 block">Media (Max 5):</label>
+
+                        <!-- Upload Section -->
+                        <div
+                            class="bg-gray-100 border border-gray-300 p-6 text-center"
+                            (dragover)="onDragOver($event)"
+                            (dragleave)="onDragLeave($event)"
+                            (drop)="onDrop($event)">
+                            <div *ngIf="!uploadingPhotos" class="space-y-2">
+                                <span nz-icon nzType="cloud-upload" nzTheme="outline" class="text-4xl text-gray-400"></span>
+                                <div class="text-gray-600">
+                                    <p class="text-lg font-medium">Click to upload media</p>
+                                    <p class="text-sm">or drag and drop images/videos here</p>
+                                    <p class="text-xs text-gray-500 mt-1">Maximum 5 files, 10MB for images, 50MB for videos</p>
+                                </div>
+                                <button nz-button nzType="primary" [nzLoading]="uploadingPhotos" (click)="photoFileInput.click()">
+                                    Choose Files
+                                </button>
+                            </div>
+
+                            <div *ngIf="uploadingPhotos" class="text-center py-4">
+                                <nz-spin nzTip="Uploading photos..."></nz-spin>
+                            </div>
+                        </div>
+
+                        <!-- Hidden file input -->
+                        <input
+                            #photoFileInput
+                            type="file"
+                            accept="image/*,video/*"
+                            multiple
+                            class="hidden"
+                            (change)="onPhotoSelect($any($event.target).files)"
+                            [disabled]="uploadingPhotos" />
+                    </div>
+
+                    <!-- Existing Photos Display -->
+                    <div>
+                        <label for="currentPhotos" class="text-sm font-medium text-gray-700 mb-2 block">Current Media:</label>
+                        <div *ngIf="photoUrls.length > 0" class="grid grid-cols-4 gap-3">
+                            <div *ngFor="let photoUrl of photoUrls" class="relative group">
+                                <!-- Video thumbnail -->
+                                <div
+                                    *ngIf="isVideoFile(photoUrl)"
+                                    class="w-full h-20 rounded border cursor-pointer hover:opacity-75 transition-opacity bg-gray-200 flex items-center justify-center"
+                                    (click)="viewImage(photoUrl)"
+                                    (keypress.enter)="viewImage(photoUrl)"
+                                    tabindex="0">
+                                    <i nz-icon nzType="play-circle" class="text-3xl text-gray-600"></i>
+                                </div>
+
+                                <!-- Image thumbnail -->
+                                <img
+                                    *ngIf="!isVideoFile(photoUrl)"
+                                    [src]="getSignedUrl(photoUrl)"
+                                    alt="Pin photo"
+                                    class="w-full h-20 object-cover rounded border cursor-pointer hover:opacity-75 transition-opacity"
+                                    (click)="viewImage(photoUrl)"
+                                    (keypress.enter)="viewImage(photoUrl)"
+                                    tabindex="0" />
+
+                                <!-- Remove button - only show in edit mode -->
+                                <button
+                                    *ngIf="isEditing"
+                                    nz-button
+                                    nzType="primary"
+                                    nzDanger
+                                    nzSize="small"
+                                    nzShape="circle"
+                                    class="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    (click)="removePhoto(photoUrl)"
+                                    nz-tooltip
+                                    nzTooltipTitle="Remove media">
+                                    <i nz-icon nzType="close" class="text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div *ngIf="photoUrls.length === 0" class="border rounded p-4 bg-gray-50 text-center text-gray-500">
+                            No media uploaded
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nz-tab>
+
+        <!-- Chat Messages Tab -->
+        <nz-tab nzTitle="Chat Messages">
+            <div class="flex flex-col h-full" style="height: 400px">
+                <!-- Messages Area -->
+                <div class="flex-1 overflow-y-auto">
+                    <app-chat-messages
+                        [pinId]="pinId"
+                        [pinPhotoUrls]="getPinPhotoUrlsMap()"
+                        [eventId]="eventId"
+                        [showHeader]="false"
+                        noMessagesText="No messages related to this pin"
+                        noSelectionText="Select a pin from the left to view related chat messages">
+                    </app-chat-messages>
+                </div>
+
+                <!-- Message Input Component -->
+                <app-chat-input
+                    *ngIf="threadId"
+                    [eventId]="eventId"
+                    [placeholder]="'Add a message to this pin...'"
+                    (messageSent)="onPinChatMessageSent($event)">
+                </app-chat-input>
+            </div>
+        </nz-tab>
+    </nz-tabset>
+
+    <!-- Footer - moved outside of tabs -->
+    <div class="flex justify-between mt-4">
+        <!-- Delete button on the left - hide on chat tab -->
+        <button *ngIf="currentTabIndex === 0" nz-button nzType="primary" nzDanger (click)="deletePin()">Delete Pin</button>
+        <div *ngIf="currentTabIndex === 1"></div>
+        <!-- Empty div to maintain spacing on chat tab -->
+
+        <div class="flex gap-2">
+            <!-- Show cancel button when editing with changes - hide on chat tab -->
+            <button *ngIf="isEditing && hasChanges && currentTabIndex === 0" nz-button nzType="default" (click)="cancelEditing()">
+                Discard Changes
+            </button>
+
+            <!-- Close button - always visible, auto-saves changes if in edit mode -->
+            <button nz-button nzType="primary" (click)="close()">
+                {{ hasChanges && isEditing && currentTabIndex === 0 ? 'Save & Close' : 'Close' }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Media Viewer Modal -->
+<app-media-viewer-modal [(visible)]="imageViewerVisible" [mediaUrl]="currentViewMediaUrl" [signedUrl]="currentViewImage">
+</app-media-viewer-modal>

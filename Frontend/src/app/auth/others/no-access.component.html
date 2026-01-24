@@ -1,0 +1,35 @@
+<div class="bg-white rounded shadow p-6 mb-5" style="width: 500px">
+    <div class="text-center mb-6">
+        <img src="assets/logo-square.png" alt="ICGroup" class="text-center" style="width: 60px" />
+    </div>
+    <div class="mb-4 text-center text-sm">
+        <h2 class="mb-2 text-center text-xl font-extrabold">Access Restricted</h2>
+    </div>
+    <nz-empty [nzNotFoundImage]="imageTpl" [nzNotFoundContent]="contentTpl" [nzNotFoundFooter]="footerTpl">
+        <ng-template #imageTpl>
+            <span nz-icon nzType="lock" nzTheme="outline" style="font-size: 3rem; color: #ff6b35"></span>
+        </ng-template>
+        <ng-template #contentTpl>
+            <div class="text-center">
+                <p class="text-gray-700 mb-4 text-base font-medium">You don't have permission to access this area</p>
+                <p class="text-gray-500 mb-6 text-sm">
+                    This section is restricted to authorized personnel only. If you believe you should have access, please contact your
+                    system administrator.
+                </p>
+                <div class="text-sm text-gray-600">
+                    <p class="mb-2"><strong>Next steps:</strong></p>
+                    <ul class="list-disc list-inside text-left space-y-1">
+                        <li>Contact your system administrator for access</li>
+                        <li>Verify you're logged in with the correct account</li>
+                        <li>Check if you need additional permissions</li>
+                    </ul>
+                </div>
+            </div>
+        </ng-template>
+        <ng-template #footerTpl>
+            <div class="text-center mt-4">
+                <a [routerLink]="['/auth/signin']" class="text-blue-600 hover:text-blue-800 underline text-sm"> Return to Sign In </a>
+            </div>
+        </ng-template>
+    </nz-empty>
+</div>

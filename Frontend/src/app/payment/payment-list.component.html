@@ -1,0 +1,71 @@
+
+<div>
+  <ng-container *ngIf="toolbarVisible">
+    <app-toolbar
+      [search]="toolbarSearch"
+      [recordTypes]="statusRecordTypes"
+      [resetVisible]="true"
+      [searchVisible]="true"
+      [createVisible]="true"
+      (searchClicked)="onToolbarSearch($event)"
+      (resetClicked)="onToolbarReset()"
+      (createClicked)="onAddClicked()"
+      createText="Create Payment">
+    </app-toolbar>
+  </ng-container>
+
+  <nz-table *ngIf="vm$ | async as vm"
+    [nzData]="vm.rows"
+    [nzLoading]="vm.loading"
+    [nzTotal]="vm.total"
+    [nzFrontPagination]="false"
+    [nzPageSizeOptions]="[25, 50, 75, 100]"
+    [nzPageIndex]="vm.pageIndex"
+    [nzPageSize]="vm.pageSize"
+    [nzShowQuickJumper]="true"
+    [nzShowSizeChanger]="true"
+    (nzPageIndexChange)="onPageIndexChange($event)"
+    (nzPageSizeChange)="onPageSizeChange($event)"
+    nzSize="small">
+    <thead>
+      <tr>
+        <th
+          [nzSortFn]="true"
+          [nzSortOrder]="vm.sortColumn === 'name' ? vm.sortOrder : null"
+          (nzSortOrderChange)="onSortOrderChange('name', $event)"
+        >Client Name</th>
+        <th
+          [nzSortFn]="true"
+          [nzSortOrder]="vm.sortColumn === 'invoiceNumber' ? vm.sortOrder : null"
+          (nzSortOrderChange)="onSortOrderChange('invoiceNumber', $event)"
+        >Invoice No</th>
+        <th class="ant-table-column-title">Date</th>
+        <th class="ant-table-column-title">Amount</th>
+        <th class="ant-table-column-title">Payment Method</th>
+        <th class="ant-table-column-title">Status</th>
+        <th class="ant-table-column-title">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of vm.rows; trackBy: trackById">
+        <td>{{ r.accountName }}</td>
+        <td>{{ r.invoiceNumber || r.id }}</td>
+        <td>{{ r.paymentDate | date:'M/d/yyyy' }}</td>
+        <td>${{ r.amount | number:'1.2-2' }}</td>
+        <td>{{ r.paymentMethod }}</td>
+        <td>
+          <nz-tag [nzColor]="r.statusColor">
+            {{ (r.status || '—') | uppercase }}
+          </nz-tag>
+        </td>
+        <td class="actions">
+          <div class="flex gap-x-1">
+            <button nz-button nzSize="small" nzType="primary" (click)="viewPayment(r.id)" *ngIf="canView()">View</button>
+        </div>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+
+

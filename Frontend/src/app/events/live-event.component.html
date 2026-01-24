@@ -1,0 +1,361 @@
+<div class="grid grid-rows-[60px_1fr_60px] h-full relative" (window:resize)="onWindowResize()">
+    <!-- Connection Status Overlay -->
+    <div *ngIf="showConnectionOverlay" class="absolute inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 shadow-xl text-center min-w-[300px]">
+            <div class="mb-4">
+                <i
+                    *ngIf="connectionStatus$ | async as status"
+                    nz-icon
+                    [nzType]="status.status === 'connecting' ? 'loading' : status.status === 'error' ? 'exclamation-circle' : 'disconnect'"
+                    [nzTheme]="status.status === 'error' ? 'fill' : 'outline'"
+                    [class]="
+                        status.status === 'connecting'
+                            ? 'text-blue-500 text-3xl animate-spin'
+                            : status.status === 'error'
+                            ? 'text-red-500 text-3xl'
+                            : 'text-gray-500 text-3xl'
+                    "></i>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">{{ connectionStatusMessage }}</h3>
+            <div *ngIf="connectionStatus$ | async as status" class="text-sm text-gray-600">
+                <div *ngIf="status.status === 'connecting'">Please wait while we establish connection...</div>
+                <div *ngIf="status.status === 'disconnected'">Trying to reconnect automatically...</div>
+                <div *ngIf="status.status === 'error'">Please check your internet connection.</div>
+            </div>
+            <div *ngIf="(connectionStatus$ | async)?.status === 'error'" class="mt-4">Trying to reconnect automatically...</div>
+
+            <!-- Manual Reconnect Button -->
+            <div *ngIf="connectionStatus$ | async as status" class="mt-4">
+                <button
+                    *ngIf="status.status === 'disconnected' || status.status === 'error'"
+                    nz-button
+                    nzType="primary"
+                    (click)="manualReconnect()">
+                    Join Again
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Header Row - 60px fixed height -->
+    <div class="bg-gray-50 border-b flex items-center px-4">
+        <h2 class="text-xl font-bold mb-0">{{ event.title }} ({{ event.startDate | dfnsFormatPure: 'P p' }})</h2>
+
+        <!-- Fill Form Dropdown -->
+        <div class="ml-auto mr-4 flex items-center space-x-2">
+            <!-- Map Selection Input Group -->
+            <div *ngIf="isEventCommander" class="flex items-center gap-2">
+                <nz-input-group nzCompact>
+                    <nz-select class="w-48" [(ngModel)]="selectedMapId" nzPlaceHolder="Select Map" *ngIf="maps.length > 0">
+                        <nz-option *ngFor="let map of maps" [nzValue]="map.id" [nzLabel]="map.name"></nz-option>
+                    </nz-select>
+                    <button nz-button nzType="primary" [disabled]="!selectedMapId" (click)="addMapTab()">
+                        <i nz-icon nzType="plus"></i>
+                    </button>
+                </nz-input-group>
+            </div>
+            <button nz-button nzType="default" (click)="openSchoolInfo()">School Info</button>
+            <button nz-button nzType="default" (click)="openGoogleMap()">
+                <span nz-icon nzType="compass"></span>
+            </button>
+
+            <button *ngIf="canCreateUpdateCharts" nz-button nzType="primary" nzGhost (click)="openSertOrgChartModal()">
+                <i nz-icon nzType="team" nzTheme="outline"></i>
+                {{ displayTerms.SERT.shortForm }} Org Chart
+            </button>
+            <app-create-form-menu
+                [canCreateUpdateForms]="canCreateUpdateForms"
+                [eventId]="event.id"
+                [accountId]="event.accountId"
+                [incidentCommanderId]="event.eventCommanderId"
+                (reportUpdated)="handleReportUpdated($event)"></app-create-form-menu>
+        </div>
+
+        <button
+            nz-button
+            nzType="text"
+            (click)="toggleFullscreen()"
+            nz-tooltip
+            [nzTooltipTitle]="isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'">
+            <i nz-icon [nzType]="isFullscreen ? 'fullscreen-exit' : 'fullscreen'"></i>
+        </button>
+        <button nz-button nzType="text" (click)="closeDialog()">
+            <i nz-icon nzType="close"></i>
+        </button>
+    </div>
+
+    <!-- Content Row - takes remaining space -->
+    <div class="grid grid-cols-[4fr_1fr] overflow-hidden border-gray-200 border-solid border-0 border-t border-b h-full">
+        <!-- Main Panel (4/5 width) -->
+        <div class="border-gray-200 border-solid border-0 border-r overflow-hidden h-full">
+            <!-- Content Tabs -->
+            <div class="overflow-hidden h-full">
+                <!-- Map Container without tabs -->
+                <div *ngIf="mapTabs.length > 0" class="h-full grid grid-rows-[40px_1fr]">
+                    <!-- Custom tab header -->
+                    <div class="grid grid-flow-col auto-cols-max border-b overflow-x-auto">
+                        <div
+                            *ngFor="let tab of mapTabs; let i = index"
+                            class="px-4 h-10 grid grid-flow-col gap-2 items-center cursor-pointer border-r relative"
+                            [class.bg-white]="tab.active"
+                            [class.bg-gray-100]="!tab.active"
+                            [class.font-bold]="tab.active"
+                            [class.z-10]="tab.active"
+                            (click)="activateTab(i)"
+                            (keypress.enter)="activateTab(i)"
+                            tabindex="{{ i }}">
+                            <span>{{ tab.name }}</span>
+                            <i
+                                *ngIf="isEventCommander"
+                                nz-icon
+                                nzType="close"
+                                class="cursor-pointer"
+                                (click)="removeMapTab(tab); $event.stopPropagation()"
+                                (keypress.enter)="removeMapTab(tab); $event.stopPropagation()"
+                                tabindex="{{ i }}">
+                            </i>
+                        </div>
+                    </div>
+
+                    <!-- Map Content Container -->
+                    <div class="relative overflow-hidden bg-white">
+                        <!-- Pin Mode Status Indicator -->
+                        <div
+                            *ngIf="selectedPinType"
+                            class="absolute top-2 left-2 bg-blue-100 border-l-4 border-blue-500 text-blue-700 px-3 py-2 rounded-r-lg shadow-md z-40 flex items-center gap-2 mb-2">
+                            <i nz-icon nzType="pushpin" nzTheme="fill"></i>
+                            <span class="text-sm font-medium">Each click places {{ getPinTypeName(selectedPinType) }} pin</span>
+                        </div>
+
+                        <!-- Pin Toolbox -->
+                        <div
+                            *ngIf="showPinToolbox"
+                            class="pin-toolbox absolute left-2 bg-white border border-gray-300 rounded-lg shadow-lg p-2 z-50"
+                            [style.top]="selectedPinType ? '60px' : '8px'">
+                            <div class="flex flex-col gap-2">
+                                <!-- All pin types in two columns -->
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div *ngFor="let pinConfig of allPinTypes" class="pin-section">
+                                        <div
+                                            class="pin-type-item relative flex items-center justify-center w-9 h-9 rounded cursor-pointer border-2 transition-all hover:scale-105"
+                                            [style.background-color]="selectedPinType === pinConfig.type ? '#e6f7ff' : 'white'"
+                                            [style.border-color]="selectedPinType === pinConfig.type ? '#1890ff' : '#ccc'"
+                                            [style.box-shadow]="
+                                                selectedPinType === pinConfig.type ? '0 0 0 2px rgba(24, 144, 255, 0.2)' : 'none'
+                                            "
+                                            (click)="selectPinType(pinConfig.type)"
+                                            (keypress.enter)="selectPinType(pinConfig.type)"
+                                            tabindex="0"
+                                            nz-tooltip
+                                            [nzTooltipTitle]="pinConfig.label + (selectedPinType === pinConfig.type ? ' (Selected)' : '')"
+                                            nzTooltipPlacement="right">
+                                            <img [src]="pinConfig.svgPath" [alt]="pinConfig.label" class="w-9 h-9" />
+                                            <!-- Selected indicator -->
+                                            <div
+                                                *ngIf="selectedPinType === pinConfig.type"
+                                                class="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center">
+                                                <i nz-icon nzType="check" class="text-white text-xs"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action buttons row -->
+                                <div class="flex justify-between items-center gap-2 pt-1 border-t border-gray-200">
+                                    <!-- Deselect button (only show when a pin is selected) -->
+                                    <div
+                                        *ngIf="selectedPinType"
+                                        class="pin-type-item flex items-center justify-center w-9 h-9 rounded cursor-pointer border-2 transition-all hover:scale-105 bg-orange-50"
+                                        [style.border-color]="'#ff7300'"
+                                        [style.color]="'#ff7300'"
+                                        (click)="deselectPinType()"
+                                        (keypress.enter)="deselectPinType()"
+                                        tabindex="1"
+                                        nz-tooltip
+                                        [nzTooltipTitle]="'Deselect Pin Type'"
+                                        nzTooltipPlacement="bottom">
+                                        <i nz-icon nzType="close-circle" nzTheme="outline"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Show each tab content based on active state -->
+                        <div
+                            *ngFor="let tab of mapTabs; let i = index"
+                            [class.hidden]="!tab.active"
+                            class="relative w-full h-full flex items-center justify-center">
+                            <!-- Spinner that shows while loading -->
+                            <div *ngIf="!tab.imageLoaded" class="absolute inset-0 flex items-center justify-center z-10">
+                                <i nz-icon nzType="loading" nzTheme="outline" class="text-4xl text-blue-500"></i>
+                            </div>
+
+                            <!-- Canvas Element -->
+                            <div class="h-full w-full relative">
+                                <!-- Container for the fabric.js canvas -->
+                                <canvas id="canvas-{{ tab.mapId }}" class="w-full h-full" oncontextmenu="return false;"> </canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div *ngIf="mapTabs.length === 0" class="relative w-full h-full flex items-center justify-center">
+                    <!-- Spinner that shows while loading -->
+                    <div class="absolute inset-0 flex items-center justify-center z-10">
+                        Select a map to help provide a location of the event
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Side Panel (1/5 width) -->
+        <div class="flex flex-col h-full min-h-0">
+            <!-- Tab Content -->
+            <div class="flex-1 overflow-hidden min-h-0">
+                <!-- Live Chat Content -->
+                <div
+                    class="h-full flex flex-col chat-tab-container min-h-0"
+                    [ngClass]="{
+                        block: activeTab === 'chat',
+                        hidden: activeTab !== 'chat',
+                        'slide-in-left': activeTab === 'chat'
+                    }">
+                    <div class="flex-1 overflow-hidden min-h-0">
+                        <app-chat
+                            *ngIf="currentParticipantId"
+                            [eventId]="event.id"
+                            [participantId]="currentParticipantId"
+                            [isEventInitiator]="isEventInitiator"
+                            [pinManager]="mapTabManager.pinManager"
+                            class="h-full block"></app-chat>
+                        <div *ngIf="!currentParticipantId" class="flex items-center justify-center h-full text-gray-500">
+                            Loading chat...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Participants Content -->
+                <div
+                    class="h-full flex flex-col participants-tab-container min-h-0"
+                    [ngClass]="{
+                        block: activeTab === 'participants',
+                        hidden: activeTab !== 'participants',
+                        'slide-in-right': activeTab === 'participants'
+                    }">
+                    <div class="bg-gray-100 p-2 flex justify-between items-center border-b flex-shrink-0">
+                        <span class="font-bold">Participants</span>
+                        <button *ngIf="canAddRemoveParticipants" nz-button nzType="primary" nzSize="small" (click)="openUserSearchModal()">
+                            <i nz-icon nzType="plus"></i>Add Participant
+                        </button>
+                    </div>
+                    <div class="flex-1 overflow-auto min-h-0">
+                        <app-participant-list
+                            [event]="event"
+                            [isEventCommander]="isEventCommander"
+                            [onlineParticipants]="onlineParticipants"
+                            [participantTitles]="participantTitles"
+                            [currentParticipantId]="currentParticipantId"
+                            [canAddRemoveParticipants]="canAddRemoveParticipants"
+                            [sertRoles]="sertRoles"
+                            (updateParticipantPermissions)="updateParticipantPermissions($event)"
+                            (removeParticipant)="removeParticipantFromEvent($event)">
+                        </app-participant-list>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Headers - Fixed at bottom -->
+            <div class="flex bg-gray-200 flex-shrink-0">
+                <div
+                    class="flex-1 px-4 py-2 text-sm transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer border-solid border-0 border-r border-gray-300"
+                    [ngClass]="{ 'font-bold': activeTab === 'chat', 'font-medium': activeTab !== 'chat' }"
+                    (click)="activeTab = 'chat'; onChatTabActivated()"
+                    (keypress.enter)="activeTab = 'chat'; onChatTabActivated()"
+                    tabindex="0">
+                    <span>Live Chat</span>
+                    <nz-badge *ngIf="chatUnreadCount > 0" [nzCount]="chatUnreadCount" nzSize="small"></nz-badge>
+                </div>
+                <div
+                    class="flex-1 px-4 py-2 text-sm transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
+                    [ngClass]="{ 'font-bold': activeTab === 'participants', 'font-medium': activeTab !== 'participants' }"
+                    (click)="activeTab = 'participants'"
+                    (keypress.enter)="activeTab = 'participants'"
+                    tabindex="0">
+                    <span>Participants</span>
+                    <nz-badge [nzCount]="activeParticipants.length" nzSize="small"></nz-badge>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Row - 60px fixed height -->
+    <div class="p-3 flex justify-between items-center border-t">
+        <div class="flex space-x-4">
+            <!-- <button *ngIf="isEventCommander" nz-button nzType="default" (click)="openInviteParticipantDialog()">
+                <i nz-icon nzType="user-add"></i> Invite Participants
+            </button> -->
+            <button nz-button nzType="default" (click)="openEventLogsModal()"><i nz-icon nzType="file-text"></i> Event Logs</button>
+            <app-fill-form-menu
+                [canCreateUpdateForms]="canCreateUpdateForms"
+                [eventId]="event.id"
+                [accountId]="event.accountId"
+                [incidentCommanderId]="event.eventCommanderId"
+                (reportUpdated)="handleReportUpdated($event)"></app-fill-form-menu>
+        </div>
+
+        <!-- Zoom controls in the middle -->
+        <div *ngIf="mapTabs.length > 0 && getActiveMapTab()?.imageLoaded" class="p-2 flex items-center gap-2">
+            <button
+                nz-button
+                nzType="default"
+                class="flex items-center justify-center"
+                (click)="zoomOut()"
+                nz-tooltip
+                [nzTooltipTitle]="'Zoom Out'"
+                nzTooltipPlacement="top">
+                <i nz-icon nzType="minus"></i>
+            </button>
+            <div class="text-sm font-medium">{{ getActiveMapTab() ? (getActiveMapTab()!.zoomLevel * 100).toFixed(0) + '%' : '100%' }}</div>
+            <button
+                nz-button
+                nzType="default"
+                class="flex items-center justify-center"
+                (click)="zoomIn()"
+                nz-tooltip
+                [nzTooltipTitle]="'Zoom In'"
+                nzTooltipPlacement="top">
+                <i nz-icon nzType="plus"></i>
+            </button>
+            <button
+                nz-button
+                nzType="default"
+                class="flex items-center justify-center ml-2"
+                (click)="resetZoom()"
+                nz-tooltip
+                [nzTooltipTitle]="'Reset Zoom'"
+                nzTooltipPlacement="top">
+                <i nz-icon nzType="undo"></i>
+            </button>
+
+            <app-pin-filter #pinFilter [eventId]="event.id" [mapTabManager]="mapTabManager"></app-pin-filter>
+        </div>
+
+        <div class="flex space-x-4">
+            <ng-container *ngIf="isEventCommander; else tplEventParticipant">
+                <button nz-button nzType="default" (click)="closeDialog()">Close</button>
+                <button nz-button nzType="primary" nzDanger (click)="endEvent()">End Event</button>
+            </ng-container>
+            <ng-template #tplEventParticipant>
+                <button nz-button nzType="primary" (click)="closeDialog()">Close</button>
+            </ng-template>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Footer Template -->
+<ng-template #sertOrgModalFooterTemplate>
+    <button nz-button nzType="default" (click)="autoGenerateSertOrgChart()">Auto Generate</button>
+    <button nz-button [nzType]="sertOrgChartShowActiveOnly ? 'primary' : 'default'" (click)="toggleSertOrgShowActive()">Show Active</button>
+    <button nz-button nzType="default" (click)="downloadSertOrgPdf()">PDF</button>
+    <button nz-button nzType="default" (click)="closeSertOrgModal()">Close</button>
+    <!-- <button nz-button nzType="primary" (click)="saveSertOrgChart()">Save</button> -->
+</ng-template>

@@ -1,0 +1,123 @@
+<div class="flex space-x-2">
+    <button nz-button (click)="openPinModal()" nzType="primary" nzGhost>
+        <i nz-icon nzType="eye" nzTheme="outline"></i>
+        View Intel
+    </button>
+    <button nz-button (click)="openPinModal(PinType.SUSPECT)" nzType="primary" nzGhost>
+        <i nz-icon nzType="eye" nzTheme="outline"></i>
+        View Suspects
+    </button>
+    <button nz-button (click)="openPinModal(PinType.INJURED)" nzType="primary" nzGhost>
+        <i nz-icon nzType="eye" nzTheme="outline"></i>
+        View Injured
+    </button>
+</div>
+
+<!-- Pin Modal -->
+<nz-modal [(nzVisible)]="modalVisible" nzTitle="View Intel" nzWidth="80%" [nzFooter]="modalFooter" (nzOnCancel)="closePinModal()">
+    <ng-container *nzModalContent>
+        <div class="grid grid-cols-[300px_1fr] gap-3" style="height: 70vh; max-height: 70vh">
+            <!-- Left Column - Pin Hierarchy -->
+            <div class="border rounded-lg p-4 overflow-y-auto">
+                <h3 class="font-semibold text-lg mb-4 flex items-center">
+                    <i nz-icon nzType="eye" class="mr-2"></i>
+                    Intelligence by Type
+                </h3>
+
+                <!-- Pin Type Filter -->
+                <div class="mb-4">
+                    <label for="pinTypeFilter" class="block text-sm font-medium mb-2">Filter by Pin Type:</label>
+                    <nz-select
+                        id="pinTypeFilter"
+                        [(ngModel)]="filterPinType"
+                        (ngModelChange)="loadPins()"
+                        nzAllowClear
+                        nzPlaceHolder="All pin types"
+                        style="width: 100%"
+                        [nzCustomTemplate]="selectedPinTemplate">
+                        <nz-option
+                            *ngFor="let pinTypeConfig of allPinTypes"
+                            [nzValue]="pinTypeConfig.type"
+                            [nzLabel]="pinTypeConfig.label"
+                            [nzCustomContent]="true">
+                            <span class="flex items-center">
+                                <img [src]="getPinTypeSvgPath(pinTypeConfig.type)" [alt]="pinTypeConfig.label" class="w-4 h-4 mr-2" />
+                                {{ pinTypeConfig.label }}
+                            </span>
+                        </nz-option>
+                    </nz-select>
+                    <ng-template #selectedPinTemplate let-selected>
+                        <span class="flex items-center">
+                            <img [src]="getPinTypeSvgPath(selected.nzValue)" [alt]="selected.nzLabel" class="w-4 h-4 mr-2" />
+                            {{ selected.nzLabel }}
+                        </span>
+                    </ng-template>
+                </div>
+
+                <div class="custom-tree">
+                    <div *ngFor="let parentNode of pinTreeNodes" class="tree-parent-node">
+                        <!-- Parent node with expand/collapse functionality -->
+                        <div class="tree-node parent-node" tabindex="0">
+                            <div class="tree-indent"></div>
+                            <div class="tree-switcher" (click)="toggleNode(parentNode)" (keyup.enter)="toggleNode(parentNode)" tabindex="0">
+                                <i nz-icon [nzType]="parentNode.isExpanded ? 'minus-square' : 'plus-square'" class="switcher-icon"></i>
+                            </div>
+                            <div
+                                class="node-content"
+                                (click)="selectPinType(parentNode.origin['pinType'])"
+                                (keyup.enter)="selectPinType(parentNode.origin['pinType'])"
+                                tabindex="0"
+                                [class.selected]="selectedPin === null && selectedPinType === parentNode.origin['pinType']">
+                                <img
+                                    [src]="getPinTypeSvgPath(parentNode.origin['pinType'])"
+                                    [alt]="parentNode.title"
+                                    class="pin-type-icon w-4 h-4 mr-2" />
+                                <span class="node-title">{{ parentNode.title }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Child nodes -->
+                        <div *ngIf="parentNode.isExpanded" class="tree-children">
+                            <div
+                                *ngFor="let childNode of parentNode.children"
+                                class="tree-node child-node"
+                                [class.selected]="selectedPin?.id === childNode.origin['pin']?.id"
+                                (click)="selectPin(childNode.origin['pin'])"
+                                (keyup.enter)="selectPin(childNode.origin['pin'])"
+                                tabindex="0">
+                                <div class="tree-indent child-indent"></div>
+                                <div class="tree-connector"></div>
+                                <div class="node-content">
+                                    <i nz-icon nzType="pushpin" [style.color]="childNode.origin['pinColor']" class="pin-icon"></i>
+                                    <span class="node-title">{{ getPinDisplayTitle(childNode.origin['pin']) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div *ngIf="pinTreeNodes.length === 0" class="text-center py-8">
+                    <nz-empty nzNotFoundContent="No pins found"></nz-empty>
+                </div>
+            </div>
+
+            <!-- Right Column - Chat Messages -->
+            <div class="border rounded-lg p-4 flex flex-col">
+                <app-chat-messages
+                    [pinId]="selectedPin?.id || null"
+                    [pinIds]="getSelectedPinIds()"
+                    [pinPhotoUrls]="getSelectedPhotoUrls()"
+                    [eventId]="eventId"
+                    title="Chat Messages"
+                    noMessagesText="No messages related to this selection"
+                    [noSelectionText]="getNoSelectionText()">
+                </app-chat-messages>
+            </div>
+        </div>
+    </ng-container>
+</nz-modal>
+
+<!-- Modal Footer Template -->
+<ng-template #modalFooter>
+    <button nz-button nzType="default" (click)="closePinModal()">Close</button>
+</ng-template>

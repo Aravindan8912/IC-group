@@ -1,0 +1,65 @@
+<app-mark-as-complete [accountId]="accountId" [key]="'roles'"><h3 class="font-bold">Roles</h3></app-mark-as-complete>
+<div>
+    <app-toolbar
+        [search]="tableSearch.search"
+        [resetVisible]="true"
+        [createVisible]="false"
+        [recordTypeVisible]="false"
+        [letterSearchVisible]="false"
+        (searchClicked)="onSearchClicked()"
+        (resetClicked)="onResetClicked()">
+        <button nz-button nzType="primary" nzDanger nzGhost (click)="onClearAll()">Clear All</button>
+        <button nz-button nzType="primary" (click)="import()">Import</button>
+    </app-toolbar>
+</div>
+<div>
+    <nz-table nzTemplateMode nzSize="small">
+        <thead>
+            <tr>
+                <th class="ant-table-column-title" nzWidth="40%">Name</th>
+                <th class="ant-table-column-title" nzWidth="40%">Customized Name</th>
+                <th class="ant-table-column-title" nzWidth="20%">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of tableData.data" class="align-top">
+                <ng-container *ngIf="row.id !== rowInEdit; else editTemplate">
+                    <td>{{ row.originalName }}</td>
+                    <td>{{ row.name }}</td>
+                    <td class="flex space-x-1">
+                        <button nz-button nzSize="small" nzType="primary" (click)="onEditClicked(row)">Edit</button>
+                        <button
+                            *ngIf="row.name !== row.originalName"
+                            nz-button
+                            nzSize="small"
+                            nzType="primary"
+                            nzDanger
+                            (click)="onDeleteClicked(row)">
+                            Clear
+                        </button>
+                    </td>
+                </ng-container>
+                <ng-template #editTemplate>
+                    <td>
+                        <span class="mt-1 inline-block">{{ row.originalName }}</span>
+                    </td>
+                    <td>
+                        <nz-form-item>
+                            <nz-form-control nzHasFeedback nzErrorTip="Please enter role name">
+                                <input type="text" nzSize="small" nz-input [(ngModel)]="row.name" #nameRef="ngModel" required />
+                            </nz-form-control>
+                        </nz-form-item>
+                    </td>
+                    <td>
+                        <div class="flex space-x-1 mt-1">
+                            <button nz-button nzSize="small" nzType="primary" (click)="onSaveClicked(row)" [disabled]="!nameRef.valid">
+                                Save
+                            </button>
+                            <button nz-button nzSize="small" nzType="default" (click)="onCancelClicked()">Cancel</button>
+                        </div>
+                    </td>
+                </ng-template>
+            </tr>
+        </tbody>
+    </nz-table>
+</div>

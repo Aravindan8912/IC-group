@@ -1,0 +1,5 @@
+<nz-tabset *ngIf="showTab" [nzSelectedIndex]="activeTab === 'master-list' ? 0 : 1" (nzSelectChange)="navigateToTab($event)">
+    <nz-tab nzTitle="Master List"></nz-tab>
+    <nz-tab nzTitle="Organization Charts"></nz-tab>
+</nz-tabset>
+<router-outlet></router-outlet>
